@@ -1,0 +1,19 @@
+# Sitio viejo (queda intacto en la carpeta, pero fuera del historial)
+/Gallery/
+/img/
+/icons/
+/index.html
+/script.js
+/stylesheet.css
+/UNICUM PAG.code-workspace
+
+# Proyecto nuevo
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db
