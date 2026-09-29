@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/Logo.png';
+import iconShop from '../assets/brand/Coleccion.png';
+import iconCustom from '../assets/brand/Ustedes.png';
+import iconAbout from '../assets/brand/Historia.png';
+
+const links = [
+  { href: '/', label: 'Shop', icon: iconShop },
+  { href: '/personalizado', label: 'Personalizá', icon: iconCustom },
+  { href: '/nosotros', label: 'Nosotros', icon: iconAbout },
+  { href: '/preguntas-frecuentes', label: 'Preguntas', icon: null },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<nav class="nav" aria-label="Principal">
+  <a class="nav__logo" href="/" aria-label="UNICUM, ir al Shop">
+    <Image src={logo} alt="" width={96} class="nav__logo-short" loading="eager" />
+    <span class="nav__logo-full">Unicum</span>
+  </a>
+  <ul class="nav__menu">
+    {links.map((link) => (
+      <li>
+        <a href={link.href} class="nav__link" aria-current={path === link.href ? 'page' : undefined}>
+          {link.icon ? (
+            <Image src={link.icon} alt="" width={30} height={30} class="nav__icon" />
+          ) : (
+            <svg class="nav__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+          )}
+          <span class="nav__label">{link.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    position: fixed; top: 50%; left: 20px; transform: translateY(-50%);
+    z-index: var(--z-nav);
+    width: var(--nav-w);
+    padding: 26px 18px;
+    display: flex; flex-direction: column; gap: 28px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    transition: width 0.35s ease, padding 0.35s ease;
+  }
+  .nav:hover, .nav:focus-within { width: 260px; padding: 30px 24px; }
+
+  .nav__logo { display: flex; align-items: center; justify-content: center; min-height: 40px; text-decoration: none; }
+  .nav__logo-short { width: 64px; height: auto; transition: opacity 0.25s ease, max-width 0.25s ease; }
+  .nav__logo-full {
+    font-family: var(--font-logo); font-weight: 500; font-size: 2.4rem; line-height: 1;
+    max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 0.25s ease 0.1s, opacity 0.25s ease 0.1s;
+  }
+  .nav:hover .nav__logo-short, .nav:focus-within .nav__logo-short { max-width: 0; opacity: 0; }
+  .nav:hover .nav__logo-full, .nav:focus-within .nav__logo-full { max-width: 200px; opacity: 1; }
+
+  .nav__menu { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .nav__link {
+    position: relative; display: flex; align-items: center; min-height: 52px; padding: 14px;
+    border-radius: var(--radius-md); text-decoration: none;
+    transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+  }
+  .nav__link:hover, .nav__link[aria-current="page"] {
+    background: linear-gradient(90deg, rgba(0, 34, 255, 0.18), rgba(0, 34, 255, 0.08));
+    box-shadow: var(--accent-glow);
+  }
+  .nav__link:hover { transform: translateX(8px); }
+  .nav__icon { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; }
+  .nav__label {
+    margin-left: 12px; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 0.25s ease 0.1s, opacity 0.25s ease 0.1s;
+  }
+  .nav:hover .nav__label, .nav:focus-within .nav__label { max-width: 160px; opacity: 1; }
+
+  @media (max-width: 900px) {
+    .nav, .nav:hover, .nav:focus-within {
+      top: 0; left: 0; transform: none; width: 100%;
+      padding: 10px 76px 10px var(--gutter);
+      flex-direction: row; align-items: center; gap: 12px;
+      border-radius: 0; border-width: 0 0 1px; box-shadow: none; transition: none;
+    }
+    .nav__logo { display: none; }
+    .nav__menu { flex-direction: row; gap: 6px; }
+    .nav__link { min-height: 44px; padding: 7px; }
+    .nav__link:hover { transform: none; }
+    .nav__label, .nav:hover .nav__label, .nav:focus-within .nav__label { display: none; }
+  }
+</style>

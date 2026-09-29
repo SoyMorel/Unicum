@@ -1,0 +1,23 @@
+<div class="bg" aria-hidden="true">
+  <span class="bg__blob bg__blob--violet"></span>
+  <span class="bg__blob bg__blob--blue"></span>
+  <span class="bg__blob bg__blob--magenta"></span>
+</div>
+
+<style>
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--color-bg); }
+  .bg__blob {
+    position: absolute;
+    width: 80vmax;
+    height: 80vmax;
+    border-radius: 50%;
+    opacity: 0.6;
+    will-change: transform;
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .bg__blob--violet { background: radial-gradient(closest-side, var(--violet), transparent); top: -30vmax; left: -25vmax; }
+  .bg__blob--blue { background: radial-gradient(closest-side, var(--blue), transparent); top: -25vmax; right: -35vmax; opacity: 0.45; animation-delay: -8s; }
+  .bg__blob--magenta { background: radial-gradient(closest-side, var(--magenta), transparent); bottom: -45vmax; left: 10vmax; opacity: 0.4; animation-delay: -16s; }
+  @keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.15) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) { .bg__blob { animation: none; } }
+</style>
