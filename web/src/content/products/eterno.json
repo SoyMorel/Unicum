@@ -1,0 +1,158 @@
+[
+  {
+    "id": "eterno-02",
+    "edition": "eterno",
+    "name": "Nadie es Capaz",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "eterno/2.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-03",
+    "edition": "eterno",
+    "name": "Corona Ricotera",
+    "garment": "buzo",
+    "colors": [
+      "gris"
+    ],
+    "images": [
+      "eterno/3.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-04",
+    "edition": "eterno",
+    "name": "Indio 1949 ∞",
+    "garment": "buzo",
+    "colors": [
+      "gris"
+    ],
+    "images": [
+      "eterno/4.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-05",
+    "edition": "eterno",
+    "name": "Gulp!",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "eterno/5.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-06",
+    "edition": "eterno",
+    "name": "Señas Ricoteras",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "eterno/6.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-07",
+    "edition": "eterno",
+    "name": "Encadenado",
+    "garment": "buzo",
+    "colors": [
+      "blanco"
+    ],
+    "images": [
+      "eterno/7.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-08",
+    "edition": "eterno",
+    "name": "Indio Retrato",
+    "garment": "buzo",
+    "colors": [
+      "blanco"
+    ],
+    "images": [
+      "eterno/8.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-09",
+    "edition": "eterno",
+    "name": "Indio Parche",
+    "garment": "buzo",
+    "colors": [
+      "blanco"
+    ],
+    "images": [
+      "eterno/9.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-10",
+    "edition": "eterno",
+    "name": "Patricio Rey",
+    "garment": "buzo",
+    "colors": [
+      "gris"
+    ],
+    "images": [
+      "eterno/10.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-11",
+    "edition": "eterno",
+    "name": "Medallón Ricotero",
+    "garment": "buzo",
+    "colors": [
+      "blanco"
+    ],
+    "images": [
+      "eterno/11.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-12",
+    "edition": "eterno",
+    "name": "La Suerte del Principiante",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "eterno/12.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "eterno-13",
+    "edition": "eterno",
+    "name": "Corona Unicum",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "eterno/13.png"
+    ],
+    "draft": true
+  }
+]

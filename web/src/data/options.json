@@ -1,0 +1,27 @@
+{
+  "garments": [
+    { "id": "remera", "label": "Remera", "plural": "Remeras", "defaultColors": ["negro", "blanco"], "defaultSizes": ["S", "M", "L", "XL", "XXL", "XXXL"] },
+    { "id": "buzo", "label": "Buzo", "plural": "Buzos", "defaultColors": ["negro", "gris"], "defaultSizes": ["S", "M", "L", "XL", "XXL", "XXXL"] },
+    { "id": "pantalon", "label": "Jogger", "plural": "Joggers", "defaultColors": ["negro"], "defaultSizes": ["S", "M", "L", "XL", "XXL"] },
+    { "id": "musculosa", "label": "Musculosa", "plural": "Musculosas", "defaultColors": ["negro", "blanco"], "defaultSizes": ["S", "M", "L", "XL", "XXL"] },
+    { "id": "conjunto", "label": "Conjunto", "plural": "Conjuntos", "defaultColors": ["negro"], "defaultSizes": ["S", "M", "L", "XL", "XXL"] },
+    { "id": "buzo-bebe", "label": "Buzo bebé", "plural": "Bebés", "defaultColors": ["negro"], "defaultSizes": ["6-12M", "12-18M", "18-24M", "2", "3", "4"] }
+  ],
+  "colors": [
+    { "id": "negro", "label": "Negro", "hex": "#0b0b0b" },
+    { "id": "blanco", "label": "Blanco", "hex": "#f4f4f4" },
+    { "id": "gris", "label": "Gris", "hex": "#5f5f63" },
+    { "id": "azul", "label": "Azul", "hex": "#1d3fb8" },
+    { "id": "azul-marino", "label": "Azul marino", "hex": "#1b2a5c" },
+    { "id": "celeste", "label": "Celeste", "hex": "#9fd6e0" },
+    { "id": "rojo", "label": "Rojo", "hex": "#c1121f" },
+    { "id": "verde", "label": "Verde", "hex": "#1b7a3d" },
+    { "id": "beige", "label": "Beige", "hex": "#e7dcc8" }
+  ],
+  "printZones": [
+    { "id": "frente", "label": "Frente" },
+    { "id": "espalda", "label": "Espalda" },
+    { "id": "pecho", "label": "Pecho chico" },
+    { "id": "manga", "label": "Manga" }
+  ]
+}

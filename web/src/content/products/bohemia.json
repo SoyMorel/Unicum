@@ -1,0 +1,106 @@
+[
+  {
+    "id": "bohemia-01",
+    "edition": "bohemia",
+    "name": "Los Bohemios",
+    "garment": "buzo",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "bohemia/1.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-02",
+    "edition": "bohemia",
+    "name": "Los Bohemios",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "bohemia/2.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-03",
+    "edition": "bohemia",
+    "name": "Los Bohemios Atlanta",
+    "garment": "buzo",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "bohemia/3.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-04",
+    "edition": "bohemia",
+    "name": "Atlanta Estrella",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "bohemia/4.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-05",
+    "edition": "bohemia",
+    "name": "Atlanta Estrella",
+    "garment": "remera",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "bohemia/5.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-06",
+    "edition": "bohemia",
+    "name": "Los Bohemios",
+    "garment": "remera",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "bohemia/6.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-07",
+    "edition": "bohemia",
+    "name": "Jogger Atlanta",
+    "garment": "pantalon",
+    "colors": [
+      "gris"
+    ],
+    "images": [
+      "bohemia/7.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "bohemia-08",
+    "edition": "bohemia",
+    "name": "Jogger Atlanta",
+    "garment": "pantalon",
+    "colors": [
+      "azul-marino"
+    ],
+    "images": [
+      "bohemia/8.png"
+    ],
+    "draft": true
+  }
+]

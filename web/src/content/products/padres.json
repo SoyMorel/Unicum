@@ -1,0 +1,80 @@
+[
+  {
+    "id": "padres-01",
+    "edition": "padres",
+    "name": "Desde Siempre",
+    "garment": "buzo",
+    "colors": [
+      "beige"
+    ],
+    "images": [
+      "padres/1.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "padres-02",
+    "edition": "padres",
+    "name": "De Boedo",
+    "garment": "buzo",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "padres/2.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "padres-03",
+    "edition": "padres",
+    "name": "De Cuna",
+    "garment": "buzo",
+    "colors": [
+      "celeste"
+    ],
+    "images": [
+      "padres/3.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "padres-04",
+    "edition": "padres",
+    "name": "Herencia",
+    "garment": "buzo",
+    "colors": [
+      "beige"
+    ],
+    "images": [
+      "padres/4.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "padres-05",
+    "edition": "padres",
+    "name": "Herencia Familia",
+    "garment": "buzo",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "padres/5.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "padres-06",
+    "edition": "padres",
+    "name": "ADN",
+    "garment": "buzo",
+    "colors": [
+      "azul"
+    ],
+    "images": [
+      "padres/6.png"
+    ],
+    "draft": true
+  }
+]

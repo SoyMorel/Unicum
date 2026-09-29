@@ -1,0 +1,53 @@
+import options from '../data/options.json';
+import pricing from '../data/pricing.json';
+import site from '../data/site.json';
+import type { Catalog, Edition, GarmentOption, Product } from './schema';
+import { validateCatalog } from './validate';
+
+const editionFiles = import.meta.glob('/src/content/editions/*.json', { eager: true, import: 'default' });
+const productFiles = import.meta.glob('/src/content/products/*.json', { eager: true, import: 'default' });
+const imageFiles = import.meta.glob('/src/assets/products/**/*.{png,jpg,jpeg,webp}');
+const IMAGE_ROOT = '/src/assets/products/';
+const imagePaths = new Set(Object.keys(imageFiles).map((k) => k.slice(IMAGE_ROOT.length)));
+
+let cached: Catalog | undefined;
+
+// Lee y valida todo. Si algo está mal cargado, el build se frena con la lista de errores.
+export function getCatalog(): Catalog {
+  cached ??= validateCatalog(
+    {
+      editions: Object.values(editionFiles),
+      products: Object.values(productFiles).flatMap((file) => (Array.isArray(file) ? file : [file])),
+      pricing,
+      options,
+      site,
+    },
+    (path) => imagePaths.has(path),
+  );
+  return cached;
+}
+
+export function productsOf(catalog: Catalog, editionSlug: string): Product[] {
+  return catalog.products.filter((p) => p.visible && p.edition === editionSlug);
+}
+
+export function visibleEditions(catalog: Catalog): Edition[] {
+  return catalog.editions.filter((e) => e.visible && productsOf(catalog, e.slug).length > 0);
+}
+
+export function garmentsInUse(catalog: Catalog): GarmentOption[] {
+  const visibleSlugs = new Set(visibleEditions(catalog).map((e) => e.slug));
+  const used = new Set(catalog.products.filter((p) => p.visible && visibleSlugs.has(p.edition)).map((p) => p.garment));
+  return catalog.options.garments.filter((g) => used.has(g.id));
+}
+
+export function draftSummary(catalog: Catalog): { drafts: number; unpriced: string[] } {
+  const inUse = garmentsInUse(catalog);
+  return {
+    drafts: catalog.products.filter((p) => p.visible && p.draft).length,
+    unpriced: inUse.filter((g) => {
+      const entry = catalog.pricing[g.id];
+      return !entry || entry.base <= 0 || Object.values(entry.special ?? {}).some((v) => v <= 0);
+    }).map((g) => g.plural),
+  };
+}

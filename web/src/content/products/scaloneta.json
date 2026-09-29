@@ -1,0 +1,329 @@
+[
+  {
+    "id": "scaloneta-01",
+    "edition": "scaloneta",
+    "name": "Portada (no es producto)",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/1.png"
+    ],
+    "draft": true,
+    "visible": false
+  },
+  {
+    "id": "scaloneta-02",
+    "edition": "scaloneta",
+    "name": "Portada 2 (no es producto)",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/2.png"
+    ],
+    "draft": true,
+    "visible": false
+  },
+  {
+    "id": "scaloneta-03",
+    "edition": "scaloneta",
+    "name": "Argentina Fileteado",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/3.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-04",
+    "edition": "scaloneta",
+    "name": "Escudo AFA",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/4.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-05",
+    "edition": "scaloneta",
+    "name": "Dibu Dibu",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/5.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-06",
+    "edition": "scaloneta",
+    "name": "Campeones",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/6.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-07",
+    "edition": "scaloneta",
+    "name": "Argentina Ornamental",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/7.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-08",
+    "edition": "scaloneta",
+    "name": "Colectivo Scaloneta",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/8.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-09",
+    "edition": "scaloneta",
+    "name": "Grito de Gol",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/9.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-10",
+    "edition": "scaloneta",
+    "name": "Altar Celeste",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/10.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-11",
+    "edition": "scaloneta",
+    "name": "Festejo en el Obelisco",
+    "garment": "remera",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/11.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-12",
+    "edition": "scaloneta",
+    "name": "Mundial 26",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/12.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-13",
+    "edition": "scaloneta",
+    "name": "Campeones del Mundo",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/13.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-14",
+    "edition": "scaloneta",
+    "name": "El Rey y la Copa",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/14.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-15",
+    "edition": "scaloneta",
+    "name": "Copa y Bandera",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/15.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-16",
+    "edition": "scaloneta",
+    "name": "Copa Dorada",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/16.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-17",
+    "edition": "scaloneta",
+    "name": "Mirada al Cielo",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/17.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-18",
+    "edition": "scaloneta",
+    "name": "El 10 al Cielo",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/18.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-19",
+    "edition": "scaloneta",
+    "name": "Campeones",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/19.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-20",
+    "edition": "scaloneta",
+    "name": "Escudo AFA",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/20.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-21",
+    "edition": "scaloneta",
+    "name": "Colectivo Scaloneta",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/21.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-22",
+    "edition": "scaloneta",
+    "name": "Grito de Gol",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/22.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-23",
+    "edition": "scaloneta",
+    "name": "Argentina Sol de Mayo",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/23.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-24",
+    "edition": "scaloneta",
+    "name": "Dibu Dibu",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/24.png"
+    ],
+    "draft": true
+  },
+  {
+    "id": "scaloneta-25",
+    "edition": "scaloneta",
+    "name": "Argentina Fileteado",
+    "garment": "buzo",
+    "colors": [
+      "negro"
+    ],
+    "images": [
+      "scaloneta/25.png"
+    ],
+    "draft": true
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "remera": { "base": 0, "special": { "XXL": 0, "XXXL": 0 } },
+  "buzo": { "base": 0, "special": { "XXL": 0, "XXXL": 0 } },
+  "pantalon": { "base": 0 },
+  "musculosa": { "base": 0 },
+  "conjunto": { "base": 0 },
+  "buzo-bebe": { "base": 0 }
+}
