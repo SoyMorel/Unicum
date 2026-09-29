@@ -1,9 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Filters from '../components/shop/Filters.astro';
+import EditionCarousel from '../components/shop/EditionCarousel.astro';
+import DraftNotice from '../components/shop/DraftNotice.astro';
+import { getCatalog, garmentsInUse, productsOf, visibleEditions } from '../lib/catalog';
+
+const catalog = getCatalog();
+const editions = visibleEditions(catalog);
 ---
-<BaseLayout title="Shop">
-  <main class="page">
-    <h1 data-reveal>Shop</h1>
-    <p data-reveal>Estamos armando esta página.</p>
+<BaseLayout title="Shop" description="Shop UNICUM: remeras, buzos y más de edición limitada. Elegí tu prenda y consultanos por WhatsApp.">
+  <main class="page shop">
+    <header class="shop__head" data-reveal>
+      <h1 class="shop__title">UNICUM</h1>
+      <p class="shop__lead">Diseño. Exclusividad. Identidad.</p>
+    </header>
+    {import.meta.env.DEV && <DraftNotice catalog={catalog} />}
+    <Filters garments={garmentsInUse(catalog)} />
+    {editions.map((edition, i) => (
+      <EditionCarousel edition={edition} products={productsOf(catalog, edition.slug)} catalog={catalog} eagerFirst={i === 0} />
+    ))}
+    <p class="shop__empty" data-shop-empty hidden>No hay prendas de este tipo por ahora.</p>
   </main>
 </BaseLayout>
+
+<style>
+  .shop__head { margin-bottom: 36px; }
+  .shop__title { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.22em; line-height: 0.95; }
+  .shop__lead { font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--color-muted); }
+  .shop__empty { color: var(--color-muted); }
+</style>
