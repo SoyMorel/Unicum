@@ -8,7 +8,13 @@ import { getCatalog } from '../lib/catalog';
 const catalog = getCatalog();
 
 const v = content.video;
-const video = { desktop: `/video/${v}-desktop.mp4`, mobile: `/video/${v}-mobile.mp4`, poster: `/video/${v}-poster.webp` };
+const video = {
+  desktop: `/video/${v}-desktop.mp4`,
+  mobile: `/video/${v}-mobile.mp4`,
+  desktopAv1: `/video/${v}-desktop.av1.mp4`,
+  mobileAv1: `/video/${v}-mobile.av1.mp4`,
+  poster: `/video/${v}-poster.webp`,
+};
 ---
 <BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días.">
   <main class="custom">

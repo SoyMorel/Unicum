@@ -4,7 +4,8 @@
 // videoAt: segundo del video que corresponde a cada paso (si falta, se reparten parejo).
 type Chapter = { kicker?: string; title: string; text: string; videoAt?: number };
 interface Props {
-  video: { desktop: string; mobile: string; poster: string };
+  // desktopAv1/mobileAv1: versión AV1 (mucho más liviana). El navegador la usa si la soporta; si no, la H.264.
+  video: { desktop: string; mobile: string; poster: string; desktopAv1?: string; mobileAv1?: string };
   intro: Chapter;
   chapters: Chapter[];
   // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro del video).
@@ -15,7 +16,9 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
 <section class={`story story--${layout}`} data-story>
   <div class="story__stage" aria-hidden="true">
     <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
+      {video.mobileAv1 && <source src={video.mobileAv1} media="(max-width: 900px)" type='video/mp4; codecs="av01.0.09M.08"' />}
       <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
+      {video.desktopAv1 && <source src={video.desktopAv1} type='video/mp4; codecs="av01.0.09M.08"' />}
       <source src={video.desktop} type="video/mp4" />
     </video>
     <div class="story__veil"></div>

@@ -226,3 +226,15 @@ test.describe('historia paso a paso', () => {
     expect(await y(page)).toBeLessThan(200);
   });
 });
+
+test('el navegador usa la versión liviana (AV1) del video que le corresponde', async ({ page }, info) => {
+  await prepare(page);
+  await page.goto('/personalizado');
+  await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
+  const src = await page.evaluate(() => document.querySelector('video')!.currentSrc);
+  expect(src).toContain(info.project.name === 'mobile' ? '-mobile.av1.mp4' : '-desktop.av1.mp4');
+  // Y queda la versión común (H.264) para los navegadores sin AV1.
+  const fallbacks = await page.locator('video source[type="video/mp4"]').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
+  expect(fallbacks.some((s) => s?.endsWith('-desktop.mp4'))).toBe(true);
+  expect(fallbacks.some((s) => s?.endsWith('-mobile.mp4'))).toBe(true);
+});
