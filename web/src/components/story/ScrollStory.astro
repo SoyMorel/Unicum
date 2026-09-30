@@ -1,19 +1,18 @@
 ---
-// Video de fondo que avanza con el scroll + capítulos de texto que entran y salen.
-// Reutilizable: Personalizá hoy, Nosotros en el plan 3.
-type Chapter = { kicker?: string; title: string; text: string };
+// Historia en pasos sobre un video de fondo: cada gesto (ruedita, deslizar, flechas) pasa al paso
+// siguiente o anterior, y el video se REPRODUCE hasta el momento de ese paso. Reutilizable (Personalizá, Nosotros).
+// videoAt: segundo del video que corresponde a cada paso (si falta, se reparten parejo).
+type Chapter = { kicker?: string; title: string; text: string; videoAt?: number };
 interface Props {
   video: { desktop: string; mobile: string; poster: string };
   intro: Chapter;
   chapters: Chapter[];
   // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro del video).
   layout?: 'center' | 'side';
-  // La historia avanza sola despacio al entrar, hasta que el usuario toca o scrollea.
-  autoplay?: boolean;
 }
-const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.props;
+const { video, intro, chapters, layout = 'center' } = Astro.props;
 ---
-<section class={`story story--${layout}`} data-story data-autoplay={autoplay ? '' : undefined}>
+<section class={`story story--${layout}`} data-story>
   <div class="story__stage" aria-hidden="true">
     <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
       <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
@@ -23,13 +22,13 @@ const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.pr
   </div>
 
   <div class="story__chapters">
-    <header class="story__chapter story__chapter--intro" data-chapter>
+    <header class="story__chapter story__chapter--intro" data-chapter data-video-at={intro.videoAt}>
       {intro.kicker && <p class="story__kicker">{intro.kicker}</p>}
       <h1 class="story__title story__title--intro">{intro.title}</h1>
       <p class="story__text">{intro.text}</p>
     </header>
     {chapters.map((c) => (
-      <article class="story__chapter" data-chapter>
+      <article class="story__chapter" data-chapter data-video-at={c.videoAt}>
         {c.kicker && <p class="story__kicker">{c.kicker}</p>}
         <h2 class="story__title">{c.title}</h2>
         <p class="story__text">{c.text}</p>
@@ -105,20 +104,24 @@ const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.pr
 </style>
 
 <script>
-  import { gsap, ScrollTrigger, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+  import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
 
   const lenis = initSmoothScroll();
 
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
-    if (prefersReducedMotion()) return;
+    // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal y el video queda en su portada.
+    if (prefersReducedMotion() || !lenis) return;
 
+    const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
     const video = story.querySelector<HTMLVideoElement>('[data-story-video]');
-    const scrub = video ? scrubWithScroll(story, video) : null;
-    if (lenis && story.hasAttribute('data-autoplay')) autoplayStory(story, video, scrub);
+    animateChapters(chapters);
+    stepThrough(chapters, video);
+  });
 
-    story.querySelectorAll<HTMLElement>('[data-chapter]').forEach((chapter, i) => {
+  // Los textos de cada paso entran (suben, se enfocan y aparecen) y salen, atados a la posición del scroll.
+  function animateChapters(chapters: HTMLElement[]) {
+    chapters.forEach((chapter, i) => {
       const parts = chapter.children;
-      // El título de arriba arranca visible; los pasos entran (suben, se enfocan y aparecen).
       const tl = gsap.timeline({ scrollTrigger: { trigger: chapter, start: i === 0 ? 'top top' : 'top 80%', end: 'bottom 20%', scrub: true } });
       if (i === 0) {
         tl.to(parts, { autoAlpha: 1, duration: 0.6 });
@@ -126,95 +129,158 @@ const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.pr
         tl.fromTo(parts, { autoAlpha: 0, y: 60, filter: 'blur(12px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.08, ease: 'power2.out', duration: 1 });
         tl.to(parts, { autoAlpha: 1, duration: 0.8 });
       }
-      // Y salen: siguen subiendo, se desenfocan y se van.
       tl.to(parts, { autoAlpha: 0, y: -60, filter: 'blur(12px)', stagger: 0.05, ease: 'power2.in', duration: 1 });
     });
-  });
-
-  type Scrub = { pause(): void; resume(): void };
-
-  // Baja sola hasta el final de la historia (unos 4,5 s por capítulo). Solo si se entra desde arriba.
-  // Con video, el video se REPRODUCE (fluido, a sus cuadros reales) y la página lo sigue.
-  // Cualquier gesto del usuario la corta y no vuelve a arrancar.
-  function autoplayStory(story: HTMLElement, video: HTMLVideoElement | null, scrub: Scrub | null) {
-    if (!lenis || location.hash || window.scrollY > 10) return;
-    const seconds = story.querySelectorAll('[data-chapter]').length * 4.5;
-    const range = () => ({ start: story.offsetTop, end: story.offsetTop + story.offsetHeight - window.innerHeight });
-    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-    let running = false;
-    let raf = 0;
-
-    const stop = (e?: Event) => {
-      events.forEach((t) => window.removeEventListener(t, stop, true));
-      clearTimeout(timer);
-      cancelAnimationFrame(raf);
-      if (!running) return;
-      running = false;
-      if (video) { video.pause(); video.playbackRate = 1; }
-      scrub?.resume();
-      // Con la ruedita Lenis toma el control solo; con el resto se frena donde está
-      // (stop + start corta la animación en curso; un scrollTo a la misma posición no la corta).
-      if (e && e.type !== 'wheel') { lenis.stop(); lenis.start(); }
-    };
-    events.forEach((t) => window.addEventListener(t, stop, { capture: true, passive: true }));
-
-    const follow = () => {
-      if (!running || !video) return;
-      const { start, end } = range();
-      const p = Math.min(1, video.currentTime / (video.duration - 0.05));
-      lenis.scrollTo(start + p * (end - start), { immediate: true, force: true });
-      if (p >= 1 || video.ended) return stop();
-      raf = requestAnimationFrame(follow);
-    };
-
-    const begin = () => {
-      running = true;
-      if (!video || !video.duration) {
-        // Sin video: la página baja sola por tiempo.
-        lenis.scrollTo(range().end, { duration: seconds, easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2, onComplete: () => stop() });
-        return;
-      }
-      scrub?.pause();
-      video.playbackRate = video.duration / seconds;
-      video.play().then(() => { raf = requestAnimationFrame(follow); }).catch(() => stop());
-    };
-
-    const timer = window.setTimeout(() => {
-      if (video && video.readyState < 1) video.addEventListener('loadedmetadata', begin, { once: true });
-      else begin();
-    }, 1000);
   }
 
-  // El video avanza y retrocede según cuánto se recorrió la sección.
-  // Pide una posición nueva solo cuando terminó la anterior (en celulares modestos, pedir de más traba).
-  function scrubWithScroll(story: HTMLElement, video: HTMLVideoElement): Scrub {
-    let progress = 0;
-    let pending = false;
-    let paused = false;
-    const apply = () => {
-      pending = false;
-      if (paused || !video.duration) return;
-      if (video.seeking) return schedule();
-      const target = progress * (video.duration - 0.05);
-      if (Math.abs(video.currentTime - target) > 0.03) video.currentTime = target;
+  function stepThrough(chapters: HTMLElement[], video: HTMLVideoElement | null) {
+    if (!lenis) return;
+    const smooth = lenis;
+    const last = chapters.length - 1;
+    const tops = () => chapters.map((c) => Math.round(c.getBoundingClientRect().top + window.scrollY));
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let busy = false;
+    let lastWheel = 0;
+
+    // Segundo del video de cada paso: el que diga data-video-at, o repartidos parejo.
+    const videoAt = (i: number) => {
+      const end = Math.max(0, (video?.duration || 0) - 0.05);
+      const raw = chapters[i].dataset.videoAt;
+      if (raw !== undefined && Number.isFinite(Number(raw))) return Math.min(Number(raw), end);
+      return last ? (i / last) * end : 0;
     };
-    const schedule = () => {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(apply);
+
+    // Paso actual según dónde está el scroll (el más cercano).
+    const current = () => {
+      const y = window.scrollY;
+      const t = tops();
+      return t.reduce((best, top, i) => (Math.abs(top - y) < Math.abs(t[best] - y) ? i : best), 0);
     };
-    video.pause();
-    video.addEventListener('seeked', schedule);
-    video.addEventListener('loadedmetadata', schedule);
-    video.addEventListener('canplay', schedule, { once: true });
-    ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: (self) => { progress = self.progress; if (!paused) schedule(); } });
-    // iPhone: un video que nunca se reprodujo no muestra cuadros nuevos al moverlo. Se despierta con el primer toque.
-    const wake = () => { if (!paused) video.play().then(() => video.pause()).catch(() => {}); };
-    window.addEventListener('touchstart', wake, { once: true, passive: true });
-    window.addEventListener('pointerdown', wake, { once: true });
-    return {
-      pause: () => { paused = true; },
-      resume: () => { paused = false; schedule(); },
+    // ¿La historia está en pantalla y la manejamos nosotros? (Con el carrito abierto, no.)
+    const inStory = () => {
+      if (document.documentElement.classList.contains('cart-open')) return false;
+      const t = tops();
+      return window.scrollY >= t[0] - 2 && window.scrollY <= t[last] + 2;
     };
+
+    let playing = 0;
+    function playTo(target: number) {
+      if (!video || !video.duration) return;
+      const token = ++playing;
+      if (target >= video.currentTime) {
+        // Hacia adelante: se reproduce de verdad (fluido) y se frena al llegar.
+        video.playbackRate = 1;
+        video.play().catch(() => {});
+        const watch = () => {
+          if (token !== playing) return;
+          if (video.currentTime >= target - 0.03 || video.ended) {
+            video.pause();
+            return;
+          }
+          requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+      } else {
+        // Hacia atrás: rebobina rápido (unos 0,8 s) saltando hasta el paso anterior.
+        video.pause();
+        const from = video.currentTime;
+        const start = performance.now();
+        const rewind = (now: number) => {
+          if (token !== playing) return;
+          const p = Math.min(1, (now - start) / 800);
+          if (!video.seeking) video.currentTime = from + (target - from) * ease(p);
+          if (p < 1) requestAnimationFrame(rewind);
+        };
+        requestAnimationFrame(rewind);
+      }
+    }
+
+    // Va al paso i con una transición suave.
+    function go(i: number) {
+      busy = true;
+      playTo(videoAt(i));
+      smooth.scrollTo(tops()[i], { duration: 1.1, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
+    }
+
+    // Paso al que llevaría el gesto, o null si sale de la historia (ahí manda el scroll normal).
+    const target = (dir: 1 | -1) => {
+      const next = current() + dir;
+      return next < 0 || next > last ? null : next;
+    };
+
+    // Ruedita / trackpad: un gesto nuevo empieza tras ~180 ms quieto (así la inercia no salta dos pasos).
+    window.addEventListener('wheel', (e) => {
+      const now = performance.now();
+      const fresh = now - lastWheel > 180;
+      lastWheel = now;
+      if (!inStory() || Math.abs(e.deltaY) < 1) return;
+      const next = target(e.deltaY > 0 ? 1 : -1);
+      if (next === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (fresh && !busy) go(next);
+    }, { capture: true, passive: false });
+
+    // Teclado.
+    window.addEventListener('keydown', (e) => {
+      if (!inStory() || (e.target as HTMLElement).closest('input, textarea, select, button')) return;
+      const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+      if (!dir) return;
+      const next = target(dir);
+      if (next === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!busy) go(next);
+    }, { capture: true });
+
+    // Celular: deslizar ~30 px = un paso. La dirección se decide al empezar el gesto.
+    let touchY = 0;
+    let touchDir: 0 | 1 | -1 = 0;
+    let touchDone = false;
+    window.addEventListener('touchstart', (e) => {
+      touchY = e.touches[0]?.clientY ?? 0;
+      touchDir = 0;
+      touchDone = false;
+    }, { capture: true, passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!inStory()) return;
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      if (!touchDir && Math.abs(dy) > 6) touchDir = dy > 0 ? 1 : -1;
+      if (!touchDir) return;
+      const next = target(touchDir);
+      if (next === null) return; // sale de la historia: scroll normal
+      e.preventDefault();
+      if (!touchDone && !busy && Math.abs(dy) > 30) {
+        touchDone = true;
+        go(next);
+      }
+    }, { capture: true, passive: false });
+
+    // Si el scroll queda entre dos pasos (por ejemplo, al volver desde el armador), se acomoda al más cercano.
+    let idle = 0;
+    smooth.on('scroll', () => {
+      if (busy) return;
+      clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        if (busy || !inStory()) return;
+        const i = current();
+        if (Math.abs(tops()[i] - window.scrollY) > 2) go(i);
+      }, 160);
+    });
+
+    // El video arranca en el momento del paso donde está la página.
+    if (video) {
+      video.pause();
+      const sync = () => { video.currentTime = videoAt(current()); };
+      if (video.readyState >= 1) sync();
+      else video.addEventListener('loadedmetadata', sync, { once: true });
+      // iPhone: un video que nunca se reprodujo no pinta cuadros nuevos; se "despierta" con el primer toque.
+      // (Solo si ningún paso lo está reproduciendo, para no frenarlo.)
+      window.addEventListener('touchstart', () => {
+        if (playing || !video.paused) return;
+        video.play().then(() => { if (!playing) video.pause(); }).catch(() => {});
+      }, { once: true, passive: true });
+    }
   }
 </script>
+

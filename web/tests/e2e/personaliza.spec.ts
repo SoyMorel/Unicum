@@ -144,56 +144,85 @@ test('el video avanza con el scroll', async ({ page }, info) => {
   await expect.poll(() => page.evaluate(() => document.querySelector('video')!.currentTime)).toBeGreaterThan(1);
 });
 
-test.describe('auto-scroll de la historia', () => {
-  test('al entrar, la historia avanza sola despacio', async ({ page }) => {
-    await prepare(page);
-    await page.goto('/personalizado');
-    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6000 }).toBeGreaterThan(80);
-    // Despacio: en 3 segundos no llega ni a la mitad de la historia.
-    const half = await page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).offsetHeight / 2);
-    expect(await page.evaluate(() => scrollY)).toBeLessThan(half);
-  });
+test.describe('historia paso a paso', () => {
+  const chapterTop = (page: Page, i: number) => page.evaluate((n) => {
+    const c = document.querySelectorAll<HTMLElement>('[data-chapter]')[n];
+    return Math.round(c.getBoundingClientRect().top + scrollY);
+  }, i);
+  const y = (page: Page) => page.evaluate(() => Math.round(scrollY));
+  const videoTime = (page: Page) => page.evaluate(() => document.querySelector('video')!.currentTime);
 
-  test('se corta apenas el usuario scrollea', async ({ page }, info) => {
+  test('un poco de ruedita pasa directo al paso siguiente y el video se reproduce hasta ahí', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
-    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6000 }).toBeGreaterThan(40);
+    await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
     await page.mouse.move(700, 450);
-    await page.mouse.wheel(0, 120);
-    await page.waitForTimeout(900); // que termine la inercia del scroll del usuario
-    const stopped = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 60);
+    const top1 = await chapterTop(page, 1);
+    await expect.poll(() => y(page)).toBeGreaterThan(top1 - 4);
+    await page.waitForTimeout(600);
+    expect(Math.abs((await y(page)) - top1)).toBeLessThan(4);
+    await expect.poll(() => videoTime(page), { timeout: 6000 }).toBeGreaterThan(2);
+    await expect.poll(() => page.evaluate(() => document.querySelector('video')!.paused), { timeout: 6000 }).toBe(true);
+
+    await page.waitForTimeout(400);
+    await page.mouse.wheel(0, 60);
+    const top2 = await chapterTop(page, 2);
+    await expect.poll(() => y(page)).toBeGreaterThan(top2 - 4);
+
     await page.waitForTimeout(1500);
-    expect(Math.abs((await page.evaluate(() => scrollY)) - stopped)).toBeLessThan(3);
+    await page.mouse.wheel(0, -60);
+    await expect.poll(() => y(page)).toBeLessThan(top2 - 100);
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await y(page)) - top1)).toBeLessThan(4);
   });
 
-  test('se corta con un toque en celular', async ({ page }, info) => {
+  test('con las flechas del teclado también se pasa de paso', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'teclado de escritorio');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.waitForTimeout(500);
+    await page.keyboard.press('ArrowDown');
+    const top1 = await chapterTop(page, 1);
+    await expect.poll(() => y(page)).toBeGreaterThan(top1 - 4);
+  });
+
+  test('en celular, deslizar un poco pasa al paso siguiente', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'solo celular');
     await prepare(page);
     await page.goto('/personalizado');
-    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6000 }).toBeGreaterThan(40);
-    await page.touchscreen.tap(200, 400);
-    await page.waitForTimeout(300);
-    const stopped = await page.evaluate(() => scrollY);
-    await page.waitForTimeout(1500);
-    expect(Math.abs((await page.evaluate(() => scrollY)) - stopped)).toBeLessThan(3);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const touch = (yy: number) => new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: yy });
+      window.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(600)], cancelable: true, bubbles: true }));
+      window.dispatchEvent(new TouchEvent('touchmove', { touches: [touch(560)], cancelable: true, bubbles: true }));
+      window.dispatchEvent(new TouchEvent('touchend', { touches: [], cancelable: true, bubbles: true }));
+    });
+    const top1 = await chapterTop(page, 1);
+    await expect.poll(() => y(page)).toBeGreaterThan(top1 - 4);
   });
 
-  test('durante el auto-scroll el video se reproduce (fluido) y se frena al tomar el control', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'se mide en escritorio');
+  test('después de "Y listo", el siguiente gesto sale de la historia hacia el armador', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
-    await expect.poll(() => page.evaluate(() => !document.querySelector('video')!.paused), { timeout: 6000 }).toBe(true);
     await page.mouse.move(700, 450);
-    await page.mouse.wheel(0, 120);
-    await expect.poll(() => page.evaluate(() => document.querySelector('video')!.paused)).toBe(true);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1600); }
+    const top3 = await chapterTop(page, 3);
+    expect(Math.abs((await y(page)) - top3)).toBeLessThan(4);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => y(page)).toBeGreaterThan(top3 + 100);
   });
 
-  test('no se activa con "reducir movimiento"', async ({ page }) => {
+  test('con "reducir movimiento" se scrollea normal, sin saltos de paso', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await prepare(page);
     await page.goto('/personalizado');
-    await page.waitForTimeout(3000);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 60);
+    await page.waitForTimeout(1200);
+    expect(await y(page)).toBeLessThan(200);
   });
 });
