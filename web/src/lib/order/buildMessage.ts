@@ -27,8 +27,8 @@ export function buildMessage(order: Order, { greeting = 'Hola Unicum!', baseUrl 
   const lines = [`${greeting} Quiero consultar por:`];
   for (const i of order.items) {
     const price = showPrices ? `, ${formatPrice(i.unitPrice * i.qty)}` : '';
-    lines.push(`• ${i.garment} · ${i.edition} N° ${i.model} (${i.code}), color ${lower(i.color)}, talle ${i.size} ×${i.qty}${price}`);
-    if (baseUrl) lines.push(`  Ver foto: ${baseUrl}${productPath(i.code)}`);
+    lines.push(`• ${i.garment} · ${i.edition} N° ${i.model}, color ${lower(i.color)}, talle ${i.size} ×${i.qty}${price}`);
+    if (baseUrl) lines.push(`  Ver foto: ${baseUrl}${productPath(i.productId)}`);
   }
   if (showPrices && order.items.length) lines.push(`Total estimado: ${formatPrice(order.total)}`);
   return lines.join('\n');

@@ -10,7 +10,7 @@ describe('identificación de productos', () => {
     expect(productCode({ id: 'scaloneta-05', edition: 'scaloneta' })).toBe('SCA-05');
     expect(productCode({ id: 'bohemia-08', edition: 'bohemia' })).toBe('BOH-08');
   });
-  it('la página del producto usa el código en minúsculas', () => {
-    expect(productPath('SCA-05')).toBe('/p/sca-05');
+  it('la página del producto usa el id (el código no se muestra al cliente)', () => {
+    expect(productPath('scaloneta-05')).toBe('/p/scaloneta-05');
   });
 });

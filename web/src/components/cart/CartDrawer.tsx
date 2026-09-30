@@ -52,7 +52,7 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
                 <img src={item.thumb} alt="" width={60} height={75} loading="lazy" />
                 <div className="cart-line__info">
                   <p className="cart-line__name">{title}</p>
-                  <p className="cart-line__meta">{`${item.edition} · ${item.color} · Talle ${item.size} · ${item.code}`}</p>
+                  <p className="cart-line__meta">{`${item.edition} · ${item.color} · Talle ${item.size}`}</p>
                   <div className="cart-line__row">
                     <div className="qty" role="group" aria-label={`Cantidad de ${title}`}>
                       <button type="button" onClick={() => updateQty(item.key, item.qty - 1)} aria-label="Restar uno">−</button>

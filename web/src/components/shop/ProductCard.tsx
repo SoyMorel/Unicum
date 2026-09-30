@@ -68,10 +68,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
 
       <div className="pcard__panel">
         <div className="pcard__head">
-          <div className="pcard__title">
-            <h3 className="pcard__name">{product.garmentLabel}</h3>
-            <p className="pcard__meta">{`${product.editionName} · N° ${product.model}`}</p>
-          </div>
+          <h3 className="pcard__name">{`${product.editionName} · N° ${product.model}`}</h3>
           <span className="pcard__price">{formatPrice(price)}</span>
         </div>
 

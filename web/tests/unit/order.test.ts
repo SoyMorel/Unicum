@@ -61,16 +61,17 @@ describe('buildMessage', () => {
   it('pedido del catálogo con código, link a la foto y precios', () => {
     expect(buildMessage(twoItems(), { baseUrl: base })).toBe(
       'Hola Unicum! Quiero consultar por:\n'
-      + '• Remera · Edición Scaloneta N° 05 (SCA-05), color negro, talle M ×2, $60.000\n'
-      + '  Ver foto: https://unicum.test/p/sca-05\n'
-      + '• Buzo · Edición Eterno N° 04 (ETE-04), color gris, talle L ×1, $25.000\n'
-      + '  Ver foto: https://unicum.test/p/ete-04\n'
+      + '• Remera · Edición Scaloneta N° 05, color negro, talle M ×2, $60.000\n'
+      + '  Ver foto: https://unicum.test/p/scaloneta-05\n'
+      + '• Buzo · Edición Eterno N° 04, color gris, talle L ×1, $25.000\n'
+      + '  Ver foto: https://unicum.test/p/eterno-04\n'
       + 'Total estimado: $85.000',
     );
   });
-  it('sin dirección base no agrega links pero sí el código', () => {
+  it('el código no se le muestra al cliente, con o sin dirección base', () => {
     const text = buildMessage(twoItems());
-    expect(text).toContain('(SCA-05)');
+    expect(text).not.toContain('SCA-05');
+    expect(buildMessage(twoItems(), { baseUrl: base })).not.toContain('SCA-05');
     expect(text).not.toContain('Ver foto');
   });
   it('si hay precios provisorios (0) no muestra montos ni total', () => {
@@ -111,7 +112,7 @@ describe('WhatsApp', () => {
     await channel.send(orderFromCart([{ productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 1 }], lookup, now));
     expect(open).toHaveBeenCalledOnce();
     const text = decodeURIComponent((open.mock.calls[0][0] as string).split('?text=')[1]);
-    expect(text).toContain('• Remera · Edición Scaloneta N° 05 (SCA-05)');
-    expect(text).toContain('Ver foto: https://unicum.test/p/sca-05');
+    expect(text).toContain('• Remera · Edición Scaloneta N° 05, color negro');
+    expect(text).toContain('Ver foto: https://unicum.test/p/scaloneta-05');
   });
 });
