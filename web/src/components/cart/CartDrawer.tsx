@@ -35,7 +35,7 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
   return (
     <div className={`cart-layer${open ? ' is-open' : ''}`} inert={!open}>
       <div className="cart-backdrop" onClick={onClose}></div>
-      <aside id="cart-drawer" className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabIndex={-1} ref={panelRef}>
+      <aside id="cart-drawer" data-lenis-prevent className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabIndex={-1} ref={panelRef}>
         <header className="cart-drawer__head">
           <h2 id="cart-title">Tu carrito</h2>
           <button type="button" className="cart-drawer__close" onClick={onClose} aria-label="Cerrar carrito">×</button>

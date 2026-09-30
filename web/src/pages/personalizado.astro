@@ -1,9 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ScrollStory from '../components/story/ScrollStory.astro';
+import content from '../data/pages/personalizado.json';
+
+const v = content.video;
+const video = { desktop: `/video/${v}-desktop.mp4`, mobile: `/video/${v}-mobile.mp4`, poster: `/video/${v}-poster.webp` };
 ---
-<BaseLayout title="Personalizá">
-  <main class="page">
-    <h1 data-reveal>Personalizá</h1>
-    <p data-reveal>Estamos armando esta página.</p>
+<BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días.">
+  <main class="custom">
+    <ScrollStory video={video} intro={content.intro} chapters={content.chapters} />
+    <section class="page custom__builder" id="armador" aria-labelledby="armador-title">
+      <header class="custom__head" data-reveal>
+        <h2 id="armador-title" class="custom__title">{content.builder.title}</h2>
+        <p class="custom__lead">{content.builder.lead}</p>
+      </header>
+    </section>
   </main>
 </BaseLayout>
+
+<style>
+  .custom__builder { min-height: auto; }
+  .custom__head { text-align: center; margin-bottom: 48px; }
+  .custom__title { font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: 0.16em; margin-right: -0.16em; }
+  .custom__lead { font-family: var(--font-serif); color: var(--color-muted); font-size: clamp(1rem, 2vw, 1.3rem); }
+</style>

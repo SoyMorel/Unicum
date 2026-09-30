@@ -1,0 +1,103 @@
+---
+// Video de fondo que avanza con el scroll + capítulos de texto que entran y salen.
+// Reutilizable: Personalizá hoy, Nosotros en el plan 3.
+type Chapter = { kicker?: string; title: string; text: string };
+interface Props {
+  video: { desktop: string; mobile: string; poster: string };
+  intro: Chapter;
+  chapters: Chapter[];
+}
+const { video, intro, chapters } = Astro.props;
+---
+<section class="story" data-story>
+  <div class="story__stage" aria-hidden="true">
+    <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
+      <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
+      <source src={video.desktop} type="video/mp4" />
+    </video>
+    <div class="story__veil"></div>
+  </div>
+
+  <div class="story__chapters">
+    <header class="story__chapter story__chapter--intro" data-chapter>
+      {intro.kicker && <p class="story__kicker">{intro.kicker}</p>}
+      <h1 class="story__title story__title--intro">{intro.title}</h1>
+      <p class="story__text">{intro.text}</p>
+    </header>
+    {chapters.map((c) => (
+      <article class="story__chapter" data-chapter>
+        {c.kicker && <p class="story__kicker">{c.kicker}</p>}
+        <h2 class="story__title">{c.title}</h2>
+        <p class="story__text">{c.text}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .story { position: relative; }
+  .story__stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .story__video { width: 100%; height: 100%; object-fit: cover; }
+  .story__veil {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(61, 0, 102, 0.55), transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(255, 0, 102, 0.3), transparent 55%),
+      linear-gradient(180deg, rgba(5, 5, 5, 0.6), rgba(5, 5, 5, 0.45) 45%, rgba(5, 5, 5, 0.92));
+  }
+  .story__chapters { position: relative; margin-top: -100vh; }
+  .story__chapter {
+    min-height: 100vh;
+    display: grid; place-content: center; justify-items: center; gap: 16px;
+    padding: 120px var(--gutter);
+    text-align: center;
+  }
+  .story__kicker { font-family: var(--font-display); letter-spacing: 0.3em; color: #c9a4ff; font-size: 1.1rem; }
+  .story__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 7rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
+  .story__title--intro { font-size: clamp(3.5rem, 12vw, 9rem); }
+  .story__text { max-width: 36ch; font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); line-height: 1.5; color: rgba(255, 255, 255, 0.86); }
+
+  /* Con JS, GSAP anima la entrada; sin JS o con "reducir movimiento", todo se ve fijo. */
+  :global(.js) .story__chapter > * { opacity: 0; }
+  .story:global(.is-static) .story__chapter > * { opacity: 1; }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+
+  initSmoothScroll();
+
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
+    if (prefersReducedMotion()) {
+      story.classList.add('is-static');
+      return;
+    }
+
+    // El video avanza y retrocede según cuánto se recorrió la sección.
+    const video = story.querySelector<HTMLVideoElement>('[data-story-video]');
+    if (video) {
+      video.pause();
+      const bind = () => ScrollTrigger.create({
+        trigger: story,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: (self) => {
+          if (video.duration) video.currentTime = self.progress * (video.duration - 0.05);
+        },
+      });
+      if (video.readyState >= 1) bind();
+      else video.addEventListener('loadedmetadata', bind, { once: true });
+    }
+
+    // Cada capítulo entra (sube, se enfoca y aparece) y sale (sigue subiendo, se desenfoca y se va).
+    story.querySelectorAll<HTMLElement>('[data-chapter]').forEach((chapter, i) => {
+      const parts = chapter.children;
+      const tl = gsap.timeline({ scrollTrigger: { trigger: chapter, start: 'top 80%', end: 'bottom 20%', scrub: true } });
+      tl.fromTo(parts, { autoAlpha: 0, y: 60, filter: 'blur(12px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.08, ease: 'power2.out', duration: 1 });
+      tl.to(parts, { autoAlpha: 1, duration: 0.8 });
+      tl.to(parts, { autoAlpha: 0, y: -60, filter: 'blur(12px)', stagger: 0.05, ease: 'power2.in', duration: 1 });
+      // El título de arriba ya se ve al entrar a la página.
+      if (i === 0) tl.progress(0.35).scrollTrigger?.refresh();
+    });
+  });
+</script>
