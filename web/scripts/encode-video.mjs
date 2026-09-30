@@ -17,9 +17,9 @@ mkdirSync(out, { recursive: true });
 const run = (args) => execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', '-i', input, ...args], { stdio: 'inherit' });
 // Fotograma clave cada 8 cuadros: permite avanzar y retroceder rápido sin trabar.
 const h264 = ['-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-g', '8', '-keyint_min', '8', '-sc_threshold', '0', '-movflags', '+faststart'];
-// Recorte al centro, sirva el original horizontal o vertical.
+// Recorte al centro, sirva el original horizontal o vertical. En celular es 4:5 (no 9:16) para que la prenda entre completa.
 const landscape = "crop='min(iw,ih*16/9)':'min(ih,iw*9/16)',scale=1600:900";
-const portrait = "crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',scale=720:1280";
+const portrait = "crop='min(iw,ih*4/5)':'min(ih,iw*5/4)',scale=720:900";
 
 run([...h264, '-vf', `${landscape},fps=30`, '-crf', '28', `${out}/${name}-desktop.mp4`]);
 run([...h264, '-vf', `${portrait},fps=30`, '-crf', '30', `${out}/${name}-mobile.mp4`]);

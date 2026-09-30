@@ -80,17 +80,19 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
   @media (max-width: 900px) {
     /* En celular la remera ocupa la pantalla: el texto va abajo, sobre un degradé que lo hace legible. */
     /* El video se achica y queda arriba: abajo queda lugar oscuro para el texto sin tapar el estampado. */
+    /* Video 4:5 completo arriba (debajo del menú) y el texto en la parte oscura de abajo. */
     .story--side .story__video {
-      height: 78%; object-position: center top;
-      -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
-      mask-image: linear-gradient(180deg, #000 78%, transparent);
+      position: absolute; top: 56px; left: 0;
+      width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+      -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
+      mask-image: linear-gradient(180deg, #000 82%, transparent);
     }
     .story--side .story__veil {
-      background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 30%, rgba(5, 5, 5, 0) 58%, rgba(5, 5, 5, 0.7) 78%, rgba(5, 5, 5, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 55%, rgba(5, 5, 5, 0.85) 75%, rgba(5, 5, 5, 0.97) 100%);
     }
     .story--side .story__chapter {
       place-content: start;
-      padding: calc(var(--story-h) * 0.62) var(--gutter) 40px;
+      padding: calc(56px + 100vw * 1.12) var(--gutter) 40px;
     }
     .story--side .story__chapter > * { max-width: 100%; }
     .story--side .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
