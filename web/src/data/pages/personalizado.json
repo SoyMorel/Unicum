@@ -1,6 +1,7 @@
 {
   "video": "remera",
   "layout": "side",
+  "autoplay": true,
   "intro": { "kicker": "Diseños personalizados", "title": "Personalizá", "text": "Traenos tu idea. Nosotros le ponemos la calidad para que tu remera sea tan Unicum como vos." },
   "chapters": [
     { "kicker": "Paso 1", "title": "Traenos tu idea", "text": "Mandanos tu diseño en PNG, en el tamaño real que quieras que tenga sobre la prenda." },

@@ -143,3 +143,47 @@ test('el video avanza con el scroll', async ({ page }, info) => {
   await page.mouse.wheel(0, 1400);
   await expect.poll(() => page.evaluate(() => document.querySelector('video')!.currentTime)).toBeGreaterThan(1);
 });
+
+test.describe('auto-scroll de la historia', () => {
+  test('al entrar, la historia avanza sola despacio', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6000 }).toBeGreaterThan(80);
+    // Despacio: en 3 segundos no llega ni a la mitad de la historia.
+    const half = await page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).offsetHeight / 2);
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(half);
+  });
+
+  test('se corta apenas el usuario scrollea', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6000 }).toBeGreaterThan(40);
+    await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(900); // que termine la inercia del scroll del usuario
+    const stopped = await page.evaluate(() => scrollY);
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - stopped)).toBeLessThan(3);
+  });
+
+  test('se corta con un toque en celular', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'solo celular');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6000 }).toBeGreaterThan(40);
+    await page.touchscreen.tap(200, 400);
+    await page.waitForTimeout(300);
+    const stopped = await page.evaluate(() => scrollY);
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - stopped)).toBeLessThan(3);
+  });
+
+  test('no se activa con "reducir movimiento"', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.waitForTimeout(3000);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+});
