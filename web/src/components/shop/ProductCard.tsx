@@ -1,24 +1,12 @@
-import { useState, type CSSProperties, type PointerEvent } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { addToCart } from '../../lib/cart/store';
 import { MAX_QTY } from '../../lib/cart/cart';
 import { formatPrice, unitPrice } from '../../lib/pricing';
 import { firstAvailable, isAvailable, isColorAvailable } from '../../lib/stock';
+import { glowHandlers } from '../../lib/ui/glow';
 import type { CardProduct } from './types';
+import '../../styles/glow-button.css';
 import './ProductCard.css';
-
-// Brillo que sigue al puntero, como el botón "Ediciones limitadas" del sitio original.
-// La suavidad la da la transición de CSS (@property), sin animación corriendo todo el tiempo.
-function followPointer(e: PointerEvent<HTMLButtonElement>) {
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty('--glow-x', `${((e.clientX - r.left) / r.width) * 100}%`);
-  el.style.setProperty('--glow-y', `${((e.clientY - r.top) / r.height) * 100}%`);
-}
-
-function centerGlow(e: PointerEvent<HTMLButtonElement>) {
-  e.currentTarget.style.setProperty('--glow-x', '50%');
-  e.currentTarget.style.setProperty('--glow-y', '50%');
-}
 
 export default function ProductCard({ product }: { product: CardProduct }) {
   const colorIds = product.colors.map((c) => c.id);
@@ -110,7 +98,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
               <output aria-live="polite">{qty}</output>
               <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} aria-label="Sumar uno" disabled={soldOut}>+</button>
             </div>
-            <button type="button" className="pcard__add" onClick={add} disabled={!canAdd} onPointerMove={followPointer} onPointerLeave={centerGlow}>
+            <button type="button" className="pcard__add glow-btn" onClick={add} disabled={!canAdd} {...glowHandlers}>
               <span>{soldOut ? 'Sin stock' : 'Agregar al carrito'}</span>
             </button>
           </div>

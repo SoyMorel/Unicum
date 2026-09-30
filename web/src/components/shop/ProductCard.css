@@ -1,8 +1,3 @@
-/* Registradas para que el brillo del botón se deslice suave (transición de CSS).
-   inherits: true porque el brillo vive en el ::before y tiene que leer la posición del botón. */
-@property --glow-x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-@property --glow-y { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-
 .pcard {
   --peek: 62px;
   position: relative;
@@ -46,34 +41,7 @@
 .qty button:disabled { opacity: 0.4; cursor: not-allowed; }
 .qty output { min-width: 22px; text-align: center; }
 
-/* Mismo estilo que el botón "Ediciones limitadas" original: negro, borde fino y brillo que sigue al puntero. */
-.pcard__add {
-  position: relative; isolation: isolate; overflow: hidden;
-  flex: 1; min-height: 42px; padding: 0 16px;
-  border-radius: var(--radius-pill); border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #080808; color: #fff;
-  font-weight: 700; letter-spacing: 0.02em;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
-  transition: transform 0.35s ease, box-shadow 0.35s ease, --glow-x 0.25s ease-out, --glow-y 0.25s ease-out;
-}
-.pcard__add::before {
-  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit;
-  background: radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(255, 255, 255, 0.95) 0%, rgba(182, 111, 255, 0.32) 18%, rgba(255, 0, 160, 0.18) 40%, rgba(10, 10, 18, 0) 62%);
-  filter: blur(12px); opacity: 0; transform: scale(1.03);
-  transition: opacity 0.25s ease; pointer-events: none;
-}
-.pcard__add::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
-  opacity: 0.45; pointer-events: none;
-}
-.pcard__add span { position: relative; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
-.pcard__add:hover:not(:disabled) { transform: translateY(-4px); }
-.pcard__add:hover:not(:disabled)::before, .pcard__add:focus-visible::before { opacity: 1; }
-.pcard__add:disabled { background: rgba(255, 255, 255, 0.12); box-shadow: none; cursor: not-allowed; }
-.pcard__add:disabled::after { display: none; }
-/* Sin mouse (celular): el brillo queda suave y fijo en el centro. */
-@media (hover: none) { .pcard__add:not(:disabled)::before { opacity: 0.5; } }
+.pcard__add { flex: 1; }
 
 /* Escritorio: la card se abre con hover o con foco. En celular queda siempre abierta. */
 @media (hover: hover) and (pointer: fine) {
