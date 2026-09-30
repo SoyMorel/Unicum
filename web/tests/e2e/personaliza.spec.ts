@@ -36,10 +36,11 @@ async function scriptBodies(page: Page, path: string) {
 
 test('el Shop no carga GSAP ni Lenis; Personalizá sí', async ({ page }) => {
   await prepare(page);
-  expect(await scriptBodies(page, '/')).not.toMatch(/ScrollTrigger|lenis-smooth/);
+  expect(await scriptBodies(page, '/')).not.toMatch(/ScrollTrigger|lenis-smooth|gl_PointSize/);
   const custom = await scriptBodies(page, '/personalizado');
   expect(custom).toMatch(/ScrollTrigger/);
   expect(custom).toMatch(/lenis-smooth/);
+  expect(custom).toMatch(/gl_PointSize/);
 });
 
 async function openBuilder(page: Page) {
@@ -135,13 +136,11 @@ test('si el script de animación no carga, los textos igual se ven', async ({ pa
   await expect(step).toHaveCSS('opacity', '1');
 });
 
-test('el video avanza con el scroll', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'se mide en escritorio');
+test('el fondo de partículas se dibuja (WebGL) y no hay video', async ({ page }) => {
   await prepare(page);
   await page.goto('/personalizado');
-  await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
-  await page.mouse.wheel(0, 1400);
-  await expect.poll(() => page.evaluate(() => document.querySelector('video')!.currentTime)).toBeGreaterThan(1);
+  await expect(page.locator('[data-story] canvas')).toHaveCount(1);
+  await expect(page.locator('[data-story] video')).toHaveCount(0);
 });
 
 test.describe('historia paso a paso', () => {
@@ -150,21 +149,20 @@ test.describe('historia paso a paso', () => {
     return Math.round(c.getBoundingClientRect().top + scrollY);
   }, i);
   const y = (page: Page) => page.evaluate(() => Math.round(scrollY));
-  const videoTime = (page: Page) => page.evaluate(() => document.querySelector('video')!.currentTime);
+  const step = (page: Page) => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step);
 
-  test('un poco de ruedita pasa directo al paso siguiente y el video se reproduce hasta ahí', async ({ page }, info) => {
+  test('un poco de ruedita pasa directo al paso siguiente y las partículas cambian', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
-    await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
+    await expect.poll(() => step(page)).toBe('0');
     await page.mouse.move(700, 450);
     await page.mouse.wheel(0, 60);
     const top1 = await chapterTop(page, 1);
     await expect.poll(() => y(page)).toBeGreaterThan(top1 - 4);
     await page.waitForTimeout(600);
     expect(Math.abs((await y(page)) - top1)).toBeLessThan(4);
-    await expect.poll(() => videoTime(page), { timeout: 6000 }).toBeGreaterThan(2);
-    await expect.poll(() => page.evaluate(() => document.querySelector('video')!.paused), { timeout: 6000 }).toBe(true);
+    await expect.poll(() => step(page)).toBe('1');
 
     await page.waitForTimeout(400);
     await page.mouse.wheel(0, 60);
@@ -215,6 +213,19 @@ test.describe('historia paso a paso', () => {
     await expect.poll(() => y(page)).toBeGreaterThan(top3 + 100);
   });
 
+  test('en "Y listo" las partículas se juntan y aparece la remera con el logo', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
+    await prepare(page);
+    await page.goto('/personalizado');
+    const product = page.locator('[data-story-product]');
+    await expect(product).toHaveCSS('opacity', '0');
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1600); }
+    await expect.poll(() => step(page)).toBe('3');
+    await expect(product).toHaveCSS('opacity', '1');
+    await expect(product.locator('img')).toHaveAttribute('alt', /Remera negra con el logo de UNICUM/);
+  });
+
   test('con "reducir movimiento" se scrollea normal, sin saltos de paso', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -225,16 +236,4 @@ test.describe('historia paso a paso', () => {
     await page.waitForTimeout(1200);
     expect(await y(page)).toBeLessThan(200);
   });
-});
-
-test('el navegador usa la versión liviana (AV1) del video que le corresponde', async ({ page }, info) => {
-  await prepare(page);
-  await page.goto('/personalizado');
-  await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
-  const src = await page.evaluate(() => document.querySelector('video')!.currentSrc);
-  expect(src).toContain(info.project.name === 'mobile' ? '-mobile.av1.mp4' : '-desktop.av1.mp4');
-  // Y queda la versión común (H.264) para los navegadores sin AV1.
-  const fallbacks = await page.locator('video source[type="video/mp4"]').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
-  expect(fallbacks.some((s) => s?.endsWith('-desktop.mp4'))).toBe(true);
-  expect(fallbacks.some((s) => s?.endsWith('-mobile.mp4'))).toBe(true);
 });

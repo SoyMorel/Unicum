@@ -1,30 +1,37 @@
 {
-  "video": "remera",
   "layout": "side",
+  "particles": {
+    "colors": [
+      "#973BED",
+      "#007CFF",
+      "#ff0066",
+      "#c9a4ff",
+      "#ffffff"
+    ]
+  },
+  "product": {
+    "alt": "Remera negra con el logo de UNICUM colgada en una percha"
+  },
   "intro": {
     "kicker": "Diseños personalizados",
     "title": "Personalizá",
-    "text": "Traenos tu idea. Nosotros le ponemos la calidad para que tu remera sea tan Unicum como vos.",
-    "videoAt": 0
+    "text": "Traenos tu idea. Nosotros le ponemos la calidad para que tu remera sea tan Unicum como vos."
   },
   "chapters": [
     {
       "kicker": "Paso 1",
       "title": "Traenos tu idea",
-      "text": "Mandanos tu diseño en PNG, en el tamaño real que quieras que tenga sobre la prenda.",
-      "videoAt": 3.5
+      "text": "Mandanos tu diseño en PNG, en el tamaño real que quieras que tenga sobre la prenda."
     },
     {
       "kicker": "Paso 2",
       "title": "Elegí tu prenda",
-      "text": "Remera, buzo, musculosa o buzo bebé. Color, talle y dónde va la estampa: más detallado el pedido, más fácil es.",
-      "videoAt": 7.5
+      "text": "Remera, buzo, musculosa o buzo bebé. Color, talle y dónde va la estampa: más detallado el pedido, más fácil es."
     },
     {
       "kicker": "Paso 3",
       "title": "Y listo",
-      "text": "Aboná con transferencia o tarjeta y en 7 días tenés tu prenda. Algodón premium 24.1: tu diseño, nivel Unicum.",
-      "videoAt": 12.4
+      "text": "Aboná con transferencia o tarjeta y en 7 días tenés tu prenda. Algodón premium 24.1: tu diseño, nivel Unicum."
     }
   ],
   "builder": {

@@ -1,27 +1,45 @@
 ---
-// Historia en pasos sobre un video de fondo: cada gesto (ruedita, deslizar, flechas) pasa al paso
-// siguiente o anterior, y el video se REPRODUCE hasta el momento de ese paso. Reutilizable (Personalizá, Nosotros).
-// videoAt: segundo del video que corresponde a cada paso (si falta, se reparten parejo).
+// Historia en pasos: cada gesto (ruedita, deslizar, flechas) pasa al paso siguiente o anterior.
+// De fondo, un video que se reproduce hasta el momento de cada paso (videoAt), o partículas 3D que cambian
+// con cada paso. Opcional: una imagen de producto que aparece en el último paso. Reutilizable (Personalizá, Nosotros).
+import Particles from './Particles';
+
 type Chapter = { kicker?: string; title: string; text: string; videoAt?: number };
 interface Props {
   // desktopAv1/mobileAv1: versión AV1 (mucho más liviana). El navegador la usa si la soporta; si no, la H.264.
-  video: { desktop: string; mobile: string; poster: string; desktopAv1?: string; mobileAv1?: string };
+  video?: { desktop: string; mobile: string; poster: string; desktopAv1?: string; mobileAv1?: string };
+  // Si no hay video: partículas con estos colores.
+  particles?: { colors: string[] };
+  // Imagen que aparece en el último paso ("Y listo").
+  product?: { src: string; srcset?: string; sizes?: string; width: number; height: number; alt: string };
   intro: Chapter;
   chapters: Chapter[];
-  // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro del video).
+  // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro).
   layout?: 'center' | 'side';
 }
-const { video, intro, chapters, layout = 'center' } = Astro.props;
+const { video, particles, product, intro, chapters, layout = 'center' } = Astro.props;
 ---
-<section class={`story story--${layout}`} data-story>
+<section class={`story story--${layout}`} data-story data-step="0">
   <div class="story__stage" aria-hidden="true">
-    <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
-      {video.mobileAv1 && <source src={video.mobileAv1} media="(max-width: 900px)" type='video/mp4; codecs="av01.0.09M.08"' />}
-      <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
-      {video.desktopAv1 && <source src={video.desktopAv1} type='video/mp4; codecs="av01.0.09M.08"' />}
-      <source src={video.desktop} type="video/mp4" />
-    </video>
+    {video && (
+      <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
+        {video.mobileAv1 && <source src={video.mobileAv1} media="(max-width: 900px)" type='video/mp4; codecs="av01.0.09M.08"' />}
+        <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
+        {video.desktopAv1 && <source src={video.desktopAv1} type='video/mp4; codecs="av01.0.09M.08"' />}
+        <source src={video.desktop} type="video/mp4" />
+      </video>
+    )}
+    {!video && particles && (
+      <div class="story__particles">
+        <Particles client:only="react" colors={particles.colors} />
+      </div>
+    )}
     <div class="story__veil"></div>
+    {product && (
+      <figure class="story__product" data-story-product>
+        <img src={product.src} srcset={product.srcset} sizes={product.sizes} width={product.width} height={product.height} alt={product.alt} loading="lazy" decoding="async" />
+      </figure>
+    )}
   </div>
 
   <div class="story__chapters">
@@ -46,6 +64,30 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
   @supports (height: 100lvh) { .story { --story-h: 100lvh; } }
   .story__stage { position: sticky; top: 0; height: var(--story-h); overflow: hidden; }
   .story__video { width: 100%; height: 100%; object-fit: cover; }
+  .story__particles { position: absolute; inset: 0; }
+  .story__particles :global(.particles), .story__particles :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+
+  /* Imagen del último paso: aparece cuando las partículas se juntan en el centro. */
+  .story__product {
+    position: absolute; left: 50%; top: 50%; z-index: 0;
+    height: min(78%, 760px); aspect-ratio: 900 / 1260;
+    transform: translate(-50%, -50%) scale(0.94);
+    filter: blur(10px);
+    transition: opacity 1s var(--ease-out), transform 1.2s var(--ease-out), filter 1s var(--ease-out);
+    /* Bordes que se funden con el fondo. */
+    -webkit-mask-image: radial-gradient(ellipse 48% 50% at 50% 45%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 48% 50% at 50% 45%, #000 45%, transparent 100%);
+  }
+  /* Resplandor de la marca detrás de la remera. */
+  .story__product::before {
+    content: ""; position: absolute; inset: 8% 4%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(151, 59, 237, 0.45), rgba(0, 124, 255, 0.18) 45%, transparent 70%);
+    filter: blur(30px);
+  }
+  .story--side .story__product { left: 62%; }
+  .story__product img { width: 100%; height: 100%; object-fit: cover; }
+  :global(.js) .story__product { opacity: 0; }
+  .story:global(.is-final) .story__product, .story:global(.is-static) .story__product { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: none; }
   .story__veil {
     position: absolute; inset: 0;
     background:
@@ -91,6 +133,7 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
       -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
       mask-image: linear-gradient(180deg, #000 82%, transparent);
     }
+    .story--side .story__product { left: 50%; top: calc(56px + 62.5vw); height: auto; width: min(84vw, 440px); }
     .story--side .story__veil {
       background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 55%, rgba(5, 5, 5, 0.85) 75%, rgba(5, 5, 5, 0.97) 100%);
     }
@@ -112,13 +155,16 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
   const lenis = initSmoothScroll();
 
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
-    // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal y el video queda en su portada.
-    if (prefersReducedMotion() || !lenis) return;
+    // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal: video en su portada, todo a la vista.
+    if (prefersReducedMotion() || !lenis) {
+      story.classList.add('is-static');
+      return;
+    }
 
     const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
     const video = story.querySelector<HTMLVideoElement>('[data-story-video]');
     animateChapters(chapters);
-    stepThrough(chapters, video);
+    stepThrough(story, chapters, video);
   });
 
   // Los textos de cada paso entran (suben, se enfocan y aparecen) y salen, atados a la posición del scroll.
@@ -136,7 +182,7 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
     });
   }
 
-  function stepThrough(chapters: HTMLElement[], video: HTMLVideoElement | null) {
+  function stepThrough(story: HTMLElement, chapters: HTMLElement[], video: HTMLVideoElement | null) {
     if (!lenis) return;
     const smooth = lenis;
     const last = chapters.length - 1;
@@ -198,9 +244,17 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
       }
     }
 
+    // Avisa el paso actual: data-step (lo leen las partículas y los estilos) y el evento "story:step".
+    function mark(i: number) {
+      story.dataset.step = String(i);
+      story.classList.toggle('is-final', i === last);
+      window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i, total: chapters.length } }));
+    }
+
     // Va al paso i con una transición suave.
     function go(i: number) {
       busy = true;
+      mark(i);
       playTo(videoAt(i));
       smooth.scrollTo(tops()[i], { duration: 1.1, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
     }
@@ -270,6 +324,8 @@ const { video, intro, chapters, layout = 'center' } = Astro.props;
         if (Math.abs(tops()[i] - window.scrollY) > 2) go(i);
       }, 160);
     });
+
+    mark(current());
 
     // El video arranca en el momento del paso donde está la página.
     if (video) {

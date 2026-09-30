@@ -1,0 +1,226 @@
+// Fondo de partículas 3D (basado en <Particles /> de React Bits, con ogl).
+// Agregados para UNICUM: reacciona a cada paso de la historia (evento "story:step"), sigue al mouse,
+// se pausa cuando no se ve (o la pestaña está oculta) y queda quieto con "reducir movimiento".
+import { useEffect, useRef } from 'react';
+import { Camera, Geometry, Mesh, Program, Renderer } from 'ogl';
+
+type Props = {
+  colors: string[];
+  count?: number;
+  mobileCount?: number;
+};
+
+// Cómo se ve cada paso: de más abiertas y tranquilas (título) a juntas en el centro ("Y listo").
+const SPREAD = [13, 10, 8, 4.5];
+const SPEED = [0.08, 0.16, 0.24, 0.12];
+
+const hexToRgb = (hex: string): [number, number, number] => {
+  let h = hex.replace(/^#/, '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h.slice(0, 6), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+const vertex = /* glsl */ `
+  attribute vec3 position;
+  attribute vec4 random;
+  attribute vec3 color;
+  uniform mat4 modelMatrix;
+  uniform mat4 viewMatrix;
+  uniform mat4 projectionMatrix;
+  uniform float uTime;
+  uniform float uSpread;
+  uniform float uBaseSize;
+  uniform float uSizeRandomness;
+  varying vec4 vRandom;
+  varying vec3 vColor;
+  void main() {
+    vRandom = random;
+    vColor = color;
+    vec3 pos = position * uSpread;
+    pos.z *= 10.0;
+    vec4 mPos = modelMatrix * vec4(pos, 1.0);
+    float t = uTime;
+    mPos.x += sin(t * random.z + 6.28 * random.w) * mix(0.1, 1.5, random.x);
+    mPos.y += sin(t * random.y + 6.28 * random.x) * mix(0.1, 1.5, random.w);
+    mPos.z += sin(t * random.w + 6.28 * random.y) * mix(0.1, 1.5, random.z);
+    vec4 mvPos = viewMatrix * mPos;
+    gl_PointSize = (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const fragment = /* glsl */ `
+  precision highp float;
+  uniform float uTime;
+  varying vec4 vRandom;
+  varying vec3 vColor;
+  void main() {
+    vec2 uv = gl_PointCoord.xy;
+    float d = length(uv - vec2(0.5));
+    // Punto con un halo suave alrededor (se ve más "luz" que círculo plano).
+    float core = smoothstep(0.5, 0.3, d);
+    float glow = smoothstep(0.5, 0.0, d) * 0.35;
+    vec3 col = vColor * 1.15 + 0.2 * sin(uv.yxx + uTime + vRandom.y * 6.28);
+    gl_FragColor = vec4(col, max(core, glow));
+  }
+`;
+
+export default function Particles({ colors, count = 420, mobileCount = 260 }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    // Arranca un rato después de que la página cargó y con el procesador libre (no compite con la carga
+    // en celulares modestos). Mientras tanto se ve el fondo degradé de la página.
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    const boot = () => { if (!cancelled) cleanup = init(container); };
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+    const whenLoaded = () => window.setTimeout(() => idle(boot, { timeout: 2000 }), 1800);
+    if (document.readyState === 'complete') whenLoaded();
+    else window.addEventListener('load', whenLoaded, { once: true });
+    return () => { cancelled = true; window.removeEventListener('load', whenLoaded); cleanup?.(); };
+  }, [colors, count, mobileCount]);
+
+  function init(container: HTMLDivElement): (() => void) | undefined {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = window.matchMedia('(max-width: 900px)').matches;
+    // En celular, resolución 1x (4 veces menos píxeles): son puntos de luz difusos, no se nota.
+    const dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    // En celular se anima a 30 fps (partículas lentas: no se percibe y ahorra la mitad del trabajo).
+    const minFrame = small ? 1000 / 30 - 2 : 0;
+
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({ dpr, depth: false, alpha: true });
+    } catch {
+      return; // sin WebGL: queda el fondo degradé de la página
+    }
+    const gl = renderer.gl;
+    container.appendChild(gl.canvas);
+    gl.clearColor(0, 0, 0, 0);
+
+    const camera = new Camera(gl, { fov: 15 });
+    camera.position.set(0, 0, 20);
+    const resize = () => {
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      camera.perspective({ aspect: gl.canvas.width / gl.canvas.height });
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    const n = small ? mobileCount : count;
+    const positions = new Float32Array(n * 3);
+    const randoms = new Float32Array(n * 4);
+    const cols = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      let x = 0, y = 0, z = 0, len = 0;
+      do {
+        x = Math.random() * 2 - 1;
+        y = Math.random() * 2 - 1;
+        z = Math.random() * 2 - 1;
+        len = x * x + y * y + z * z;
+      } while (len > 1 || len === 0);
+      const r = Math.cbrt(Math.random());
+      positions.set([x * r, y * r, z * r], i * 3);
+      randoms.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4);
+      cols.set(hexToRgb(colors[Math.floor(Math.random() * colors.length)] ?? '#ffffff'), i * 3);
+    }
+
+    const geometry = new Geometry(gl, {
+      position: { size: 3, data: positions },
+      random: { size: 4, data: randoms },
+      color: { size: 3, data: cols },
+    });
+    const program = new Program(gl, {
+      vertex,
+      fragment,
+      uniforms: {
+        uTime: { value: 0 },
+        uSpread: { value: SPREAD[0] },
+        uBaseSize: { value: (small ? 120 : 150) * dpr },
+        uSizeRandomness: { value: 1 },
+      },
+      transparent: true,
+      depthTest: false,
+    });
+    const mesh = new Mesh(gl, { mode: gl.POINTS, geometry, program });
+
+    // Paso actual de la historia → valores objetivo (se acercan de a poco, suave).
+    const stepOf = () => Number((document.querySelector('[data-story]') as HTMLElement | null)?.dataset.step ?? 0);
+    const targetFor = (step: number) => {
+      const i = Math.max(0, Math.min(SPREAD.length - 1, step));
+      return { spread: SPREAD[i], speed: SPEED[i] };
+    };
+    let target = targetFor(stepOf());
+    let spread = target.spread;
+    let speed = target.speed;
+    const onStep = (e: Event) => { target = targetFor((e as CustomEvent<{ index: number }>).detail.index); };
+    window.addEventListener('story:step', onStep);
+
+    // Sigue al mouse (el fondo está detrás del texto, así que se escucha en toda la ventana).
+    const mouse = { x: 0, y: 0 };
+    const pointer = { x: 0, y: 0 };
+    const onMove = (e: MouseEvent) => {
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener('mousemove', onMove);
+
+    let raf = 0;
+    let last = performance.now();
+    let elapsed = 0;
+    let visible = true;
+    const frame = (t: number) => {
+      raf = 0;
+      if (minFrame && t - last < minFrame && !reduce) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      const delta = Math.min(64, t - last);
+      last = t;
+      spread += (target.spread - spread) * 0.04;
+      speed += (target.speed - speed) * 0.04;
+      elapsed += delta * speed;
+      program.uniforms.uTime.value = elapsed * 0.001;
+      program.uniforms.uSpread.value = spread;
+      pointer.x += (mouse.x - pointer.x) * 0.05;
+      pointer.y += (mouse.y - pointer.y) * 0.05;
+      mesh.position.x = -pointer.x * 0.8;
+      mesh.position.y = -pointer.y * 0.8;
+      mesh.rotation.x = Math.sin(elapsed * 0.0002) * 0.1;
+      mesh.rotation.y = Math.cos(elapsed * 0.0005) * 0.15;
+      mesh.rotation.z += 0.01 * speed;
+      renderer.render({ scene: mesh, camera });
+      if (visible && !reduce && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+    // Pausa cuando la historia no está en pantalla o la pestaña está oculta.
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !reduce) start();
+    });
+    io.observe(container);
+    const onVisibility = () => { if (!document.hidden && visible && !reduce) start(); };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    // Con "reducir movimiento" se dibuja una sola vez y queda quieto.
+    if (reduce) requestAnimationFrame(frame);
+    else start();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('story:step', onStep);
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (container.contains(gl.canvas)) container.removeChild(gl.canvas);
+    };
+  }
+
+  return <div ref={ref} className="particles" aria-hidden="true"></div>;
+}
