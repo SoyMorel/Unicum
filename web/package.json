@@ -12,7 +12,8 @@
     "astro": "astro",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "astro check"
+    "check": "astro check",
+    "video": "node scripts/encode-video.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.0",
