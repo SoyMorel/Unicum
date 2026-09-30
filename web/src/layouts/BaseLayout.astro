@@ -5,12 +5,15 @@ import Preloader from '../components/Preloader.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import Cart from '../components/cart/Cart';
+import { buildCartLookup } from '../lib/cartLookup';
 
 interface Props { title: string; description?: string }
 const {
   title,
   description = 'UNICUM: remeras y buzos de edición limitada. Diseño, exclusividad e identidad. Hecho en Argentina.',
 } = Astro.props;
+const cartLookup = await buildCartLookup();
 const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
 ---
 <!doctype html>
@@ -34,6 +37,7 @@ const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
     <Preloader />
     <Background />
     <Nav />
+    <Cart client:only="react" lookup={cartLookup} />
     <slot />
     <Footer />
     <WhatsAppFloat />
