@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { buildCustomOrder, customizableGarments, MAX_NOTES, startingPrice } from '../../lib/custom';
-import { orderChannel } from '../../lib/order';
+import { addToCart } from '../../lib/cart/store';
+import { buildCustomLine, customizableGarments, MAX_NOTES, startingPrice } from '../../lib/custom';
 import { formatPrice } from '../../lib/pricing';
 import type { Options, Pricing } from '../../lib/schema';
 import { glowHandlers } from '../../lib/ui/glow';
@@ -44,12 +44,15 @@ export default function CustomBuilder({ options, pricing }: Props) {
     if (adding) setView(id === 'espalda' ? 'back' : 'front');
   }
 
-  const order = buildCustomOrder({ garment: garment.id, color, size, zones, notes }, options);
+  const line = buildCustomLine({ garment: garment.id, color, size, zones, notes }, options);
   const price = startingPrice(pricing, garment.id);
   const colorOption = colorById.get(color) ?? { hex: '#0b0b0b', label: color };
 
-  function send() {
-    if (order) void orderChannel.send(order);
+  // El diseño se suma al carrito y viaja en el mismo WhatsApp que los productos del Shop.
+  function add() {
+    if (!line) return;
+    addToCart(line, `Diseño personalizado (${garment.label.toLowerCase()})`);
+    setNotes('');
   }
 
   return (
@@ -62,7 +65,7 @@ export default function CustomBuilder({ options, pricing }: Props) {
         </div>
       </div>
 
-      <form className="builder__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <form className="builder__form" onSubmit={(e) => { e.preventDefault(); add(); }}>
         <fieldset className="builder__group">
           <legend>1. Prenda</legend>
           <div className="builder__options">
@@ -124,11 +127,11 @@ export default function CustomBuilder({ options, pricing }: Props) {
 
         <div className="builder__footer">
           <p className="builder__price">{price > 0 ? `Desde ${formatPrice(price)}` : 'Precio a consultar'}</p>
-          <button type="submit" className="glow-btn builder__send" disabled={!order} {...glowHandlers}>
-            <span>Quiero mi diseño</span>
+          <button type="submit" className="glow-btn builder__send" disabled={!line} {...glowHandlers}>
+            <span>Agregar al carrito</span>
           </button>
         </div>
-        <p className="builder__note">Después de abrir WhatsApp, mandanos tu diseño en PNG.</p>
+        <p className="builder__note">Podés sumar varios diseños y productos del Shop: todo viaja junto en un solo WhatsApp. Después mandanos tu diseño en PNG por ahí.</p>
       </form>
     </div>
   );

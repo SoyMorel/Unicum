@@ -1,11 +1,21 @@
-export type CartLine = { productId: string; color: string; size: string; qty: number };
+// Un producto del Shop. (Los carritos guardados antes de los diseños no tienen "kind").
+export type CatalogLine = { kind?: 'catalog'; productId: string; color: string; size: string; qty: number };
+// Un diseño personalizado armado en "Personalizá" (ids de options.json).
+export type CustomLine = { kind: 'custom'; garment: string; color: string; size: string; zones: string[]; notes?: string; qty: number };
+export type CartLine = CatalogLine | CustomLine;
 
 export const MAX_QTY = 99;
+export const MAX_NOTES = 300;
+
+export const isCustomLine = (line: CartLine): line is CustomLine => line.kind === 'custom';
 
 const clampQty = (qty: number) => Math.min(MAX_QTY, qty);
 
-export const lineKey = (line: Pick<CartLine, 'productId' | 'color' | 'size'>) =>
-  `${line.productId}|${line.color}|${line.size}`;
+// Dos líneas con la misma clave son el mismo ítem: se suman.
+export const lineKey = (line: CartLine) =>
+  isCustomLine(line)
+    ? `custom|${line.garment}|${line.color}|${line.size}|${[...line.zones].sort().join('+')}|${line.notes ?? ''}`
+    : `${line.productId}|${line.color}|${line.size}`;
 
 export function addLine(lines: CartLine[], line: CartLine): CartLine[] {
   const key = lineKey(line);
@@ -30,11 +40,18 @@ export function countItems(lines: CartLine[]): number {
   return lines.reduce((sum, l) => sum + l.qty, 0);
 }
 
+const isQty = (v: unknown) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_QTY;
+const isStr = (v: unknown): v is string => typeof v === 'string';
+
 const isLine = (v: unknown): v is CartLine => {
   if (!v || typeof v !== 'object') return false;
   const l = v as Record<string, unknown>;
-  return typeof l.productId === 'string' && typeof l.color === 'string' && typeof l.size === 'string'
-    && Number.isInteger(l.qty) && (l.qty as number) >= 1 && (l.qty as number) <= MAX_QTY;
+  if (!isQty(l.qty) || !isStr(l.color) || !isStr(l.size)) return false;
+  if (l.kind === 'custom') {
+    return isStr(l.garment) && Array.isArray(l.zones) && l.zones.length > 0 && l.zones.every(isStr)
+      && (l.notes === undefined || (isStr(l.notes) && l.notes.length <= MAX_NOTES));
+  }
+  return (l.kind === undefined || l.kind === 'catalog') && isStr(l.productId);
 };
 
 // Lo guardado en el navegador puede estar roto o ser de otra versión del sitio.

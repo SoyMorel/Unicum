@@ -12,24 +12,28 @@ type MessageOptions = {
 };
 
 export function buildMessage(order: Order, { greeting = 'Hola Unicum!', baseUrl }: MessageOptions = {}): string {
-  if (order.kind === 'custom') {
-    const lines = [
-      `${greeting} Quiero mi diseño personalizado:`,
-      `${capitalize(order.garment)}, color ${lower(order.color)}, talle ${order.size}, estampa: ${order.zones.map(lower).join(' + ')}.`,
-    ];
-    if (order.notes) lines.push(`Notas: ${order.notes}`);
-    lines.push('Te paso mi diseño en PNG por acá.');
-    return lines.join('\n');
-  }
+  const lines = [`${greeting} Quiero consultar por:`];
 
   // Con algún precio provisorio (0) no se mandan montos.
-  const showPrices = order.items.every((i) => i.unitPrice > 0);
-  const lines = [`${greeting} Quiero consultar por:`];
+  const showPrices = order.items.length > 0 && order.items.every((i) => i.unitPrice > 0);
   for (const i of order.items) {
     const price = showPrices ? `, ${formatPrice(i.unitPrice * i.qty)}` : '';
     lines.push(`• ${i.garment} · ${i.edition} N° ${i.model}, color ${lower(i.color)}, talle ${i.size} ×${i.qty}${price}`);
     if (baseUrl) lines.push(`  Ver foto: ${baseUrl}${productPath(i.productId)}`);
   }
-  if (showPrices && order.items.length) lines.push(`Total estimado: ${formatPrice(order.total)}`);
+
+  if (order.custom.length) {
+    lines.push('Diseños personalizados:');
+    for (const c of order.custom) {
+      lines.push(`• ${capitalize(c.garment)}, color ${lower(c.color)}, talle ${c.size} ×${c.qty}, estampa: ${c.zones.map(lower).join(' + ')}`);
+      if (c.notes) lines.push(`  Notas: ${c.notes}`);
+    }
+  }
+
+  if (showPrices) {
+    const aside = order.custom.length ? ' (los diseños personalizados se cotizan aparte)' : '';
+    lines.push(`Total estimado: ${formatPrice(order.total)}${aside}`);
+  }
+  if (order.custom.length) lines.push('Te paso mi diseño en PNG por acá.');
   return lines.join('\n');
 }

@@ -54,24 +54,50 @@ async function openBuilder(page: Page) {
 const option = (b: import('@playwright/test').Locator, text: string) =>
   b.locator('label').filter({ hasText: new RegExp(`^${text}$`) });
 
-test('"Quiero mi diseño" arma el mensaje con todo lo elegido', async ({ page }) => {
+const sentMessage = async (page: Page) => {
+  await page.locator('[data-cart-button]').click();
+  await page.locator('[data-cart-send]').click();
+  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  expect(opened).toHaveLength(1);
+  return decodeURIComponent(opened[0].split('?text=')[1]);
+};
+
+test('el diseño va al carrito y sale en el mensaje de WhatsApp', async ({ page }) => {
   const b = await openBuilder(page);
   await option(b, 'Buzo').click();
   await option(b, 'L').click();
   await option(b, 'Espalda').click(); // "Frente" viene marcado
   await b.getByLabel(/Contanos tu idea/).fill('Letras doradas');
-  await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
-  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
-  expect(opened).toHaveLength(1);
-  expect(decodeURIComponent(opened[0].split('?text=')[1])).toBe(
-    'Hola Unicum! Quiero mi diseño personalizado:\nBuzo, color negro, talle L, estampa: frente + espalda.\nNotas: Letras doradas\nTe paso mi diseño en PNG por acá.',
+  await b.getByRole('button', { name: 'Agregar al carrito' }).click();
+  await expect(page.locator('[data-cart-count]')).toHaveText('1');
+  await page.locator('[data-cart-button]').click();
+  await expect(page.locator('[data-cart-line]')).toContainText('Diseño personalizado');
+  await expect(page.locator('[data-cart-line]')).toContainText('Letras doradas');
+  await page.keyboard.press('Escape');
+  expect(await sentMessage(page)).toBe(
+    'Hola Unicum! Quiero consultar por:\nDiseños personalizados:\n• Buzo, color negro, talle L ×1, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi diseño en PNG por acá.',
   );
 });
 
-test('sin zona de estampa no se puede pedir', async ({ page }) => {
+test('un producto del Shop y un diseño viajan en el mismo mensaje', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/');
+  const card = page.locator('.pcard').first();
+  await waitHydrated(card);
+  await card.hover();
+  await card.getByRole('button', { name: 'Agregar al carrito' }).click();
+  const b = await openBuilder(page);
+  await b.getByRole('button', { name: 'Agregar al carrito' }).click();
+  await expect(page.locator('[data-cart-count]')).toHaveText('2');
+  const text = await sentMessage(page);
+  expect(text).toContain('• Remera · Edición Scaloneta N° 03');
+  expect(text).toContain('Diseños personalizados:\n• Remera, color negro, talle M ×1, estampa: frente');
+});
+
+test('sin zona de estampa no se puede agregar', async ({ page }) => {
   const b = await openBuilder(page);
   await option(b, 'Frente').click(); // desmarca la única zona
-  await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeDisabled();
+  await expect(b.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
   await expect(b.getByText('Elegí al menos una zona de estampa.')).toBeVisible();
 });
 
@@ -81,7 +107,7 @@ test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page })
   await option(b, 'Gris').click();
   await option(b, 'Buzo bebé').click(); // no tiene gris ni talles de adulto
   await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
-  await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeEnabled();
+  await expect(b.getByRole('button', { name: 'Agregar al carrito' })).toBeEnabled();
 });
 
 test('con el carrito abierto, la página de atrás no scrollea', async ({ page }, info) => {

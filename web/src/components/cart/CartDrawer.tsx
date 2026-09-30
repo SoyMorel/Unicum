@@ -1,17 +1,39 @@
 import { useEffect, useRef } from 'react';
 import { clearCart, removeFromCart, updateQty } from '../../lib/cart/store';
-import type { CartLine } from '../../lib/cart/cart';
-import { orderFromCart, resolveLine, type CartLookup, type ResolvedLine } from '../../lib/order/fromCart';
+import { isCustomLine, type CartLine } from '../../lib/cart/cart';
+import { orderFromCart, resolveCustomLine, resolveLine, type CartLookup, type ResolvedCustom, type ResolvedLine } from '../../lib/order/fromCart';
 import { orderChannel } from '../../lib/order';
 import { formatPrice } from '../../lib/pricing';
+import GarmentPreview from '../custom/GarmentPreview';
 
 type Props = { lines: CartLine[]; lookup: CartLookup; open: boolean; onClose: () => void };
 
+type Row = { kind: 'product'; item: ResolvedLine } | { kind: 'custom'; item: ResolvedCustom };
+
+function QtyControl({ itemKey, qty, title }: { itemKey: string; qty: number; title: string }) {
+  return (
+    <div className="qty" role="group" aria-label={`Cantidad de ${title}`}>
+      <button type="button" onClick={() => updateQty(itemKey, qty - 1)} aria-label="Restar uno">−</button>
+      <output>{qty}</output>
+      <button type="button" onClick={() => updateQty(itemKey, qty + 1)} aria-label="Sumar uno">+</button>
+    </div>
+  );
+}
+
 export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
   const panelRef = useRef<HTMLElement>(null);
-  const items = lines.map((l) => resolveLine(l, lookup)).filter((l): l is ResolvedLine => l !== null);
-  const missingPrice = items.some((i) => i.unitPrice <= 0);
-  const total = items.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+  const rows: Row[] = lines.flatMap((l): Row[] => {
+    if (isCustomLine(l)) {
+      const item = resolveCustomLine(l, lookup);
+      return item ? [{ kind: 'custom', item }] : [];
+    }
+    const item = resolveLine(l, lookup);
+    return item ? [{ kind: 'product', item }] : [];
+  });
+  const products = rows.flatMap((r) => (r.kind === 'product' ? [r.item] : []));
+  const hasCustom = rows.some((r) => r.kind === 'custom');
+  const missingPrice = products.some((i) => i.unitPrice <= 0);
+  const total = products.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +50,7 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
   }, [open, onClose]);
 
   function send() {
-    if (!items.length) return;
+    if (!rows.length) return;
     void orderChannel.send(orderFromCart(lines, lookup));
   }
 
@@ -41,29 +63,55 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
           <button type="button" className="cart-drawer__close" onClick={onClose} aria-label="Cerrar carrito">×</button>
         </header>
 
-        {items.length === 0 ? (
-          <p className="cart-empty">Todavía no agregaste nada. Elegí tu prenda en el Shop.</p>
+        {rows.length === 0 ? (
+          <p className="cart-empty">Todavía no agregaste nada. Elegí tu prenda en el Shop o armá tu diseño.</p>
         ) : (
           <ul className="cart-lines">
-            {items.map((item) => {
-              const title = `${item.garment} N° ${item.model}`;
-              return (
-              <li key={item.key} className="cart-line" data-cart-line>
-                <img src={item.thumb} alt="" width={60} height={75} loading="lazy" />
-                <div className="cart-line__info">
-                  <p className="cart-line__name">{title}</p>
-                  <p className="cart-line__meta">{`${item.edition} · ${item.color} · Talle ${item.size}`}</p>
-                  <div className="cart-line__row">
-                    <div className="qty" role="group" aria-label={`Cantidad de ${title}`}>
-                      <button type="button" onClick={() => updateQty(item.key, item.qty - 1)} aria-label="Restar uno">−</button>
-                      <output>{item.qty}</output>
-                      <button type="button" onClick={() => updateQty(item.key, item.qty + 1)} aria-label="Sumar uno">+</button>
+            {rows.map((row) => {
+              if (row.kind === 'product') {
+                const { item } = row;
+                const title = `${item.garment} N° ${item.model}`;
+                return (
+                  <li key={item.key} className="cart-line" data-cart-line>
+                    <img src={item.thumb} alt="" width={60} height={75} loading="lazy" />
+                    <div className="cart-line__info">
+                      <p className="cart-line__name">{title}</p>
+                      <p className="cart-line__meta">{`${item.edition} · ${item.color} · Talle ${item.size}`}</p>
+                      <div className="cart-line__row">
+                        <QtyControl itemKey={item.key} qty={item.qty} title={title} />
+                        <span className="cart-line__price">{formatPrice(item.unitPrice * item.qty)}</span>
+                      </div>
                     </div>
-                    <span className="cart-line__price">{formatPrice(item.unitPrice * item.qty)}</span>
+                    <button type="button" className="cart-line__remove" onClick={() => removeFromCart(item.key)} aria-label={`Quitar ${title}`}>×</button>
+                  </li>
+                );
+              }
+              const { item } = row;
+              const title = `Diseño personalizado · ${item.garment}`;
+              const onlyBack = item.line.zones.every((z) => z === 'espalda');
+              return (
+                <li key={item.key} className="cart-line cart-line--custom" data-cart-line>
+                  <div className="cart-line__thumb">
+                    <GarmentPreview
+                      garment={item.line.garment}
+                      garmentLabel={item.garment}
+                      color={{ hex: lookup.colorHex[item.line.color] ?? '#0b0b0b', label: item.color }}
+                      zones={item.line.zones}
+                      zoneLabels={lookup.custom.zoneLabels}
+                      view={onlyBack ? 'back' : 'front'}
+                    />
                   </div>
-                </div>
-                <button type="button" className="cart-line__remove" onClick={() => removeFromCart(item.key)} aria-label={`Quitar ${title}`}>×</button>
-              </li>
+                  <div className="cart-line__info">
+                    <p className="cart-line__name">{title}</p>
+                    <p className="cart-line__meta">{`${item.color} · Talle ${item.size} · Estampa: ${item.zones.join(' + ').toLowerCase()}`}</p>
+                    {item.notes && <p className="cart-line__notes">{`“${item.notes}”`}</p>}
+                    <div className="cart-line__row">
+                      <QtyControl itemKey={item.key} qty={item.qty} title={title} />
+                      <span className="cart-line__price cart-line__price--quote">{item.startingPrice > 0 ? `Desde ${formatPrice(item.startingPrice)}` : 'A cotizar'}</span>
+                    </div>
+                  </div>
+                  <button type="button" className="cart-line__remove" onClick={() => removeFromCart(item.key)} aria-label={`Quitar ${title}`}>×</button>
+                </li>
               );
             })}
           </ul>
@@ -72,10 +120,11 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
         <footer className="cart-foot">
           <div className="cart-total">
             <span>Total estimado</span>
-            <strong>{missingPrice ? '$ —' : formatPrice(total)}</strong>
+            <strong>{missingPrice || !products.length ? '$ —' : formatPrice(total)}</strong>
           </div>
-          <button type="button" className="cart-send" onClick={send} disabled={!items.length} data-cart-send>Consultar por WhatsApp</button>
-          {items.length > 0 && <button type="button" className="cart-clear" onClick={clearCart}>Vaciar carrito</button>}
+          {hasCustom && <p className="cart-note">Los diseños personalizados se cotizan aparte por WhatsApp.</p>}
+          <button type="button" className="cart-send" onClick={send} disabled={!rows.length} data-cart-send>Consultar por WhatsApp</button>
+          {rows.length > 0 && <button type="button" className="cart-clear" onClick={clearCart}>Vaciar carrito</button>}
           <p className="cart-note">Acá no se cobra nada: te respondemos por WhatsApp con disponibilidad y formas de pago.</p>
         </footer>
       </aside>

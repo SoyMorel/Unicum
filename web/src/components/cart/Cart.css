@@ -74,3 +74,9 @@ html.cart-open { overflow: hidden; }
   .cart-btn { top: 8px; right: 12px; width: 48px; height: 48px; }
   .cart-toast { top: 68px; right: 12px; }
 }
+
+/* Diseños personalizados en el carrito */
+.cart-line__thumb { width: 60px; height: 75px; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(circle at 50% 40%, rgba(151, 59, 237, 0.3), rgba(255, 255, 255, 0.04)); }
+.cart-line__thumb .preview { width: 56px; height: auto; filter: none; }
+.cart-line__notes { font-size: 0.8rem; font-style: italic; color: var(--color-muted); margin-top: 2px; }
+.cart-line__price--quote { font-family: var(--font-body); font-size: 0.85rem; color: #c9a4ff; letter-spacing: 0; }

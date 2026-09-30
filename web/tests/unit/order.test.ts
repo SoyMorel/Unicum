@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { orderFromCart, resolveLine, type CartLookup } from '../../src/lib/order/fromCart';
+import { isAvailableLine, orderFromCart, resolveCustomLine, resolveLine, type CartLookup } from '../../src/lib/order/fromCart';
 import { buildMessage } from '../../src/lib/order/buildMessage';
 import { whatsappUrl, createWhatsAppChannel } from '../../src/lib/order/whatsapp';
-import type { CustomOrder } from '../../src/lib/order/types';
+import type { CustomLine } from '../../src/lib/cart/cart';
 
 const lookup: CartLookup = {
   products: {
@@ -11,7 +11,13 @@ const lookup: CartLookup = {
   },
   pricing: { remera: { base: 30000, special: { XXL: 34000 } }, buzo: { base: 25000 } },
   colorLabels: { negro: 'Negro', gris: 'Gris' },
+  colorHex: { negro: '#0b0b0b', gris: '#5f5f63' },
+  custom: {
+    garments: { buzo: { label: 'Buzo', colors: ['negro', 'gris'], sizes: ['L'], price: 45000 } },
+    zoneLabels: { frente: 'Frente', espalda: 'Espalda', pecho: 'Pecho chico' },
+  },
 };
+const buzoLine: CustomLine = { kind: 'custom', garment: 'buzo', color: 'negro', size: 'L', zones: ['frente', 'espalda'], notes: 'Letras doradas', qty: 1 };
 const now = new Date('2026-09-29T12:00:00Z');
 const base = 'https://unicum.test';
 
@@ -22,8 +28,9 @@ describe('orderFromCart', () => {
       { productId: 'eterno-04', color: 'gris', size: 'L', qty: 1 },
     ], lookup, now);
     expect(order).toEqual({
-      kind: 'catalog',
+      kind: 'cart',
       createdAt: '2026-09-29T12:00:00.000Z',
+      custom: [],
       items: [
         { productId: 'scaloneta-05', code: 'SCA-05', model: '05', edition: 'Edición Scaloneta', garment: 'Remera', color: 'Negro', size: 'XXL', qty: 2, unitPrice: 34000 },
         { productId: 'eterno-04', code: 'ETE-04', model: '04', edition: 'Edición Eterno', garment: 'Buzo', color: 'Gris', size: 'L', qty: 1, unitPrice: 25000 },
@@ -84,17 +91,46 @@ describe('buildMessage', () => {
     expect(text).not.toContain('$');
     expect(text).not.toContain('Total');
   });
-  it('pedido personalizado', () => {
-    const order: CustomOrder = { kind: 'custom', createdAt: now.toISOString(), garment: 'Buzo', color: 'Negro', size: 'L', zones: ['Frente', 'Espalda'] };
-    expect(buildMessage(order)).toBe(
-      'Hola Unicum! Quiero mi diseño personalizado:\n'
-      + 'Buzo, color negro, talle L, estampa: frente + espalda.\n'
+  it('solo diseños personalizados', () => {
+    expect(buildMessage(orderFromCart([buzoLine], lookup, now))).toBe(
+      'Hola Unicum! Quiero consultar por:\n'
+      + 'Diseños personalizados:\n'
+      + '• Buzo, color negro, talle L ×1, estampa: frente + espalda\n'
+      + '  Notas: Letras doradas\n'
       + 'Te paso mi diseño en PNG por acá.',
     );
   });
-  it('pedido personalizado con notas', () => {
-    const order: CustomOrder = { kind: 'custom', createdAt: now.toISOString(), garment: 'Remera', color: 'Blanco', size: 'M', zones: ['Frente'], notes: 'Letras doradas' };
-    expect(buildMessage(order)).toContain('\nNotas: Letras doradas\n');
+  it('productos del Shop y diseños juntos en un solo mensaje', () => {
+    const order = orderFromCart([
+      { productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 1 },
+      { ...buzoLine, notes: undefined, zones: ['pecho'], qty: 2 },
+    ], lookup, now);
+    expect(buildMessage(order, { baseUrl: base })).toBe(
+      'Hola Unicum! Quiero consultar por:\n'
+      + '• Remera · Edición Scaloneta N° 05, color negro, talle M ×1, $30.000\n'
+      + '  Ver foto: https://unicum.test/p/scaloneta-05\n'
+      + 'Diseños personalizados:\n'
+      + '• Buzo, color negro, talle L ×2, estampa: pecho chico\n'
+      + 'Total estimado: $30.000 (los diseños personalizados se cotizan aparte)\n'
+      + 'Te paso mi diseño en PNG por acá.',
+    );
+  });
+});
+
+describe('diseños personalizados guardados', () => {
+  it('se resuelven con etiquetas y precio "desde"', () => {
+    expect(resolveCustomLine(buzoLine, lookup)).toMatchObject({
+      garment: 'Buzo', color: 'Negro', size: 'L', zones: ['Frente', 'Espalda'], notes: 'Letras doradas', qty: 1, startingPrice: 45000,
+    });
+  });
+  it('se descartan si la prenda, el color, el talle o una zona ya no existen', () => {
+    expect(resolveCustomLine({ ...buzoLine, garment: 'musculosa' }, lookup)).toBeNull();
+    expect(resolveCustomLine({ ...buzoLine, color: 'rojo' }, lookup)).toBeNull();
+    expect(resolveCustomLine({ ...buzoLine, size: 'S' }, lookup)).toBeNull();
+    expect(resolveCustomLine({ ...buzoLine, zones: ['manga'] }, lookup)).toBeNull();
+    expect(isAvailableLine({ ...buzoLine, zones: ['manga'] }, lookup)).toBe(false);
+    expect(isAvailableLine(buzoLine, lookup)).toBe(true);
+    expect(orderFromCart([{ ...buzoLine, size: 'S' }], lookup, now).custom).toEqual([]);
   });
 });
 

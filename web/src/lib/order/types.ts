@@ -11,24 +11,25 @@ export type OrderItem = {
   unitPrice: number;
 };
 
-export type CatalogOrder = {
-  kind: 'catalog';
-  createdAt: string;
-  items: OrderItem[];
-  total: number;
-};
-
-export type CustomOrder = {
-  kind: 'custom';
-  createdAt: string;
+// Un diseño personalizado del carrito, con etiquetas legibles. El precio final lo cotiza UNICUM.
+export type CustomItem = {
   garment: string;
   color: string;
   size: string;
   zones: string[];
   notes?: string;
+  qty: number;
+  startingPrice: number;
 };
 
-export type Order = CatalogOrder | CustomOrder;
+export type Order = {
+  kind: 'cart';
+  createdAt: string;
+  items: OrderItem[];
+  custom: CustomItem[];
+  // Solo los productos del Shop: los diseños se cotizan aparte.
+  total: number;
+};
 
 // Hoy: WhatsApp. Mañana: guardar en la base y después WhatsApp.
 export interface OrderChannel {

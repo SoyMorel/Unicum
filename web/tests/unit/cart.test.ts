@@ -24,7 +24,7 @@ describe('carrito', () => {
     expect(removeLine(lines, lineKey(dibuM))).toHaveLength(1);
   });
   it('descarta productos que ya no existen', () => {
-    expect(pruneLines([dibuM, { ...dibuM, productId: 'borrado' }], (l) => l.productId === 'scaloneta-05')).toEqual([dibuM]);
+    expect(pruneLines([dibuM, { ...dibuM, productId: 'borrado' }], (l) => 'productId' in l && l.productId === 'scaloneta-05')).toEqual([dibuM]);
   });
   it('no modifica el array original', () => {
     const lines = [dibuM];
@@ -45,5 +45,31 @@ describe('decodeCart', () => {
   it('descarta líneas inválidas y conserva las buenas', () => {
     const raw = JSON.stringify([dibuM, { productId: 1 }, { ...dibuM, size: 'L', qty: 0 }, { ...dibuM, size: 'S', qty: 2.5 }]);
     expect(decodeCart(raw)).toEqual([dibuM]);
+  });
+});
+
+describe('diseños personalizados en el carrito', () => {
+  const custom: CartLine = { kind: 'custom', garment: 'buzo', color: 'negro', size: 'L', zones: ['frente', 'espalda'], qty: 1 };
+
+  it('el mismo diseño suma cantidad y uno distinto es otra línea', () => {
+    expect(addLine([custom], custom)).toEqual([{ ...custom, qty: 2 }]);
+    expect(addLine([custom], { ...custom, notes: 'Letras doradas' })).toHaveLength(2);
+    expect(addLine([custom], { ...custom, zones: ['frente'] })).toHaveLength(2);
+  });
+  it('conviven con productos del Shop', () => {
+    const lines = addLine([dibuM], custom);
+    expect(countItems(lines)).toBe(2);
+    expect(removeLine(lines, lineKey(custom))).toEqual([dibuM]);
+  });
+  it('decodeCart acepta diseños válidos y descarta los rotos', () => {
+    const raw = JSON.stringify([
+      dibuM,
+      custom,
+      { ...custom, zones: [] },
+      { ...custom, zones: [3] },
+      { ...custom, notes: 'x'.repeat(301) },
+      { ...custom, kind: 'otro' },
+    ]);
+    expect(decodeCart(raw)).toEqual([dibuM, custom]);
   });
 });
