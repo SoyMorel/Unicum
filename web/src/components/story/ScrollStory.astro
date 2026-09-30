@@ -113,8 +113,8 @@ const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.pr
     if (prefersReducedMotion()) return;
 
     const video = story.querySelector<HTMLVideoElement>('[data-story-video]');
-    if (video) scrubWithScroll(story, video);
-    if (lenis && story.hasAttribute('data-autoplay')) autoplayStory(story);
+    const scrub = video ? scrubWithScroll(story, video) : null;
+    if (lenis && story.hasAttribute('data-autoplay')) autoplayStory(story, video, scrub);
 
     story.querySelectorAll<HTMLElement>('[data-chapter]').forEach((chapter, i) => {
       const parts = chapter.children;
@@ -131,41 +131,69 @@ const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.pr
     });
   });
 
+  type Scrub = { pause(): void; resume(): void };
+
   // Baja sola hasta el final de la historia (unos 4,5 s por capítulo). Solo si se entra desde arriba.
+  // Con video, el video se REPRODUCE (fluido, a sus cuadros reales) y la página lo sigue.
   // Cualquier gesto del usuario la corta y no vuelve a arrancar.
-  function autoplayStory(story: HTMLElement) {
+  function autoplayStory(story: HTMLElement, video: HTMLVideoElement | null, scrub: Scrub | null) {
     if (!lenis || location.hash || window.scrollY > 10) return;
-    let running = false;
+    const seconds = story.querySelectorAll('[data-chapter]').length * 4.5;
+    const range = () => ({ start: story.offsetTop, end: story.offsetTop + story.offsetHeight - window.innerHeight });
     const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-    const cancel = (e: Event) => {
-      events.forEach((t) => window.removeEventListener(t, cancel, true));
+    let running = false;
+    let raf = 0;
+
+    const stop = (e?: Event) => {
+      events.forEach((t) => window.removeEventListener(t, stop, true));
       clearTimeout(timer);
-      // Con la ruedita Lenis ya toma el control solo; con el resto se frena donde está
-      // (stop + start corta la animación en curso; un scrollTo a la misma posición no la corta).
-      if (running && e.type !== 'wheel') { lenis.stop(); lenis.start(); }
+      cancelAnimationFrame(raf);
+      if (!running) return;
       running = false;
+      if (video) { video.pause(); video.playbackRate = 1; }
+      scrub?.resume();
+      // Con la ruedita Lenis toma el control solo; con el resto se frena donde está
+      // (stop + start corta la animación en curso; un scrollTo a la misma posición no la corta).
+      if (e && e.type !== 'wheel') { lenis.stop(); lenis.start(); }
     };
-    events.forEach((t) => window.addEventListener(t, cancel, { capture: true, passive: true }));
-    const timer = window.setTimeout(() => {
-      const end = story.offsetTop + story.offsetHeight - window.innerHeight;
-      const chapters = story.querySelectorAll('[data-chapter]').length;
+    events.forEach((t) => window.addEventListener(t, stop, { capture: true, passive: true }));
+
+    const follow = () => {
+      if (!running || !video) return;
+      const { start, end } = range();
+      const p = Math.min(1, video.currentTime / (video.duration - 0.05));
+      lenis.scrollTo(start + p * (end - start), { immediate: true, force: true });
+      if (p >= 1 || video.ended) return stop();
+      raf = requestAnimationFrame(follow);
+    };
+
+    const begin = () => {
       running = true;
-      lenis.scrollTo(end, {
-        duration: chapters * 4.5,
-        easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2,
-        onComplete: () => { running = false; },
-      });
+      if (!video || !video.duration) {
+        // Sin video: la página baja sola por tiempo.
+        lenis.scrollTo(range().end, { duration: seconds, easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2, onComplete: () => stop() });
+        return;
+      }
+      scrub?.pause();
+      video.playbackRate = video.duration / seconds;
+      video.play().then(() => { raf = requestAnimationFrame(follow); }).catch(() => stop());
+    };
+
+    const timer = window.setTimeout(() => {
+      if (video && video.readyState < 1) video.addEventListener('loadedmetadata', begin, { once: true });
+      else begin();
     }, 1000);
   }
 
   // El video avanza y retrocede según cuánto se recorrió la sección.
   // Pide una posición nueva solo cuando terminó la anterior (en celulares modestos, pedir de más traba).
-  function scrubWithScroll(story: HTMLElement, video: HTMLVideoElement) {
+  function scrubWithScroll(story: HTMLElement, video: HTMLVideoElement): Scrub {
     let progress = 0;
     let pending = false;
+    let paused = false;
     const apply = () => {
       pending = false;
-      if (!video.duration) return;
+      if (paused || !video.duration) return;
       if (video.seeking) return schedule();
       const target = progress * (video.duration - 0.05);
       if (Math.abs(video.currentTime - target) > 0.03) video.currentTime = target;
@@ -179,10 +207,14 @@ const { video, intro, chapters, layout = 'center', autoplay = false } = Astro.pr
     video.addEventListener('seeked', schedule);
     video.addEventListener('loadedmetadata', schedule);
     video.addEventListener('canplay', schedule, { once: true });
-    ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: (self) => { progress = self.progress; schedule(); } });
+    ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: (self) => { progress = self.progress; if (!paused) schedule(); } });
     // iPhone: un video que nunca se reprodujo no muestra cuadros nuevos al moverlo. Se despierta con el primer toque.
-    const wake = () => { video.play().then(() => video.pause()).catch(() => {}); };
+    const wake = () => { if (!paused) video.play().then(() => video.pause()).catch(() => {}); };
     window.addEventListener('touchstart', wake, { once: true, passive: true });
     window.addEventListener('pointerdown', wake, { once: true });
+    return {
+      pause: () => { paused = true; },
+      resume: () => { paused = false; schedule(); },
+    };
   }
 </script>

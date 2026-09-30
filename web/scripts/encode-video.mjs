@@ -15,15 +15,16 @@ const out = 'public/video';
 mkdirSync(out, { recursive: true });
 
 const run = (args) => execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', '-i', input, ...args], { stdio: 'inherit' });
-// Fotograma clave cada 10 cuadros: permite avanzar y retroceder rápido sin trabar.
+// Fotograma clave cada 3 cuadros: al mover el video con el scroll cada salto es rápido (más fluido).
 // aq-mode=3 + tune film: cuida los negros y degradés (en videos oscuros evita el efecto "cuadriculado").
-const h264 = ['-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-tune', 'film', '-x264-params', 'aq-mode=3', '-g', '10', '-keyint_min', '10', '-sc_threshold', '0', '-movflags', '+faststart'];
+const h264 = ['-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-tune', 'film', '-x264-params', 'aq-mode=3', '-g', '3', '-keyint_min', '3', '-sc_threshold', '0', '-movflags', '+faststart'];
+// Se respetan los cuadros por segundo del original (si viene interpolado a 45 o 60, más fluido).
 // Recorte al centro, sirva el original horizontal o vertical. En celular es 4:5 (no 9:16) para que la prenda entre completa.
 const landscape = "crop='min(iw,ih*16/9)':'min(ih,iw*9/16)',scale=1920:1080:flags=lanczos";
 const portrait = "crop='min(iw,ih*4/5)':'min(ih,iw*5/4)',scale=1080:1350:flags=lanczos";
 
-run([...h264, '-vf', `${landscape},fps=30`, '-crf', '20', `${out}/${name}-desktop.mp4`]);
-run([...h264, '-vf', `${portrait},fps=30`, '-crf', '22', `${out}/${name}-mobile.mp4`]);
+run([...h264, '-vf', landscape, '-crf', '22', `${out}/${name}-desktop.mp4`]);
+run([...h264, '-vf', portrait, '-crf', '24', `${out}/${name}-mobile.mp4`]);
 // El primer cuadro suele ser negro (fundido de entrada): la portada sale del segundo 1,5.
 run(['-ss', '1.5', '-vf', landscape, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', `${out}/${name}-poster.webp`]);
 

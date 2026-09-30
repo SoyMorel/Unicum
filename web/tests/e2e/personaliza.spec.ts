@@ -179,6 +179,16 @@ test.describe('auto-scroll de la historia', () => {
     expect(Math.abs((await page.evaluate(() => scrollY)) - stopped)).toBeLessThan(3);
   });
 
+  test('durante el auto-scroll el video se reproduce (fluido) y se frena al tomar el control', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'se mide en escritorio');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await expect.poll(() => page.evaluate(() => !document.querySelector('video')!.paused), { timeout: 6000 }).toBe(true);
+    await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(() => page.evaluate(() => document.querySelector('video')!.paused)).toBe(true);
+  });
+
   test('no se activa con "reducir movimiento"', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await prepare(page);
