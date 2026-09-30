@@ -12,7 +12,7 @@ const video = { desktop: `/video/${v}-desktop.mp4`, mobile: `/video/${v}-mobile.
 ---
 <BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días.">
   <main class="custom">
-    <ScrollStory video={video} intro={content.intro} chapters={content.chapters} />
+    <ScrollStory video={video} intro={content.intro} chapters={content.chapters} layout={content.layout === "side" ? "side" : "center"} />
     <section class="page custom__builder" id="armador" aria-labelledby="armador-title">
       <header class="custom__head" data-reveal>
         <h2 id="armador-title" class="custom__title">{content.builder.title}</h2>

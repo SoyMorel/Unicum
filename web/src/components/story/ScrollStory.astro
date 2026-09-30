@@ -6,10 +6,12 @@ interface Props {
   video: { desktop: string; mobile: string; poster: string };
   intro: Chapter;
   chapters: Chapter[];
+  // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro del video).
+  layout?: 'center' | 'side';
 }
-const { video, intro, chapters } = Astro.props;
+const { video, intro, chapters, layout = 'center' } = Astro.props;
 ---
-<section class="story" data-story>
+<section class={`story story--${layout}`} data-story>
   <div class="story__stage" aria-hidden="true">
     <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
       <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
@@ -58,6 +60,42 @@ const { video, intro, chapters } = Astro.props;
   .story__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 7rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
   .story__title--intro { font-size: clamp(3.5rem, 12vw, 9rem); }
   .story__text { max-width: 36ch; font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); line-height: 1.5; color: rgba(255, 255, 255, 0.86); }
+
+  /* Variante "side": el protagonista del video (la remera) queda libre en el centro. */
+  .story--side .story__veil {
+    background:
+      linear-gradient(90deg, rgba(5, 5, 5, 0.88) 0%, rgba(5, 5, 5, 0.55) 30%, rgba(5, 5, 5, 0) 55%),
+      linear-gradient(180deg, rgba(5, 5, 5, 0.35) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 75%, rgba(5, 5, 5, 0.95) 100%);
+  }
+  .story--side .story__chapter {
+    justify-items: start; text-align: left;
+    place-content: center start;
+    padding-left: calc(var(--nav-w) + 60px);
+  }
+  .story--side .story__title { font-size: clamp(2.6rem, 6vw, 5.2rem); margin-right: 0; }
+  .story--side .story__title--intro { font-size: clamp(3rem, 8vw, 6.5rem); }
+  .story--side .story__text { max-width: 30ch; font-size: clamp(1rem, 1.7vw, 1.35rem); }
+  .story--side .story__chapter > * { max-width: min(44vw, 560px); }
+
+  @media (max-width: 900px) {
+    /* En celular la remera ocupa la pantalla: el texto va abajo, sobre un degradé que lo hace legible. */
+    /* El video se achica y queda arriba: abajo queda lugar oscuro para el texto sin tapar el estampado. */
+    .story--side .story__video {
+      height: 78%; object-position: center top;
+      -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
+      mask-image: linear-gradient(180deg, #000 78%, transparent);
+    }
+    .story--side .story__veil {
+      background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 30%, rgba(5, 5, 5, 0) 58%, rgba(5, 5, 5, 0.7) 78%, rgba(5, 5, 5, 0.96) 100%);
+    }
+    .story--side .story__chapter {
+      place-content: start;
+      padding: calc(var(--story-h) * 0.62) var(--gutter) 40px;
+    }
+    .story--side .story__chapter > * { max-width: 100%; }
+    .story--side .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
+    .story--side .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
+  }
   /* Los textos no se ocultan con CSS: los esconde GSAP recién cuando arranca.
      Si el script no carga, o con "reducir movimiento", se ven igual. */
 </style>
