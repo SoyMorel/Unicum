@@ -101,9 +101,10 @@ const headingId = `edicion-${edition.slug}`;
     let dragging = false;
     let moved = false;
     track.addEventListener('pointerdown', (e) => {
+      // Siempre de cero: si un arrastre terminó afuera, no tiene que comerse el próximo clic.
+      moved = false;
       if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('button, input, label, a')) return;
       dragging = true;
-      moved = false;
       startX = e.clientX;
       startLeft = track.scrollLeft;
     });

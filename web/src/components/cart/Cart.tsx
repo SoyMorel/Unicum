@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import { $cart, $cartOpen, $lastAdded, pruneCart } from '../../lib/cart/store';
 import { countItems } from '../../lib/cart/cart';
-import type { CartLookup } from '../../lib/order/fromCart';
+import { resolveLine, type CartLookup } from '../../lib/order/fromCart';
 import CartDrawer from './CartDrawer';
 import './Cart.css';
 
@@ -14,7 +14,8 @@ export default function Cart({ lookup }: { lookup: CartLookup }) {
   const [toast, setToast] = useState<string | null>(null);
   const close = useCallback(() => $cartOpen.set(false), []);
 
-  useEffect(() => { pruneCart(new Set(Object.keys(lookup.products))); }, [lookup]);
+  // Limpia lo guardado que ya no se puede pedir (producto, color, talle o stock).
+  useEffect(() => { pruneCart((line) => resolveLine(line, lookup) !== null); }, [lookup]);
 
   useEffect(() => {
     if (!lastAdded) return;

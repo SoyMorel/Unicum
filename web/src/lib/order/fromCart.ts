@@ -1,6 +1,7 @@
 import { lineKey, type CartLine } from '../cart/cart';
 import { unitPrice } from '../pricing';
-import type { Pricing } from '../schema';
+import type { Pricing, Variant } from '../schema';
+import { isAvailable } from '../stock';
 import type { CatalogOrder, OrderItem } from './types';
 
 export type CartProduct = {
@@ -9,6 +10,9 @@ export type CartProduct = {
   garment: string;
   garmentLabel: string;
   thumb: string;
+  colors: string[];
+  sizes: string[];
+  variants?: Variant[];
   priceOverride?: number;
 };
 
@@ -20,10 +24,13 @@ export type CartLookup = {
 
 export type ResolvedLine = OrderItem & { key: string; thumb: string };
 
-// Los precios siempre salen de los datos actuales, nunca de lo guardado.
+// Precios y disponibilidad salen siempre de los datos actuales, nunca de lo guardado:
+// una línea cuyo producto, color, talle o stock ya no existe se descarta.
 export function resolveLine(line: CartLine, lookup: CartLookup): ResolvedLine | null {
   const product = lookup.products[line.productId];
   if (!product) return null;
+  if (!product.colors.includes(line.color) || !product.sizes.includes(line.size)) return null;
+  if (!isAvailable(product, line.color, line.size)) return null;
   return {
     key: lineKey(line),
     thumb: product.thumb,

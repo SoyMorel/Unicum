@@ -28,8 +28,8 @@ export function clearCart(): void {
   $cart.set([]);
 }
 
-export function pruneCart(validIds: Set<string>): void {
+export function pruneCart(keep: (line: CartLine) => boolean): void {
   const current = $cart.get();
-  const pruned = pruneLines(current, validIds);
+  const pruned = pruneLines(current, keep);
   if (pruned.length !== current.length) $cart.set(pruned);
 }

@@ -22,8 +22,8 @@ export function removeLine(lines: CartLine[], key: string): CartLine[] {
   return lines.filter((l) => lineKey(l) !== key);
 }
 
-export function pruneLines(lines: CartLine[], validIds: Set<string>): CartLine[] {
-  return lines.filter((l) => validIds.has(l.productId));
+export function pruneLines(lines: CartLine[], keep: (line: CartLine) => boolean): CartLine[] {
+  return lines.filter(keep);
 }
 
 export function countItems(lines: CartLine[]): number {

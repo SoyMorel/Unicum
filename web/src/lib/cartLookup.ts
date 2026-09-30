@@ -1,6 +1,7 @@
 import { getCatalog, productsOf, visibleEditions } from './catalog';
 import { thumbImage } from './images';
 import type { CartLookup, CartProduct } from './order/fromCart';
+import { resolveOptions } from './stock';
 
 // Lo mínimo que el carrito necesita saber de cada producto visible.
 export async function buildCartLookup(): Promise<CartLookup> {
@@ -9,12 +10,16 @@ export async function buildCartLookup(): Promise<CartLookup> {
   const products: Record<string, CartProduct> = {};
   for (const edition of visibleEditions(catalog)) {
     for (const p of productsOf(catalog, edition.slug)) {
+      const { colors, sizes } = resolveOptions(p, catalog.options);
       products[p.id] = {
         name: p.name,
         editionName: edition.name,
         garment: p.garment,
         garmentLabel: garmentLabel.get(p.garment) ?? p.garment,
         thumb: await thumbImage(p.images[0]),
+        colors,
+        sizes,
+        ...(p.variants ? { variants: p.variants } : {}),
         ...(p.priceOverride !== undefined ? { priceOverride: p.priceOverride } : {}),
       };
     }

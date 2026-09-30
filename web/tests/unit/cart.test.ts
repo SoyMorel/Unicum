@@ -24,7 +24,7 @@ describe('carrito', () => {
     expect(removeLine(lines, lineKey(dibuM))).toHaveLength(1);
   });
   it('descarta productos que ya no existen', () => {
-    expect(pruneLines([dibuM, { ...dibuM, productId: 'borrado' }], new Set(['scaloneta-05']))).toEqual([dibuM]);
+    expect(pruneLines([dibuM, { ...dibuM, productId: 'borrado' }], (l) => l.productId === 'scaloneta-05')).toEqual([dibuM]);
   });
   it('no modifica el array original', () => {
     const lines = [dibuM];

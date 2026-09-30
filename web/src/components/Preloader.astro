@@ -6,13 +6,17 @@ const letters = 'UNICUM'.split('');
 </div>
 
 <style>
-  #preloader {
+  /* Solo con JS (la clase .js la pone un script en línea). Sin JS el sitio se ve directo. */
+  #preloader { display: none; }
+  :global(.js) #preloader {
     position: fixed; inset: 0; z-index: var(--z-preloader);
     display: grid; place-items: center;
+    /* Salida de emergencia: si el script del preloader no carga, igual se va a los 4 s. */
+    animation: preloader-failsafe 0.6s ease 4s forwards;
     background: var(--grad-preloader);
     transition: opacity 0.6s ease, visibility 0s linear 0.6s;
   }
-  :global(.seen) #preloader { display: none; }
+  :global(.js.seen) #preloader { display: none; }
   #preloader.is-hidden { opacity: 0; visibility: hidden; }
   .preloader__word {
     font-family: var(--font-display);
@@ -25,6 +29,7 @@ const letters = 'UNICUM'.split('');
     color: transparent;
     animation: gradient-move 6s linear infinite, pulse 2s ease-in-out infinite;
   }
+  @keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
   @keyframes gradient-move { to { background-position: 400%; } }
   @keyframes pulse {
     50% { transform: scale(1.06); filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.4)); }

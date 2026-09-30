@@ -6,8 +6,8 @@ import type { CustomOrder } from '../../src/lib/order/types';
 
 const lookup: CartLookup = {
   products: {
-    'scaloneta-05': { name: 'Dibu Dibu', editionName: 'Edición Scaloneta', garment: 'remera', garmentLabel: 'Remera', thumb: '/t.webp' },
-    'eterno-04': { name: 'Indio 1949', editionName: 'Edición Eterno', garment: 'buzo', garmentLabel: 'Buzo', thumb: '/u.webp' },
+    'scaloneta-05': { name: 'Dibu Dibu', editionName: 'Edición Scaloneta', garment: 'remera', garmentLabel: 'Remera', thumb: '/t.webp', colors: ['negro'], sizes: ['M', 'XXL'] },
+    'eterno-04': { name: 'Indio 1949', editionName: 'Edición Eterno', garment: 'buzo', garmentLabel: 'Buzo', thumb: '/u.webp', colors: ['gris'], sizes: ['L'] },
   },
   pricing: { remera: { base: 30000, special: { XXL: 34000 } }, buzo: { base: 25000 } },
   colorLabels: { negro: 'Negro', gris: 'Gris' },
@@ -33,6 +33,21 @@ describe('orderFromCart', () => {
   it('ignora productos que ya no existen', () => {
     expect(resolveLine({ productId: 'borrado', color: 'negro', size: 'M', qty: 1 }, lookup)).toBeNull();
     expect(orderFromCart([{ productId: 'borrado', color: 'negro', size: 'M', qty: 1 }], lookup, now).items).toEqual([]);
+  });
+});
+
+describe('variantes que ya no se ofrecen', () => {
+  it('descarta un color que el producto ya no ofrece', () => {
+    expect(resolveLine({ productId: 'scaloneta-05', color: 'azul-marino', size: 'M', qty: 1 }, lookup)).toBeNull();
+  });
+  it('descarta un talle que el producto ya no ofrece', () => {
+    expect(resolveLine({ productId: 'scaloneta-05', color: 'negro', size: 'S', qty: 1 }, lookup)).toBeNull();
+  });
+  it('descarta una combinación que quedó sin stock', () => {
+    const conStock = { ...lookup, products: { ...lookup.products, 'scaloneta-05': { ...lookup.products['scaloneta-05'], variants: [{ color: 'negro', size: 'M', stock: 0 }, { color: 'negro', size: 'XXL', stock: 2 }] } } };
+    expect(resolveLine({ productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 1 }, conStock)).toBeNull();
+    expect(resolveLine({ productId: 'scaloneta-05', color: 'negro', size: 'XXL', qty: 1 }, conStock)).not.toBeNull();
+    expect(orderFromCart([{ productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 1 }], conStock, now).items).toEqual([]);
   });
 });
 
