@@ -1,5 +1,5 @@
 // Silueta de la prenda pintada del color elegido, con las zonas de estampa marcadas.
-type View = 'front' | 'back';
+import { PREVIEW_ZONES, type PreviewView as View } from '../../lib/printZones';
 
 type Props = {
   garment: string;
@@ -32,12 +32,6 @@ const SHAPES: Record<string, { body: string; front?: string[]; back?: string[] }
   },
 };
 
-// Dónde va cada zona en cada vista (x, y, ancho, alto).
-const ZONES: Record<View, Record<string, [number, number, number, number]>> = {
-  front: { frente: [70, 74, 60, 64], pecho: [112, 64, 22, 22] },
-  back: { espalda: [64, 64, 72, 88] },
-};
-
 // Borde claro u oscuro según qué tan clara sea la prenda.
 function isLight(hex: string): boolean {
   const n = parseInt(hex.slice(1), 16);
@@ -50,7 +44,7 @@ export default function GarmentPreview({ garment, garmentLabel, color, zones, zo
   const light = isLight(color.hex);
   const line = light ? 'rgba(0, 0, 0, 0.35)' : 'rgba(255, 255, 255, 0.35)';
   const mark = light ? '#1a1030' : '#ffffff';
-  const visible = Object.entries(ZONES[view]).filter(([id]) => zones.includes(id));
+  const visible = Object.entries(PREVIEW_ZONES[view]).filter(([id]) => zones.includes(id));
   const where = zones.map((z) => zoneLabels[z]?.toLowerCase()).filter(Boolean).join(' y ');
   const label = `Vista previa: ${garmentLabel} ${color.label.toLowerCase()}, ${view === 'front' ? 'de frente' : 'de espalda'}${where ? `, estampa en ${where}` : ''}`;
   const details = (view === 'front' ? shape.front : shape.back) ?? [];

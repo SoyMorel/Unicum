@@ -83,3 +83,37 @@ test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page })
   await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
   await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeEnabled();
 });
+
+test('con el carrito abierto, la página de atrás no scrollea', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'la ruedita del mouse es de escritorio');
+  await prepare(page);
+  await page.goto('/personalizado');
+  await page.waitForTimeout(800);
+  await page.locator('[data-cart-button]').click();
+  await expect(page.locator('#cart-drawer')).toBeInViewport();
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.move(200, 400); // sobre el fondo oscuro, fuera del panel
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+});
+
+test('si el script de animación no carga, los textos igual se ven', async ({ page }) => {
+  await page.route(/ScrollStory.*\.js$/, (route) => route.abort());
+  await prepare(page);
+  await page.goto('/personalizado');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
+  const step = page.getByRole('heading', { name: 'Traenos tu idea' });
+  await step.scrollIntoViewIfNeeded();
+  await expect(step).toHaveCSS('opacity', '1');
+});
+
+test('el video avanza con el scroll', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'se mide en escritorio');
+  await prepare(page);
+  await page.goto('/personalizado');
+  await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
+  await page.mouse.wheel(0, 1400);
+  await expect.poll(() => page.evaluate(() => document.querySelector('video')!.currentTime)).toBeGreaterThan(1);
+});

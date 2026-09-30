@@ -16,6 +16,12 @@ export function initSmoothScroll(): Lenis | null {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // El carrito bloquea el scroll con html.cart-open; Lenis mueve la página por código, así que se frena aparte.
+  const html = document.documentElement;
+  new MutationObserver(() => {
+    if (html.classList.contains('cart-open')) lenis?.stop();
+    else lenis?.start();
+  }).observe(html, { attributes: true, attributeFilter: ['class'] });
   return lenis;
 }
 
