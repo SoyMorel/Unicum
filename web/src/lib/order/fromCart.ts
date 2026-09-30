@@ -5,7 +5,8 @@ import { isAvailable } from '../stock';
 import type { CatalogOrder, OrderItem } from './types';
 
 export type CartProduct = {
-  name: string;
+  code: string;
+  model: string;
   editionName: string;
   garment: string;
   garmentLabel: string;
@@ -35,7 +36,8 @@ export function resolveLine(line: CartLine, lookup: CartLookup): ResolvedLine | 
     key: lineKey(line),
     thumb: product.thumb,
     productId: line.productId,
-    name: product.name,
+    code: product.code,
+    model: product.model,
     edition: product.editionName,
     garment: product.garmentLabel,
     color: lookup.colorLabels[line.color] ?? line.color,

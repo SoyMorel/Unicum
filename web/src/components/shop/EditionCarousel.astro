@@ -1,33 +1,12 @@
 ---
 import ProductCard from './ProductCard';
-import { cardImage } from '../../lib/images';
-import { resolveOptions } from '../../lib/stock';
+import { toCardProduct } from '../../lib/cardProduct';
 import type { Catalog, Edition, Product } from '../../lib/schema';
-import type { CardProduct } from './types';
 
 interface Props { edition: Edition; products: Product[]; catalog: Catalog; eagerFirst: boolean }
 const { edition, products, catalog, eagerFirst } = Astro.props;
 
-const colorById = new Map(catalog.options.colors.map((c) => [c.id, c]));
-const garmentById = new Map(catalog.options.garments.map((g) => [g.id, g]));
-
-const cards: CardProduct[] = await Promise.all(products.map(async (p, i) => {
-  const { colors, sizes } = resolveOptions(p, catalog.options);
-  return {
-    id: p.id,
-    name: p.name,
-    editionName: edition.name,
-    garment: p.garment,
-    garmentLabel: garmentById.get(p.garment)!.label,
-    image: await cardImage(p.images[0]),
-    colors: colors.map((id) => colorById.get(id)!),
-    sizes,
-    variants: p.variants,
-    priceOverride: p.priceOverride,
-    price: catalog.pricing[p.garment],
-    eager: eagerFirst && i === 0,
-  };
-}));
+const cards = await Promise.all(products.map((p, i) => toCardProduct(p, edition, catalog, eagerFirst && i === 0)));
 const headingId = `edicion-${edition.slug}`;
 ---
 <section class="edition" data-edition={edition.slug} aria-labelledby={headingId}>

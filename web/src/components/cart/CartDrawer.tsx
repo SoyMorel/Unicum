@@ -45,14 +45,16 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
           <p className="cart-empty">Todavía no agregaste nada. Elegí tu prenda en el Shop.</p>
         ) : (
           <ul className="cart-lines">
-            {items.map((item) => (
+            {items.map((item) => {
+              const title = `${item.garment} N° ${item.model}`;
+              return (
               <li key={item.key} className="cart-line" data-cart-line>
                 <img src={item.thumb} alt="" width={60} height={75} loading="lazy" />
                 <div className="cart-line__info">
-                  <p className="cart-line__name">{item.name}</p>
-                  <p className="cart-line__meta">{`${item.edition} · ${item.garment} · ${item.color} · Talle ${item.size}`}</p>
+                  <p className="cart-line__name">{title}</p>
+                  <p className="cart-line__meta">{`${item.edition} · ${item.color} · Talle ${item.size} · ${item.code}`}</p>
                   <div className="cart-line__row">
-                    <div className="qty" role="group" aria-label={`Cantidad de ${item.name}`}>
+                    <div className="qty" role="group" aria-label={`Cantidad de ${title}`}>
                       <button type="button" onClick={() => updateQty(item.key, item.qty - 1)} aria-label="Restar uno">−</button>
                       <output>{item.qty}</output>
                       <button type="button" onClick={() => updateQty(item.key, item.qty + 1)} aria-label="Sumar uno">+</button>
@@ -60,9 +62,10 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
                     <span className="cart-line__price">{formatPrice(item.unitPrice * item.qty)}</span>
                   </div>
                 </div>
-                <button type="button" className="cart-line__remove" onClick={() => removeFromCart(item.key)} aria-label={`Quitar ${item.name}`}>×</button>
+                <button type="button" className="cart-line__remove" onClick={() => removeFromCart(item.key)} aria-label={`Quitar ${title}`}>×</button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
 

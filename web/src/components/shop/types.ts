@@ -3,7 +3,8 @@ import type { ColorOption, PriceEntry, Variant } from '../../lib/schema';
 
 export type CardProduct = {
   id: string;
-  name: string;
+  code: string;
+  model: string;
   editionName: string;
   garment: string;
   garmentLabel: string;

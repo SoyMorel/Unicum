@@ -21,7 +21,8 @@ export const variantSchema = z.object({
 export const productSchema = z.object({
   id: slug,
   edition: slug,
-  name: z.string().min(1),
+  // Opcional: hoy la card muestra la prenda y el número de modelo.
+  name: z.string().min(1).optional(),
   garment: slug,
   images: z.array(z.string()).min(1),
   colors: z.array(z.string()).min(1).optional(),

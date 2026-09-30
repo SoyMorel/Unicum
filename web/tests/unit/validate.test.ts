@@ -55,6 +55,22 @@ describe('validateCatalog', () => {
     expect(message).toContain('talle "XXL"');
   });
 
+  it('el nombre del producto es opcional', () => {
+    const raw = base();
+    raw.products = [{ id: 'scaloneta-05', edition: 'scaloneta', garment: 'remera', images: ['scaloneta/5.png'] }];
+    expect(() => validateCatalog(raw)).not.toThrow();
+  });
+
+  it('dos productos no pueden tener el mismo código', () => {
+    const raw = base();
+    raw.editions.push({ slug: 'scalonetita', name: 'Edición Scalonetita', tagline: 't', description: 'd', order: 2 });
+    raw.products = [
+      { id: 'scaloneta-05', edition: 'scaloneta', garment: 'remera', images: ['a.png'] },
+      { id: 'scalonetita-05', edition: 'scalonetita', garment: 'remera', images: ['b.png'] },
+    ];
+    expect(errorOf(() => validateCatalog(raw))).toContain('código repetido "SCA-05"');
+  });
+
   it('exige precio para cada prenda usada', () => {
     const raw = base();
     raw.pricing = {};

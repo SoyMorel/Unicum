@@ -1,7 +1,8 @@
 // Contrato del pedido: el panel futuro guarda exactamente esto.
 export type OrderItem = {
   productId: string;
-  name: string;
+  code: string;
+  model: string;
   edition: string;
   garment: string;
   color: string;

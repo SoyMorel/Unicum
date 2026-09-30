@@ -2,7 +2,6 @@
   {
     "id": "mini-02",
     "edition": "mini",
-    "name": "Mi Primer Mundial AFA",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -15,7 +14,6 @@
   {
     "id": "mini-03",
     "edition": "mini",
-    "name": "Sol de Mayo",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -28,7 +26,6 @@
   {
     "id": "mini-04",
     "edition": "mini",
-    "name": "Mi Primer Mundial Pelota",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -41,7 +38,6 @@
   {
     "id": "mini-05",
     "edition": "mini",
-    "name": "Sol Mundialista",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -54,7 +50,6 @@
   {
     "id": "mini-06",
     "edition": "mini",
-    "name": "Osito Mundial",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -67,7 +62,6 @@
   {
     "id": "mini-07",
     "edition": "mini",
-    "name": "Osito Campeón",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -80,7 +74,6 @@
   {
     "id": "mini-08",
     "edition": "mini",
-    "name": "Sol Mi Primer Mundial",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -93,7 +86,6 @@
   {
     "id": "mini-09",
     "edition": "mini",
-    "name": "Osito Futbolero",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -106,7 +98,6 @@
   {
     "id": "mini-10",
     "edition": "mini",
-    "name": "Osito y Bandera",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -119,7 +110,6 @@
   {
     "id": "mini-11",
     "edition": "mini",
-    "name": "Osito Estrellas",
     "garment": "buzo-bebe",
     "colors": [
       "negro"
@@ -132,7 +122,6 @@
   {
     "id": "mini-12",
     "edition": "mini",
-    "name": "Sol Dorado",
     "garment": "buzo-bebe",
     "colors": [
       "negro"

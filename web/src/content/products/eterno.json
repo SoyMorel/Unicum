@@ -2,7 +2,6 @@
   {
     "id": "eterno-02",
     "edition": "eterno",
-    "name": "Nadie es Capaz",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -15,7 +14,6 @@
   {
     "id": "eterno-03",
     "edition": "eterno",
-    "name": "Corona Ricotera",
     "garment": "buzo",
     "colors": [
       "gris"
@@ -28,7 +26,6 @@
   {
     "id": "eterno-04",
     "edition": "eterno",
-    "name": "Indio 1949 ∞",
     "garment": "buzo",
     "colors": [
       "gris"
@@ -41,7 +38,6 @@
   {
     "id": "eterno-05",
     "edition": "eterno",
-    "name": "Gulp!",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -54,7 +50,6 @@
   {
     "id": "eterno-06",
     "edition": "eterno",
-    "name": "Señas Ricoteras",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -67,7 +62,6 @@
   {
     "id": "eterno-07",
     "edition": "eterno",
-    "name": "Encadenado",
     "garment": "buzo",
     "colors": [
       "blanco"
@@ -80,7 +74,6 @@
   {
     "id": "eterno-08",
     "edition": "eterno",
-    "name": "Indio Retrato",
     "garment": "buzo",
     "colors": [
       "blanco"
@@ -93,7 +86,6 @@
   {
     "id": "eterno-09",
     "edition": "eterno",
-    "name": "Indio Parche",
     "garment": "buzo",
     "colors": [
       "blanco"
@@ -106,7 +98,6 @@
   {
     "id": "eterno-10",
     "edition": "eterno",
-    "name": "Patricio Rey",
     "garment": "buzo",
     "colors": [
       "gris"
@@ -119,7 +110,6 @@
   {
     "id": "eterno-11",
     "edition": "eterno",
-    "name": "Medallón Ricotero",
     "garment": "buzo",
     "colors": [
       "blanco"
@@ -132,7 +122,6 @@
   {
     "id": "eterno-12",
     "edition": "eterno",
-    "name": "La Suerte del Principiante",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -145,7 +134,6 @@
   {
     "id": "eterno-13",
     "edition": "eterno",
-    "name": "Corona Unicum",
     "garment": "buzo",
     "colors": [
       "negro"

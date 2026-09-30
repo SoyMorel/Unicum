@@ -6,16 +6,17 @@ import type { CustomOrder } from '../../src/lib/order/types';
 
 const lookup: CartLookup = {
   products: {
-    'scaloneta-05': { name: 'Dibu Dibu', editionName: 'Edición Scaloneta', garment: 'remera', garmentLabel: 'Remera', thumb: '/t.webp', colors: ['negro'], sizes: ['M', 'XXL'] },
-    'eterno-04': { name: 'Indio 1949', editionName: 'Edición Eterno', garment: 'buzo', garmentLabel: 'Buzo', thumb: '/u.webp', colors: ['gris'], sizes: ['L'] },
+    'scaloneta-05': { code: 'SCA-05', model: '05', editionName: 'Edición Scaloneta', garment: 'remera', garmentLabel: 'Remera', thumb: '/t.webp', colors: ['negro'], sizes: ['M', 'XXL'] },
+    'eterno-04': { code: 'ETE-04', model: '04', editionName: 'Edición Eterno', garment: 'buzo', garmentLabel: 'Buzo', thumb: '/u.webp', colors: ['gris'], sizes: ['L'] },
   },
   pricing: { remera: { base: 30000, special: { XXL: 34000 } }, buzo: { base: 25000 } },
   colorLabels: { negro: 'Negro', gris: 'Gris' },
 };
 const now = new Date('2026-09-29T12:00:00Z');
+const base = 'https://unicum.test';
 
 describe('orderFromCart', () => {
-  it('arma ítems con etiquetas, precio por talle y total', () => {
+  it('arma ítems con código, modelo, etiquetas, precio por talle y total', () => {
     const order = orderFromCart([
       { productId: 'scaloneta-05', color: 'negro', size: 'XXL', qty: 2 },
       { productId: 'eterno-04', color: 'gris', size: 'L', qty: 1 },
@@ -24,8 +25,8 @@ describe('orderFromCart', () => {
       kind: 'catalog',
       createdAt: '2026-09-29T12:00:00.000Z',
       items: [
-        { productId: 'scaloneta-05', name: 'Dibu Dibu', edition: 'Edición Scaloneta', garment: 'Remera', color: 'Negro', size: 'XXL', qty: 2, unitPrice: 34000 },
-        { productId: 'eterno-04', name: 'Indio 1949', edition: 'Edición Eterno', garment: 'Buzo', color: 'Gris', size: 'L', qty: 1, unitPrice: 25000 },
+        { productId: 'scaloneta-05', code: 'SCA-05', model: '05', edition: 'Edición Scaloneta', garment: 'Remera', color: 'Negro', size: 'XXL', qty: 2, unitPrice: 34000 },
+        { productId: 'eterno-04', code: 'ETE-04', model: '04', edition: 'Edición Eterno', garment: 'Buzo', color: 'Gris', size: 'L', qty: 1, unitPrice: 25000 },
       ],
       total: 93000,
     });
@@ -52,17 +53,25 @@ describe('variantes que ya no se ofrecen', () => {
 });
 
 describe('buildMessage', () => {
-  it('pedido del catálogo con precios', () => {
-    const order = orderFromCart([
-      { productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 2 },
-      { productId: 'eterno-04', color: 'gris', size: 'L', qty: 1 },
-    ], lookup, now);
-    expect(buildMessage(order)).toBe(
+  const twoItems = () => orderFromCart([
+    { productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 2 },
+    { productId: 'eterno-04', color: 'gris', size: 'L', qty: 1 },
+  ], lookup, now);
+
+  it('pedido del catálogo con código, link a la foto y precios', () => {
+    expect(buildMessage(twoItems(), { baseUrl: base })).toBe(
       'Hola Unicum! Quiero consultar por:\n'
-      + '• Dibu Dibu (Edición Scaloneta), remera, color negro, talle M ×2, $60.000\n'
-      + '• Indio 1949 (Edición Eterno), buzo, color gris, talle L ×1, $25.000\n'
+      + '• Remera · Edición Scaloneta N° 05 (SCA-05), color negro, talle M ×2, $60.000\n'
+      + '  Ver foto: https://unicum.test/p/sca-05\n'
+      + '• Buzo · Edición Eterno N° 04 (ETE-04), color gris, talle L ×1, $25.000\n'
+      + '  Ver foto: https://unicum.test/p/ete-04\n'
       + 'Total estimado: $85.000',
     );
+  });
+  it('sin dirección base no agrega links pero sí el código', () => {
+    const text = buildMessage(twoItems());
+    expect(text).toContain('(SCA-05)');
+    expect(text).not.toContain('Ver foto');
   });
   it('si hay precios provisorios (0) no muestra montos ni total', () => {
     const provisorio = { ...lookup, pricing: { remera: { base: 0 }, buzo: { base: 25000 } } };
@@ -70,7 +79,7 @@ describe('buildMessage', () => {
       { productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 1 },
       { productId: 'eterno-04', color: 'gris', size: 'L', qty: 1 },
     ], provisorio, now);
-    const text = buildMessage(order);
+    const text = buildMessage(order, { baseUrl: base });
     expect(text).not.toContain('$');
     expect(text).not.toContain('Total');
   });
@@ -90,18 +99,19 @@ describe('buildMessage', () => {
 
 describe('WhatsApp', () => {
   it('codifica tildes, ñ, comillas, & , # y emojis', () => {
-    const text = 'Año "Ñandú" & #1 ⭐ ×2';
+    const text = 'Año "Ñandú" & #1 ⭐ ×2 N° 05';
     const url = whatsappUrl('5491131514981', text);
     expect(url.startsWith('https://wa.me/5491131514981?text=')).toBe(true);
     expect(decodeURIComponent(url.split('?text=')[1])).toBe(text);
     expect(url.split('?text=')[1]).not.toMatch(/[ "&#]/);
   });
-  it('el canal abre el link con el mensaje', async () => {
+  it('el canal abre el link con el mensaje y la foto del sitio actual', async () => {
     const open = vi.fn();
-    const channel = createWhatsAppChannel('5491131514981', 'Hola Unicum!', open);
+    const channel = createWhatsAppChannel('5491131514981', 'Hola Unicum!', open, () => base);
     await channel.send(orderFromCart([{ productId: 'scaloneta-05', color: 'negro', size: 'M', qty: 1 }], lookup, now));
     expect(open).toHaveBeenCalledOnce();
-    const url = open.mock.calls[0][0] as string;
-    expect(decodeURIComponent(url.split('?text=')[1])).toContain('• Dibu Dibu (Edición Scaloneta)');
+    const text = decodeURIComponent((open.mock.calls[0][0] as string).split('?text=')[1]);
+    expect(text).toContain('• Remera · Edición Scaloneta N° 05 (SCA-05)');
+    expect(text).toContain('Ver foto: https://unicum.test/p/sca-05');
   });
 });

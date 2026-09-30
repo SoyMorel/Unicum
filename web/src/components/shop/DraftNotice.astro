@@ -7,7 +7,7 @@ const { drafts, unpriced } = draftSummary(Astro.props.catalog);
 {(drafts > 0 || unpriced.length > 0) && (
   <aside class="draft" role="note">
     <strong>Solo lo ves vos (modo local):</strong>
-    {drafts > 0 && <span>{drafts} productos con nombre provisorio (draft) en src/content/products.</span>}
+    {drafts > 0 && <span>{drafts} productos con datos para revisar (prenda y color) en src/content/products.</span>}
     {unpriced.length > 0 && <span>Sin precio cargado: {unpriced.join(', ')} (src/data/pricing.json).</span>}
   </aside>
 )}

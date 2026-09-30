@@ -6,22 +6,22 @@ async function addFirst(page: Page) {
   await waitHydrated(card);
   await card.hover();
   await card.getByRole('button', { name: 'Agregar al carrito' }).click();
-  return (await card.locator('.pcard__name').innerText()).trim();
+  return (await card.getAttribute('data-code'))!;
 }
 
 test('agregar, persistir entre páginas y armar el mensaje de WhatsApp', async ({ page }) => {
   await prepare(page);
   await page.goto('/');
-  const name = await addFirst(page);
+  const code = await addFirst(page);
   await expect(page.locator('[data-cart-count]')).toHaveText('1');
-  await expect(page.locator('.cart-toast')).toContainText(`Agregado: ${name}`, { ignoreCase: true });
+  await expect(page.locator('.cart-toast')).toContainText('Agregado: ');
 
   await page.goto('/nosotros');
   await expect(page.locator('[data-cart-count]')).toHaveText('1');
   await page.locator('[data-cart-button]').click();
   await expect(page.locator('#cart-drawer')).toBeVisible();
   await expect(page.locator('[data-cart-line]')).toHaveCount(1);
-  await expect(page.locator('[data-cart-line]')).toContainText(name, { ignoreCase: true });
+  await expect(page.locator('[data-cart-line]')).toContainText(code);
 
   await page.locator('[data-cart-send]').click();
   const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
@@ -29,7 +29,8 @@ test('agregar, persistir entre páginas y armar el mensaje de WhatsApp', async (
   expect(opened[0].startsWith('https://wa.me/5491131514981?text=')).toBe(true);
   const text = decodeURIComponent(opened[0].split('?text=')[1]);
   expect(text).toContain('Hola Unicum! Quiero consultar por:');
-  expect(text.toLowerCase()).toContain(`• ${name.toLowerCase()} (`);
+  expect(text).toContain(`(${code})`);
+  expect(text).toContain(`Ver foto: http://localhost:4321/p/${code.toLowerCase()}`);
 });
 
 test('agregar dos veces el mismo ítem suma cantidad', async ({ page }) => {

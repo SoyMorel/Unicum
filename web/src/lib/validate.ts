@@ -4,6 +4,7 @@ import {
   type Catalog, type Edition, type Product,
 } from './schema';
 import { resolveOptions } from './stock';
+import { productCode } from './product';
 
 export type RawCatalog = {
   editions: unknown[];
@@ -44,10 +45,14 @@ export function validateCatalog(raw: RawCatalog, imageExists: (path: string) => 
   }
 
   const seenProducts = new Set<string>();
+  const seenCodes = new Set<string>();
   for (const p of products) {
     const where = `producto "${p.id}"`;
     if (seenProducts.has(p.id)) issues.push(`${where}: id repetido "${p.id}"`);
     seenProducts.add(p.id);
+    const code = productCode(p);
+    if (seenCodes.has(code)) issues.push(`${where}: código repetido "${code}" (cambiá el número del id)`);
+    seenCodes.add(code);
     if (!seenEditions.has(p.edition)) issues.push(`${where}: la edición "${p.edition}" no existe`);
     for (const img of p.images) {
       if (!imageExists(img)) issues.push(`${where}: la imagen "${img}" no está en src/assets/products`);

@@ -30,7 +30,6 @@
   {
     "id": "scaloneta-03",
     "edition": "scaloneta",
-    "name": "Argentina Fileteado",
     "garment": "remera",
     "colors": [
       "negro"
@@ -43,7 +42,6 @@
   {
     "id": "scaloneta-04",
     "edition": "scaloneta",
-    "name": "Escudo AFA",
     "garment": "remera",
     "colors": [
       "negro"
@@ -56,7 +54,6 @@
   {
     "id": "scaloneta-05",
     "edition": "scaloneta",
-    "name": "Dibu Dibu",
     "garment": "remera",
     "colors": [
       "negro"
@@ -69,7 +66,6 @@
   {
     "id": "scaloneta-06",
     "edition": "scaloneta",
-    "name": "Campeones",
     "garment": "remera",
     "colors": [
       "negro"
@@ -82,7 +78,6 @@
   {
     "id": "scaloneta-07",
     "edition": "scaloneta",
-    "name": "Argentina Ornamental",
     "garment": "remera",
     "colors": [
       "negro"
@@ -95,7 +90,6 @@
   {
     "id": "scaloneta-08",
     "edition": "scaloneta",
-    "name": "Colectivo Scaloneta",
     "garment": "remera",
     "colors": [
       "negro"
@@ -108,7 +102,6 @@
   {
     "id": "scaloneta-09",
     "edition": "scaloneta",
-    "name": "Grito de Gol",
     "garment": "remera",
     "colors": [
       "negro"
@@ -121,7 +114,6 @@
   {
     "id": "scaloneta-10",
     "edition": "scaloneta",
-    "name": "Altar Celeste",
     "garment": "remera",
     "colors": [
       "negro"
@@ -134,7 +126,6 @@
   {
     "id": "scaloneta-11",
     "edition": "scaloneta",
-    "name": "Festejo en el Obelisco",
     "garment": "remera",
     "colors": [
       "negro"
@@ -147,7 +138,6 @@
   {
     "id": "scaloneta-12",
     "edition": "scaloneta",
-    "name": "Mundial 26",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -160,7 +150,6 @@
   {
     "id": "scaloneta-13",
     "edition": "scaloneta",
-    "name": "Campeones del Mundo",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -173,7 +162,6 @@
   {
     "id": "scaloneta-14",
     "edition": "scaloneta",
-    "name": "El Rey y la Copa",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -186,7 +174,6 @@
   {
     "id": "scaloneta-15",
     "edition": "scaloneta",
-    "name": "Copa y Bandera",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -199,7 +186,6 @@
   {
     "id": "scaloneta-16",
     "edition": "scaloneta",
-    "name": "Copa Dorada",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -212,7 +198,6 @@
   {
     "id": "scaloneta-17",
     "edition": "scaloneta",
-    "name": "Mirada al Cielo",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -225,7 +210,6 @@
   {
     "id": "scaloneta-18",
     "edition": "scaloneta",
-    "name": "El 10 al Cielo",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -238,7 +222,6 @@
   {
     "id": "scaloneta-19",
     "edition": "scaloneta",
-    "name": "Campeones",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -251,7 +234,6 @@
   {
     "id": "scaloneta-20",
     "edition": "scaloneta",
-    "name": "Escudo AFA",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -264,7 +246,6 @@
   {
     "id": "scaloneta-21",
     "edition": "scaloneta",
-    "name": "Colectivo Scaloneta",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -277,7 +258,6 @@
   {
     "id": "scaloneta-22",
     "edition": "scaloneta",
-    "name": "Grito de Gol",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -290,7 +270,6 @@
   {
     "id": "scaloneta-23",
     "edition": "scaloneta",
-    "name": "Argentina Sol de Mayo",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -303,7 +282,6 @@
   {
     "id": "scaloneta-24",
     "edition": "scaloneta",
-    "name": "Dibu Dibu",
     "garment": "buzo",
     "colors": [
       "negro"
@@ -316,7 +294,6 @@
   {
     "id": "scaloneta-25",
     "edition": "scaloneta",
-    "name": "Argentina Fileteado",
     "garment": "buzo",
     "colors": [
       "negro"

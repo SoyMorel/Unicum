@@ -1,0 +1,61 @@
+---
+// Página de un producto: es el link "Ver foto" que viaja en el mensaje de WhatsApp.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/shop/ProductCard';
+import { getCatalog, productsOf, visibleEditions } from '../../lib/catalog';
+import { toCardProduct } from '../../lib/cardProduct';
+import { productCode } from '../../lib/product';
+import type { Edition, Product } from '../../lib/schema';
+
+export function getStaticPaths() {
+  const catalog = getCatalog();
+  return visibleEditions(catalog).flatMap((edition) =>
+    productsOf(catalog, edition.slug).map((product) => ({
+      params: { code: productCode(product).toLowerCase() },
+      props: { product, edition },
+    })),
+  );
+}
+
+interface Props { product: Product; edition: Edition }
+const { product, edition } = Astro.props;
+const card = await toCardProduct(product, edition, getCatalog(), true);
+const title = `${card.garmentLabel} ${edition.name} N° ${card.model} (${card.code})`;
+// Con "site" configurado al publicar, WhatsApp muestra la foto como vista previa del link.
+const ogImage = Astro.site ? new URL(card.image.src, Astro.site).href : undefined;
+---
+<BaseLayout title={title} description={`${title}. ${edition.tagline}`}>
+  {ogImage && <meta slot="head" property="og:image" content={ogImage} />}
+  <main class="page product">
+    <a class="product__back" href={`/#edicion-${edition.slug}`}>← Ver toda la edición</a>
+    <div class="product__layout">
+      <div class="product__card">
+        <ProductCard client:load product={card} />
+      </div>
+      <div class="product__info" data-reveal>
+        <p class="product__code">{card.code}</p>
+        <h1 class="product__title">{card.garmentLabel}</h1>
+        <h2 class="product__edition">{edition.name} · N° {card.model}</h2>
+        <p class="product__text">{edition.description}</p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .product__back { display: inline-block; margin-bottom: 28px; color: var(--color-muted); text-decoration: none; }
+  .product__back:hover { color: #fff; }
+  .product__layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 56px; align-items: start; }
+  /* En la página del producto la card va siempre abierta, también en escritorio. */
+  .product__card :global(.pcard__panel) { position: static; transform: none; border-radius: 0; }
+  .product__card :global(.pcard__body) { opacity: 1; }
+  .product__card :global(.pcard:hover) { transform: none; }
+  .product__code { font-family: var(--font-display); letter-spacing: 0.3em; color: #b66fff; }
+  .product__title { font-size: clamp(3rem, 8vw, 5.5rem); line-height: 0.95; }
+  .product__edition { font-size: clamp(1.2rem, 2.5vw, 1.7rem); color: var(--color-muted); margin: 8px 0 24px; }
+  .product__text { max-width: 52ch; line-height: 1.7; color: var(--color-muted); }
+  @media (max-width: 900px) {
+    .product__layout { grid-template-columns: 1fr; gap: 32px; }
+    .product__info { order: -1; }
+  }
+</style>

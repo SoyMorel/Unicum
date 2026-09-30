@@ -2,7 +2,6 @@
   {
     "id": "padres-01",
     "edition": "padres",
-    "name": "Desde Siempre",
     "garment": "buzo",
     "colors": [
       "beige"
@@ -15,7 +14,6 @@
   {
     "id": "padres-02",
     "edition": "padres",
-    "name": "De Boedo",
     "garment": "buzo",
     "colors": [
       "azul"
@@ -28,7 +26,6 @@
   {
     "id": "padres-03",
     "edition": "padres",
-    "name": "De Cuna",
     "garment": "buzo",
     "colors": [
       "celeste"
@@ -41,7 +38,6 @@
   {
     "id": "padres-04",
     "edition": "padres",
-    "name": "Herencia",
     "garment": "buzo",
     "colors": [
       "beige"
@@ -54,7 +50,6 @@
   {
     "id": "padres-05",
     "edition": "padres",
-    "name": "Herencia Familia",
     "garment": "buzo",
     "colors": [
       "azul"
@@ -67,7 +62,6 @@
   {
     "id": "padres-06",
     "edition": "padres",
-    "name": "ADN",
     "garment": "buzo",
     "colors": [
       "azul"
