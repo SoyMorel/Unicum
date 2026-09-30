@@ -6,6 +6,7 @@ import { firstAvailable, isAvailable, isColorAvailable } from '../../lib/stock';
 import { glowHandlers } from '../../lib/ui/glow';
 import type { CardProduct } from './types';
 import '../../styles/glow-button.css';
+import '../../styles/options.css';
 import './ProductCard.css';
 
 export default function ProductCard({ product }: { product: CardProduct }) {

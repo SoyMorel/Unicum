@@ -1,7 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollStory from '../components/story/ScrollStory.astro';
+import CustomBuilder from '../components/custom/CustomBuilder';
 import content from '../data/pages/personalizado.json';
+import { getCatalog } from '../lib/catalog';
+
+const catalog = getCatalog();
 
 const v = content.video;
 const video = { desktop: `/video/${v}-desktop.mp4`, mobile: `/video/${v}-mobile.mp4`, poster: `/video/${v}-poster.webp` };
@@ -14,6 +18,7 @@ const video = { desktop: `/video/${v}-desktop.mp4`, mobile: `/video/${v}-mobile.
         <h2 id="armador-title" class="custom__title">{content.builder.title}</h2>
         <p class="custom__lead">{content.builder.lead}</p>
       </header>
+      <CustomBuilder client:visible options={catalog.options} pricing={catalog.pricing} />
     </section>
   </main>
 </BaseLayout>

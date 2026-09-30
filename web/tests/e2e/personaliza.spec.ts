@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { prepare } from './helpers';
+import { prepare, waitHydrated } from './helpers';
 
 test('la historia muestra el título y los 3 pasos', async ({ page }) => {
   await prepare(page);
@@ -40,4 +40,46 @@ test('el Shop no carga GSAP ni Lenis; Personalizá sí', async ({ page }) => {
   const custom = await scriptBodies(page, '/personalizado');
   expect(custom).toMatch(/ScrollTrigger/);
   expect(custom).toMatch(/lenis-smooth/);
+});
+
+async function openBuilder(page: Page) {
+  await prepare(page);
+  await page.goto('/personalizado#armador');
+  const b = page.locator('[data-builder]');
+  await b.scrollIntoViewIfNeeded();
+  await waitHydrated(b);
+  return b;
+}
+
+const option = (b: import('@playwright/test').Locator, text: string) =>
+  b.locator('label').filter({ hasText: new RegExp(`^${text}$`) });
+
+test('"Quiero mi diseño" arma el mensaje con todo lo elegido', async ({ page }) => {
+  const b = await openBuilder(page);
+  await option(b, 'Buzo').click();
+  await option(b, 'L').click();
+  await option(b, 'Espalda').click(); // "Frente" viene marcado
+  await b.getByLabel(/Contanos tu idea/).fill('Letras doradas');
+  await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  expect(opened).toHaveLength(1);
+  expect(decodeURIComponent(opened[0].split('?text=')[1])).toBe(
+    'Hola Unicum! Quiero mi diseño personalizado:\nBuzo, color negro, talle L, estampa: frente + espalda.\nNotas: Letras doradas\nTe paso mi diseño en PNG por acá.',
+  );
+});
+
+test('sin zona de estampa no se puede pedir', async ({ page }) => {
+  const b = await openBuilder(page);
+  await option(b, 'Frente').click(); // desmarca la única zona
+  await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeDisabled();
+  await expect(b.getByText('Elegí al menos una zona de estampa.')).toBeVisible();
+});
+
+test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page }) => {
+  const b = await openBuilder(page);
+  await option(b, 'Buzo').click();
+  await option(b, 'Gris').click();
+  await option(b, 'Buzo bebé').click(); // no tiene gris ni talles de adulto
+  await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
+  await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeEnabled();
 });
