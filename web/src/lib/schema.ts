@@ -48,6 +48,8 @@ export const optionsSchema = z.object({
     plural: z.string(),
     defaultColors: z.array(z.string()).min(1),
     defaultSizes: z.array(z.string()).min(1),
+    // Se puede elegir en el armador de "Personalizá".
+    customizable: z.boolean().default(false),
   })).min(1),
   colors: z.array(z.object({
     id: slug,
