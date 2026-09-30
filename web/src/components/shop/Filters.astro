@@ -42,7 +42,8 @@ const { garments } = Astro.props;
       });
       section.hidden = count === 0;
       if (count) anyVisible = true;
-      section.dispatchEvent(new CustomEvent('carousel:reset'));
+      // Solo al cambiar de filtro: un scroll al cargar hace que Chrome deje de medir el LCP.
+      if (updateUrl) section.dispatchEvent(new CustomEvent('carousel:reset'));
     });
     const empty = document.querySelector<HTMLElement>('[data-shop-empty]');
     if (empty) empty.hidden = anyVisible;

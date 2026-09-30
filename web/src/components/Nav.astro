@@ -21,7 +21,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <ul class="nav__menu">
     {links.map((link) => (
       <li>
-        <a href={link.href} class="nav__link" aria-current={path === link.href ? 'page' : undefined}>
+        <a href={link.href} class="nav__link" aria-label={link.label} aria-current={path === link.href ? 'page' : undefined}>
           {link.icon ? (
             <Image src={link.icon} alt="" width={30} height={30} class="nav__icon" />
           ) : (
@@ -90,6 +90,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       padding: 10px 76px 10px var(--gutter);
       flex-direction: row; align-items: center; gap: 12px;
       border-radius: 0; border-width: 0 0 1px; box-shadow: none; transition: none;
+      /* Más sólida: el contenido que pasa por detrás no se mezcla con los íconos. */
+      background: rgba(12, 6, 24, 0.95);
     }
     .nav__logo { display: none; }
     .nav__menu { flex-direction: row; gap: 6px; }

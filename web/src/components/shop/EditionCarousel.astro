@@ -25,7 +25,7 @@ const cards: CardProduct[] = await Promise.all(products.map(async (p, i) => {
     variants: p.variants,
     priceOverride: p.priceOverride,
     price: catalog.pricing[p.garment],
-    eager: eagerFirst && i < 3,
+    eager: eagerFirst && i === 0,
   };
 }));
 const headingId = `edicion-${edition.slug}`;
@@ -60,6 +60,8 @@ const headingId = `edicion-${edition.slug}`;
     overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
     padding: 14px 4px 28px;
+    /* Igual al padding: así el snap no mueve el carrusel al cargar (eso corta la medición del LCP). */
+    scroll-padding-inline: 4px;
   }
   .edition__track::-webkit-scrollbar { display: none; }
   .edition__track:global(.is-dragging) { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }

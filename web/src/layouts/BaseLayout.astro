@@ -1,4 +1,11 @@
 ---
+// Fuentes servidas desde el propio sitio (Google Fonts bloqueaba la carga ~2 s).
+import '@fontsource/bebas-neue/latin-400.css';
+import '@fontsource/artifika/latin-400.css';
+import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-700.css';
 import '../styles/global.css';
 import Background from '../components/Background.astro';
 import Preloader from '../components/Preloader.astro';
@@ -29,9 +36,6 @@ const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
       document.documentElement.classList.add('js');
       try { if (sessionStorage.getItem('unicum:seen')) document.documentElement.classList.add('seen'); } catch (e) {}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Artifika&family=Bebas+Neue&family=Cinzel:wght@500&family=Roboto:wght@400;500;700&display=swap" />
   </head>
   <body>
     <Preloader />

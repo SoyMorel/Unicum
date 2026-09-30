@@ -7,7 +7,7 @@ import { whatsappUrl } from '../lib/order/whatsapp';
 const href = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} Quiero consultar sobre sus prendas.`);
 ---
 <a class="wa" href={href} target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp">
-  <Image src={icon} alt="" width={36} height={36} />
+  <Image src={icon} alt="" width={36} height={36} densities={[1, 2, 3]} />
 </a>
 
 <style>

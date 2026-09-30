@@ -8,7 +8,7 @@ export type ResponsiveImage = { src: string; srcset: string; sizes: string; widt
 async function productImage(path: string, widths: number[], sizes: string): Promise<ResponsiveImage> {
   const mod = files[`/src/assets/products/${path}`];
   if (!mod) throw new Error(`Imagen no encontrada: src/assets/products/${path}`);
-  const img = await getImage({ src: mod.default, widths, sizes, format: 'webp', quality: 78 });
+  const img = await getImage({ src: mod.default, widths, sizes, format: 'webp', quality: 70 });
   // Las medidas salen del resultado: leerlas del original hace que Astro copie el PNG pesado al build.
   const width = Number(img.attributes.width);
   const height = Number(img.attributes.height);
