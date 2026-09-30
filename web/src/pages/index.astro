@@ -24,8 +24,13 @@ const editions = visibleEditions(catalog);
 </BaseLayout>
 
 <style>
-  .shop__head { margin-bottom: 36px; }
-  .shop__title { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.22em; line-height: 0.95; }
+  .shop__head { margin-bottom: 36px; text-align: center; }
+  /* En escritorio el contenido arranca después del menú lateral: el encabezado se extiende para centrarse en la pantalla. */
+  @media (min-width: 901px) {
+    .shop__head { margin-left: calc(var(--gutter) - var(--nav-w) - 60px); }
+  }
+  /* El letter-spacing deja un espacio después de la última letra: el margen negativo lo compensa para que quede centrado de verdad. */
+  .shop__title { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.22em; margin-right: -0.22em; line-height: 0.95; }
   .shop__lead { font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--color-muted); }
   .shop__empty { color: var(--color-muted); }
 </style>
