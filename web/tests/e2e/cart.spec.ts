@@ -31,7 +31,7 @@ test('agregar, persistir entre páginas y armar el mensaje de WhatsApp', async (
   const text = decodeURIComponent(opened[0].split('?text=')[1]);
   expect(text).toContain('Hola Unicum! Quiero consultar por:');
   expect(text).not.toContain(code);
-  expect(text).toContain(`Ver foto: http://localhost:4321/p/${id}`);
+  expect(text).toContain(`Ver foto: ${new URL(page.url()).origin}/p/${id}`);
 });
 
 test('agregar dos veces el mismo ítem suma cantidad', async ({ page }) => {

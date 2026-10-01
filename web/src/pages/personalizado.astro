@@ -1,27 +1,15 @@
 ---
-import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollStory from '../components/story/ScrollStory.astro';
 import Particles from '../components/story/Particles';
 import CustomBuilder from '../components/custom/CustomBuilder';
 import content from '../data/pages/personalizado.json';
 import { getCatalog } from '../lib/catalog';
-import productImage from '../assets/story/remera-final.webp';
 import '../styles/story.css';
 
 const catalog = getCatalog();
 
-// La remera que aparece en "Y listo".
-const img = await getImage({ src: productImage, widths: [420, 640, 900], sizes: '(max-width: 900px) 80vw, 40vw', format: 'webp', quality: 82 });
-const product = {
-  src: img.src,
-  srcset: img.srcSet.attribute,
-  sizes: '(max-width: 900px) 80vw, 40vw',
-  width: Number(img.attributes.width),
-  height: Number(img.attributes.height),
-  alt: content.product.alt,
-};
-
+// En "Y listo" la remera la dibujan las partículas (con "tu idea" en el pecho), así que no lleva foto encima.
 // "Armá tu *diseño*" → partes normales y destacadas (igual que los títulos de la historia).
 const builderTitle = content.builder.title.split(/(\*[^*]+\*)/).filter(Boolean)
   .map((p) => (p.startsWith('*') ? { accent: true, text: p.slice(1, -1) } : { accent: false, text: p }));
@@ -34,7 +22,6 @@ const builderLabel = content.builder.title.split('*').join('');
   </div>
   <main class="custom">
     <ScrollStory
-      product={product}
       intro={content.intro}
       chapters={content.chapters}
       layout={(content.layout as "center" | "side" | "scatter") ?? "center"}

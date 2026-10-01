@@ -1,10 +1,10 @@
 // Fondo de partículas 3D (basado en <Particles /> de React Bits, con ogl).
 // Agregados para UNICUM: reacciona a cada paso de la historia (evento "story:step"), sigue al mouse,
 // se pausa cuando no se ve, queda quieto con "reducir movimiento", y en algunos pasos una parte
-// de las partículas viaja a dibujar una figura en contorno (como una constelación).
+// de las partículas viaja a dibujar una figura en contorno (como una constelación) y pasa de una figura a la otra.
 import { useEffect, useRef } from 'react';
 import { Camera, Geometry, Mesh, Program, Renderer } from 'ogl';
-import { sampleFilled, samplePoints, TEE, type Shape } from './shapes';
+import { IDEA, samplePoints, TEE, TEE_IDEA, type Shape } from './shapes';
 
 type Props = {
   colors: string[];
@@ -17,11 +17,15 @@ type Props = {
 const SPREAD = [13, 10, 8, 4.5, 12];
 const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
 
-// Figura que dibujan las partículas en cada paso (prototipo: solo el paso 2, la remera).
-// side: de qué lado de la pantalla (en compu) queda la figura; en celular va arriba al centro.
-// fill: la figura va rellena (si no, solo el contorno).
-const FIGURES: Record<number, { shape: Shape; name: string; side: 'left' | 'right'; fill?: boolean }> = {
+// Figura que dibujan las partículas en cada paso (el título y el armador, ninguna: cielo libre).
+// side: de qué lado de la pantalla (en compu) queda la figura, en el lado libre de texto; dy: un poco más arriba
+// (+) o más abajo (−). En celular las figuras van arriba al centro y el texto abajo.
+// dx: qué tan lejos del centro (en compu); maxW: ancho máximo, para figuras apaisadas.
+type Figure = { shape: Shape; name: string; side: 'left' | 'right'; dx?: number; dy?: number; maxW?: number };
+const FIGURES: Record<number, Figure> = {
+  1: { shape: IDEA, name: 'idea', side: 'right', dx: 0.38, dy: -0.4, maxW: 1.0 },
   2: { shape: TEE, name: 'tee', side: 'left' },
+  3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
 };
 // Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 225 en compu, 125 en celular).
 const SHAPE_SHARE = 0.75;
@@ -38,6 +42,7 @@ const vertex = /* glsl */ `
   attribute vec4 random;
   attribute vec3 color;
   attribute vec3 target;
+  attribute vec3 prevTarget;
   attribute float inShape;
   uniform mat4 modelMatrix;
   uniform mat4 viewMatrix;
@@ -47,10 +52,12 @@ const vertex = /* glsl */ `
   uniform float uBaseSize;
   uniform float uSizeRandomness;
   uniform float uMorph;
+  uniform float uBlend;
   uniform vec3 uRot;
   varying vec4 vRandom;
   varying vec3 vColor;
   varying float vMorph;
+  varying float vText;
 
   mat3 rotation(vec3 a) {
     float cx = cos(a.x), sx = sin(a.x), cy = cos(a.y), sy = sin(a.y), cz = cos(a.z), sz = sin(a.z);
@@ -75,12 +82,18 @@ const vertex = /* glsl */ `
     vec3 free = rotation(uRot) * pos + wobble;
     // Partícula de la figura: llega en olas (cada una con su demora) y queda casi quieta, respirando apenas.
     float m = inShape * smoothstep(0.0, 1.0, clamp(uMorph * 1.7 - random.w * 0.7, 0.0, 1.0));
-    vec3 shaped = target + wobble * 0.025 + vec3(0.0, sin(t * 0.9 + target.x * 2.0) * 0.012, 0.0);
+    // Al pasar de una figura a otra, cada partícula viaja de su lugar en la anterior al de la nueva (también en olas).
+    float b = smoothstep(0.0, 1.0, clamp(uBlend * 1.6 - random.z * 0.6, 0.0, 1.0));
+    vec3 goal = mix(prevTarget, target, b);
+    // Las letras casi no se mueven (si no, el temblor borra los trazos); el contorno respira un poco más.
+    float isText = smoothstep(0.1, 0.2, goal.z);
+    vec3 shaped = goal + wobble * mix(0.025, 0.004, isText) + vec3(0.0, sin(t * 0.9 + goal.x * 2.0) * 0.012, 0.0);
     vMorph = m;
     vec4 mvPos = viewMatrix * modelMatrix * vec4(mix(free, shaped, m), 1.0);
     float size = (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
     // En la figura, puntos un poco más chicos y parejos: el contorno se lee más nítido.
-    gl_PointSize = mix(size, uBaseSize * 0.78 / length(mvPos.xyz), m);
+    vText = isText;
+    gl_PointSize = mix(size, uBaseSize * mix(0.78, 0.6, isText) / length(mvPos.xyz), m);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -91,6 +104,7 @@ const fragment = /* glsl */ `
   varying vec4 vRandom;
   varying vec3 vColor;
   varying float vMorph;
+  varying float vText;
   void main() {
     vec2 uv = gl_PointCoord.xy;
     float d = length(uv - vec2(0.5));
@@ -100,11 +114,13 @@ const fragment = /* glsl */ `
     vec3 col = vColor * 1.15 + 0.2 * sin(uv.yxx + uTime + vRandom.y * 6.28);
     // La figura brilla un poco más y tira a blanco lila, para destacarse del cielo.
     col = mix(col, vec3(0.95, 0.9, 1.0), vMorph * 0.55);
-    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.35, vMorph));
+    // Y titila apenas, cada punto a su ritmo: parece una constelación viva.
+    float twinkle = mix(1.0, 0.72 + 0.28 * sin(uTime * 22.0 + vRandom.x * 40.0), vMorph);
+    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.35, vMorph) * mix(twinkle, 1.2, vText));
   }
 `;
 
-export default function Particles({ colors, count = 900, mobileCount = 500 }: Props) {
+export default function Particles({ colors, count = 900, mobileCount = 600 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -148,6 +164,7 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
     const randoms = new Float32Array(n * 4);
     const cols = new Float32Array(n * 3);
     const targets = new Float32Array(n * 3);
+    const prevTargets = new Float32Array(n * 3);
     const inShape = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       let x = 0, y = 0, z = 0, len = 0;
@@ -169,30 +186,46 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
       random: { size: 4, data: randoms },
       color: { size: 3, data: cols },
       target: { size: 3, data: targets },
+      prevTarget: { size: 3, data: prevTargets },
       inShape: { size: 1, data: inShape },
     });
 
     // Ubica la figura en la pantalla: del lado libre en compu, arriba al centro en celular.
     // A la distancia de la cámara, la mitad de la altura visible mide 20 · tan(7,5°) ≈ 2,63 unidades.
+    // travel: si las partículas ya forman otra figura, viajan desde ahí (si no, la nueva aparece en su lugar).
     let figureName = '';
-    const placeFigure = (figure: (typeof FIGURES)[number] | undefined) => {
+    let blend = 1;
+    const placeFigure = (figure: Figure | undefined, travel: boolean) => {
       figureName = figure?.name ?? '';
       if (!figure) return;
       const halfH = 20 * Math.tan((7.5 * Math.PI) / 180);
       const halfW = halfH * (gl.canvas.width / gl.canvas.height);
       const mobile = window.matchMedia('(max-width: 900px)').matches;
-      const height = mobile ? halfH * 0.95 : halfH * 1.3;
-      const cx = mobile ? 0 : (figure.side === 'left' ? -1 : 1) * halfW * 0.4;
-      const cy = mobile ? halfH * 0.42 : -halfH * 0.02;
+      // Lo más grande que entra en su zona: alto y ancho máximos.
+      const maxH = mobile ? halfH * 0.95 : halfH * 1.3;
+      const maxW = mobile ? halfW * 1.7 : halfW * (figure.maxW ?? 0.78);
+      const cx = mobile ? 0 : (figure.side === 'left' ? -1 : 1) * halfW * (figure.dx ?? 0.4);
+      const cy = mobile ? halfH * 0.42 : halfH * (figure.dy ?? -0.02);
       const { width: w, height: h } = figure.shape;
-      const scale = height / h;
-      const pts = figure.fill ? sampleFilled(figure.shape, shapeCount) : samplePoints(figure.shape, shapeCount);
+      const scale = Math.min(maxH / h, maxW / w);
+      // Dónde está cada partícula ahora (a mitad de camino si venía viajando) → punto de partida del viaje.
       for (let i = 0; i < shapeCount; i++) {
-        const [px, py] = pts[i];
-        targets.set([cx + (px - w / 2) * scale, cy - (py - h / 2) * scale, 0], i * 3);
+        const k = travel ? Math.min(1, Math.max(0, blend * 1.6 - randoms[i * 4 + 2] * 0.6)) : 1;
+        const e = k * k * (3 - 2 * k);
+        for (let c = 0; c < 3; c++) prevTargets[i * 3 + c] += (targets[i * 3 + c] - prevTargets[i * 3 + c]) * e;
       }
+      const pts = samplePoints(figure.shape, shapeCount);
+      for (let i = 0; i < shapeCount; i++) {
+        const [px, py, isText] = pts[i];
+        // Los puntos de las letras quedan apenas más cerca (z): el shader lo usa para dibujarlos más finos.
+        targets.set([cx + (px - w / 2) * scale, cy - (py - h / 2) * scale, isText * 0.25], i * 3);
+      }
+      if (!travel) prevTargets.set(targets);
+      blend = travel ? 0 : 1;
       geometry.attributes.target.data = targets;
       geometry.attributes.target.needsUpdate = true;
+      geometry.attributes.prevTarget.data = prevTargets;
+      geometry.attributes.prevTarget.needsUpdate = true;
     };
 
     const program = new Program(gl, {
@@ -204,11 +237,14 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
         uBaseSize: { value: (small ? 120 : 150) * dpr },
         uSizeRandomness: { value: 1 },
         uMorph: { value: 0 },
+        uBlend: { value: 1 },
         uRot: { value: [0, 0, 0] },
       },
       transparent: true,
       depthTest: false,
     });
+    // Mezcla "aditiva": donde los puntos se juntan, la luz se suma (como estrellas de verdad). No cuesta rendimiento.
+    program.setBlendFunc(gl.SRC_ALPHA, gl.ONE);
     const mesh = new Mesh(gl, { mode: gl.POINTS, geometry, program });
 
     // Paso actual de la historia → valores objetivo (se acercan de a poco, suave).
@@ -226,7 +262,7 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
       step = s;
       target = targetFor(s);
       // Nueva figura: se ubica ya (las partículas viajan desde donde estén). Si no hay, la anterior se desarma.
-      if (FIGURES[s]) placeFigure(FIGURES[s]);
+      if (FIGURES[s]) placeFigure(FIGURES[s], morph > 0.05 && !reduce);
       container.dataset.shape = FIGURES[s]?.name ?? '';
     };
     applyStep(step);
@@ -236,7 +272,7 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
     const resize = () => {
       renderer.setSize(container.clientWidth, container.clientHeight);
       camera.perspective({ aspect: gl.canvas.width / gl.canvas.height });
-      if (figureName) placeFigure(FIGURES[step]);
+      if (figureName) placeFigure(FIGURES[step], false);
     };
     window.addEventListener('resize', resize);
     resize();
@@ -275,6 +311,8 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
       program.uniforms.uTime.value = elapsed * 0.001;
       program.uniforms.uSpread.value = spread;
       program.uniforms.uMorph.value = morph;
+      blend = reduce ? 1 : Math.min(1, blend + delta * 0.0011);
+      program.uniforms.uBlend.value = blend;
       // La rotación solo afecta a las partículas libres: la figura se mantiene derecha.
       program.uniforms.uRot.value = [Math.sin(elapsed * 0.0002) * 0.1, Math.cos(elapsed * 0.0005) * 0.15, rotZ];
       pointer.x += (mouse.x - pointer.x) * 0.05;
@@ -288,7 +326,7 @@ export default function Particles({ colors, count = 900, mobileCount = 500 }: Pr
         (window as unknown as { __particlesReady?: boolean }).__particlesReady = true;
         window.dispatchEvent(new Event('particles:ready'));
       }
-      if (visible && !document.hidden && (!reduce || morph !== target.morph)) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden && (!reduce || morph !== target.morph || blend < 1)) raf = requestAnimationFrame(frame);
     };
     const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 

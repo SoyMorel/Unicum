@@ -213,17 +213,15 @@ test.describe('historia paso a paso', () => {
     await expect.poll(() => y(page)).toBeGreaterThan(top3 + 100);
   });
 
-  test('en "Y listo" las partículas se juntan y aparece la remera con el logo', async ({ page }, info) => {
+  test('en "Y listo" las estrellas dibujan la remera con "tu idea" (sin foto encima)', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
-    const product = page.locator('[data-story-product]');
-    await expect(product).toHaveCSS('opacity', '0');
+    await expect(page.locator('[data-story-product]')).toHaveCount(0);
     await page.mouse.move(700, 450);
     for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1600); }
     await expect.poll(() => step(page)).toBe('3');
-    await expect(product).toHaveCSS('opacity', '1');
-    await expect(product.locator('img')).toHaveAttribute('alt', /Remera negra con el logo de UNICUM/);
+    await expect(page.locator('[data-page-particles] .particles')).toHaveAttribute('data-shape', 'tee-idea');
   });
 
   test('con "reducir movimiento" se scrollea normal, sin saltos de paso', async ({ page }, info) => {
@@ -409,20 +407,24 @@ test.describe('carga del fondo', () => {
   });
 });
 
-test.describe('partículas que dibujan (prototipo: paso 2)', () => {
+test.describe('partículas que dibujan', () => {
   const morph = (page: Page) => page.evaluate(() => (window as unknown as { __particlesMorph?: number }).__particlesMorph ?? -1);
   const shape = (page: Page) => page.locator('[data-page-particles] .particles').getAttribute('data-shape');
 
-  test('en el paso 2 las partículas forman la remera y al salir se sueltan', async ({ page }, info) => {
+  test('cada paso dibuja su figura y en el armador se sueltan', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'se usa el teclado');
     await prepare(page);
     await page.goto('/personalizado');
     await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
     expect(await morph(page)).toBeLessThan(0.05);
-    for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1300); }
-    expect(await shape(page)).toBe('tee');
-    await expect.poll(() => morph(page), { timeout: 6000 }).toBeGreaterThan(0.95);
+    for (const name of ['idea', 'tee', 'tee-idea']) {
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(1300);
+      expect(await shape(page)).toBe(name);
+      await expect.poll(() => morph(page), { timeout: 6000 }).toBeGreaterThan(0.95);
+    }
     await page.keyboard.press('ArrowDown');
+    await expect.poll(() => shape(page)).toBe('');
     await expect.poll(() => morph(page), { timeout: 6000 }).toBeLessThan(0.05);
   });
 });
