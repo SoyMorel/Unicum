@@ -1,20 +1,24 @@
 ---
-// El final del show: los reflectores entran desde abajo, se cruzan en el centro y aparece el agradecimiento.
+// El final del show: los reflectores salen de las esquinas de abajo, se cruzan en el centro y aparece el
+// agradecimiento. La base de cada haz queda justo en el borde de la sección: al pasar a la siguiente no se ve cortado.
 // Se anima con el scroll (GSAP); sin JavaScript o con "reducir movimiento" se ve directo cruzado y encendido.
 import { titleParts } from '../../lib/ui/accent';
 
 interface Props { title: string; text: string }
 const { title, text } = Astro.props;
-// Reflectores: de qué lado salen y cuánto se abren al empezar.
+// Reflectores: de qué esquina salen y cuánto giran (de casi verticales, pegados al costado, hasta cruzarse).
 const beams = [
-  { side: 'left', from: -62, to: 24, hue: '#c9a4ff' },
-  { side: 'left', from: -48, to: 36, hue: '#007cff' },
-  { side: 'right', from: 62, to: -24, hue: '#ff4fa3' },
-  { side: 'right', from: 48, to: -36, hue: '#973bed' },
+  { side: 'left', from: 4, to: 34, hue: '#c9a4ff' },
+  { side: 'left', from: 12, to: 46, hue: '#007cff' },
+  { side: 'right', from: -4, to: -34, hue: '#ff4fa3' },
+  { side: 'right', from: -12, to: -46, hue: '#973bed' },
 ];
 ---
 <section class="show" data-show aria-labelledby="show-title">
   <div class="show__beams" aria-hidden="true">
+    <!-- El resplandor de los equipos de luz, en las esquinas. -->
+    <span class="show__source show__source--left" data-source></span>
+    <span class="show__source show__source--right" data-source></span>
     {beams.map((b) => (
       <span class={`show__beam show__beam--${b.side}`} data-beam data-from={b.from} data-to={b.to} style={`--c:${b.hue};--r:${b.to}deg`}></span>
     ))}
@@ -34,17 +38,32 @@ const beams = [
     padding: 0 max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
   }
   @supports (height: 100lvh) { .show { height: 100lvh; } }
-  .show__beams { position: absolute; inset: 0; }
-  /* Cada reflector es un haz largo que nace abajo y gira sobre su base. */
+  /* Los haces se desvanecen suave en el borde de arriba y en el de abajo: al entrar o salir de la sección no se ve
+     ningún corte, como si los equipos de luz estuvieran justo debajo de la pantalla. */
+  .show__beams {
+    position: absolute; inset: 0;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 80%, transparent 100%);
+  }
+  /* Cada reflector es un haz largo que nace en una esquina de abajo y gira sobre su base. */
   .show__beam {
-    position: absolute; bottom: -8vh; width: 26vmin; height: 120vh;
+    --w: 26vmin;
+    position: absolute; bottom: 0; width: var(--w); height: 150vh;
     background: linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, white) 0%, color-mix(in srgb, var(--c) 40%, transparent) 35%, transparent 85%);
     clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0);
     transform-origin: 50% 100%; transform: rotate(var(--r));
     mix-blend-mode: screen; opacity: 0.55;
   }
-  .show__beam--left { left: 8%; }
-  .show__beam--right { right: 8%; }
+  /* La base (el centro de abajo del haz) cae justo en la esquina. */
+  .show__beam--left { left: calc(var(--w) / -2); }
+  .show__beam--right { right: calc(var(--w) / -2); }
+  .show__source {
+    position: absolute; bottom: 0; width: 46vmin; height: 46vmin; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(201, 164, 255, 0.25) 30%, transparent 65%);
+    mix-blend-mode: screen; opacity: 0.8;
+  }
+  .show__source--left { left: 0; transform: translate(-50%, 50%); }
+  .show__source--right { right: 0; transform: translate(50%, 50%); }
   .show__copy { position: relative; display: grid; justify-items: center; gap: 18px; max-width: 1000px; }
   .show__title {
     font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5.6rem);
@@ -53,9 +72,7 @@ const beams = [
   .show__text { font-family: var(--font-serif); font-size: clamp(1.05rem, 2vw, 1.5rem); color: rgba(255, 255, 255, 0.86); max-width: 32ch; }
   @media (max-width: 900px) {
     .show { padding: 0 var(--gutter); }
-    .show__beam { width: 40vw; }
-    .show__beam--left { left: -6%; }
-    .show__beam--right { right: -6%; }
+    .show__beam { --w: 40vw; }
   }
 </style>
 
@@ -81,7 +98,8 @@ const beams = [
       beams.forEach((b, i) => {
         tl.fromTo(b, { rotation: Number(b.dataset.from), opacity: 0.15 }, { rotation: Number(b.dataset.to), opacity: 0.6, duration: 1, ease: 'power2.inOut' }, i * 0.08);
       });
-      if (lights) tl.fromTo(lights, { '--show': 0 }, { '--show': 1, duration: 1 }, 0);
+      tl.fromTo(show.querySelectorAll('[data-source]'), { opacity: 0.2 }, { opacity: 0.8, duration: 1 }, 0);
+    if (lights) tl.fromTo(lights, { '--show': 0 }, { '--show': 1, duration: 1 }, 0);
       tl.fromTo(copy, { autoAlpha: 0, y: 40, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.15, duration: 0.6 }, 0.55);
       tl.to({}, { duration: 0.3 });
     });
