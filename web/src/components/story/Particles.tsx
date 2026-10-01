@@ -4,7 +4,7 @@
 // de las partículas viaja a dibujar una figura en contorno (como una constelación).
 import { useEffect, useRef } from 'react';
 import { Camera, Geometry, Mesh, Program, Renderer } from 'ogl';
-import { samplePoints, TEE, type Shape } from './shapes';
+import { sampleFilled, samplePoints, TEE, type Shape } from './shapes';
 
 type Props = {
   colors: string[];
@@ -19,11 +19,12 @@ const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
 
 // Figura que dibujan las partículas en cada paso (prototipo: solo el paso 2, la remera).
 // side: de qué lado de la pantalla (en compu) queda la figura; en celular va arriba al centro.
-const FIGURES: Record<number, { shape: Shape; name: string; side: 'left' | 'right' }> = {
-  2: { shape: TEE, name: 'tee', side: 'left' },
+// fill: la figura va rellena (si no, solo el contorno).
+const FIGURES: Record<number, { shape: Shape; name: string; side: 'left' | 'right'; fill?: boolean }> = {
+  2: { shape: TEE, name: 'tee', side: 'left', fill: true },
 };
-// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor.
-const SHAPE_SHARE = 0.6;
+// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 225 en compu, 125 en celular).
+const SHAPE_SHARE = 0.75;
 
 const hexToRgb = (hex: string): [number, number, number] => {
   let h = hex.replace(/^#/, '');
@@ -103,7 +104,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-export default function Particles({ colors, count = 520, mobileCount = 320 }: Props) {
+export default function Particles({ colors, count = 900, mobileCount = 500 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -185,7 +186,7 @@ export default function Particles({ colors, count = 520, mobileCount = 320 }: Pr
       const cy = mobile ? halfH * 0.42 : -halfH * 0.02;
       const { width: w, height: h } = figure.shape;
       const scale = height / h;
-      const pts = samplePoints(figure.shape, shapeCount);
+      const pts = figure.fill ? sampleFilled(figure.shape, shapeCount) : samplePoints(figure.shape, shapeCount);
       for (let i = 0; i < shapeCount; i++) {
         const [px, py] = pts[i];
         targets.set([cx + (px - w / 2) * scale, cy - (py - h / 2) * scale, 0], i * 3);

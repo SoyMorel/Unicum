@@ -69,3 +69,37 @@ export function samplePoints(shape: Shape, count: number): [number, number][] {
   }
   return points;
 }
+
+// Rellena la figura: puntos repartidos parejo por toda la superficie (una grilla con un poco de azar, para que no
+// se vea cuadriculada) y una parte en el borde para que la silueta se lea nítida.
+export function sampleFilled(shape: Shape, count: number, edgeShare = 0.3): [number, number][] {
+  const edgeCount = Math.round(count * edgeShare);
+  const fillCount = count - edgeCount;
+  const outline = new Path2D(shape.paths[0].d);
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return samplePoints(shape, count);
+  const inside = (x: number, y: number) => ctx.isPointInPath(outline, x, y);
+  // Qué parte del recuadro ocupa la remera → separación de la grilla para que entren `fillCount` puntos.
+  let hits = 0;
+  const probes = 4000;
+  for (let i = 0; i < probes; i++) if (inside(Math.random() * shape.width, Math.random() * shape.height)) hits++;
+  const area = (hits / probes) * shape.width * shape.height;
+  const step = Math.sqrt(area / fillCount);
+  const fill: [number, number][] = [];
+  for (let y = step / 2; y < shape.height; y += step) {
+    for (let x = step / 2; x < shape.width; x += step) {
+      const px = x + (Math.random() - 0.5) * step * 0.8;
+      const py = y + (Math.random() - 0.5) * step * 0.8;
+      if (inside(px, py)) fill.push([px, py]);
+    }
+  }
+  while (fill.length > fillCount) fill.splice(Math.floor(Math.random() * fill.length), 1);
+  while (fill.length < fillCount) {
+    const px = Math.random() * shape.width;
+    const py = Math.random() * shape.height;
+    if (inside(px, py)) fill.push([px, py]);
+  }
+  // El borde: solo el contorno y el cuello (los detalles finos se pierden dentro del relleno).
+  const edge = samplePoints({ ...shape, paths: shape.paths.slice(0, 2) }, edgeCount);
+  return [...edge, ...fill];
+}
