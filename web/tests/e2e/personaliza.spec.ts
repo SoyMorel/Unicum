@@ -237,3 +237,48 @@ test.describe('historia paso a paso', () => {
     expect(await y(page)).toBeLessThan(200);
   });
 });
+
+test.describe('diseño de los pasos', () => {
+  test('cada paso tiene su posición, número y palabra destacada', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const chapters = page.locator('[data-chapter]');
+    const positions = await chapters.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.pos));
+    expect(new Set(positions).size).toBeGreaterThan(2); // no todos en el mismo lugar
+    await expect(chapters.nth(1).locator('.story__num')).toHaveText('01');
+    await expect(chapters.nth(1).locator('.story__accent')).toHaveText('idea');
+    // La palabra destacada no rompe el título para lectores de pantalla.
+    await expect(page.getByRole('heading', { name: 'Traenos tu idea', includeHidden: true })).toBeAttached();
+  });
+
+  test('el indicador de pasos muestra el actual y permite saltar a otro', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const rail = page.getByRole('navigation', { name: 'Pasos' });
+    const dots = rail.getByRole('button');
+    await expect(dots).toHaveCount(4);
+    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'step');
+    await dots.nth(2).click();
+    await expect.poll(() => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step)).toBe('2');
+    await expect(dots.nth(2)).toHaveAttribute('aria-current', 'step');
+    await expect(dots.nth(0)).not.toHaveAttribute('aria-current', 'step');
+  });
+
+  test('la pista para deslizar se ve al principio y se va al avanzar', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'se usa el teclado');
+    await prepare(page);
+    await page.goto('/personalizado');
+    const hint = page.locator('[data-story-hint]');
+    await expect(hint).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(hint).toHaveCSS('opacity', '0');
+  });
+});
+
+test('la historia no hace la página más ancha que la pantalla', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/personalizado');
+  await page.waitForTimeout(1500);
+  const { vw, sw } = await page.evaluate(() => ({ vw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth }));
+  expect(sw).toBeLessThanOrEqual(vw);
+});

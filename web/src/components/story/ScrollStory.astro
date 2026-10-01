@@ -4,7 +4,12 @@
 // con cada paso. Opcional: una imagen de producto que aparece en el último paso. Reutilizable (Personalizá, Nosotros).
 import Particles from './Particles';
 
-type Chapter = { kicker?: string; title: string; text: string; videoAt?: number };
+// position: dónde va el texto de ese paso en compu (layout "scatter"). En el título, *palabra* se destaca
+// con otra fuente y el degradé de la marca.
+type Position = 'center' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom-left' | 'bottom-right';
+type Chapter = { kicker?: string; title: string; text: string; videoAt?: number; position?: string };
+const POSITIONS: Position[] = ['center', 'top-left', 'top-right', 'left', 'right', 'bottom-left', 'bottom-right'];
+const asPos = (p: string | undefined, fallback: Position): Position => (POSITIONS.includes(p as Position) ? (p as Position) : fallback);
 interface Props {
   // desktopAv1/mobileAv1: versión AV1 (mucho más liviana). El navegador la usa si la soporta; si no, la H.264.
   video?: { desktop: string; mobile: string; poster: string; desktopAv1?: string; mobileAv1?: string };
@@ -15,14 +20,24 @@ interface Props {
   intro: Chapter;
   chapters: Chapter[];
   // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro).
-  layout?: 'center' | 'side';
+  // scatter: cada paso en su lugar de la pantalla (position), abajo en celular.
+  layout?: 'center' | 'side' | 'scatter';
 }
 const { video, particles, product, intro, chapters, layout = 'center' } = Astro.props;
+
+// "Traenos tu *idea*" → partes normales y destacadas.
+const titleParts = (title: string) =>
+  title.split(/(\*[^*]+\*)/).filter(Boolean).map((p) => (p.startsWith('*') ? { accent: true, text: p.slice(1, -1) } : { accent: false, text: p }));
+const plainTitle = (title: string) => title.split('*').join('');
+const defaultPos: Position[] = ['top-left', 'right', 'bottom-left', 'left', 'top-right', 'bottom-right'];
+const posOf = (c: Chapter, i: number): Position => asPos(c.position, defaultPos[i % defaultPos.length]);
+const introPos = asPos(intro.position, 'center');
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section class={`story story--${layout}`} data-story data-step="0">
-  <div class="story__stage" aria-hidden="true">
+  <div class="story__stage">
     {video && (
-      <video class="story__video" muted playsinline preload="auto" poster={video.poster} data-story-video>
+      <video class="story__video" aria-hidden="true" muted playsinline preload="auto" poster={video.poster} data-story-video>
         {video.mobileAv1 && <source src={video.mobileAv1} media="(max-width: 900px)" type='video/mp4; codecs="av01.0.09M.08"' />}
         <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
         {video.desktopAv1 && <source src={video.desktopAv1} type='video/mp4; codecs="av01.0.09M.08"' />}
@@ -30,28 +45,47 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
       </video>
     )}
     {!video && particles && (
-      <div class="story__particles">
+      <div class="story__particles" aria-hidden="true">
         <Particles client:only="react" colors={particles.colors} />
       </div>
     )}
-    <div class="story__veil"></div>
+    <div class="story__veil" aria-hidden="true"></div>
     {product && (
       <figure class="story__product" data-story-product>
         <img src={product.src} srcset={product.srcset} sizes={product.sizes} width={product.width} height={product.height} alt={product.alt} loading="lazy" decoding="async" />
       </figure>
     )}
+    <nav class="story__rail" aria-label="Pasos">
+      <button type="button" class="story__dot" data-go="0" aria-current="step" aria-label={`Ir a: ${plainTitle(intro.title)}`}>
+        <span class="story__dot-label">Inicio</span>
+      </button>
+      {chapters.map((c, i) => (
+        <button type="button" class="story__dot" data-go={i + 1} aria-label={`Ir a: ${c.kicker ? c.kicker + ', ' : ''}${plainTitle(c.title)}`}>
+          <span class="story__dot-label">{c.kicker ?? pad(i + 1)}</span>
+        </button>
+      ))}
+    </nav>
   </div>
 
   <div class="story__chapters">
-    <header class="story__chapter story__chapter--intro" data-chapter data-video-at={intro.videoAt}>
+    <header class={`story__chapter story__chapter--intro story__chapter--${introPos}`} data-chapter data-pos={introPos} data-video-at={intro.videoAt}>
       {intro.kicker && <p class="story__kicker">{intro.kicker}</p>}
-      <h1 class="story__title story__title--intro">{intro.title}</h1>
+      <h1 class="story__title story__title--intro">
+        {titleParts(intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+      </h1>
       <p class="story__text">{intro.text}</p>
+      <p class="story__hint" data-story-hint>
+        <span class="story__hint-line" aria-hidden="true"></span>
+        <span>Deslizá para ver los pasos</span>
+      </p>
     </header>
-    {chapters.map((c) => (
-      <article class="story__chapter" data-chapter data-video-at={c.videoAt}>
+    {chapters.map((c, i) => (
+      <article class={`story__chapter story__chapter--${posOf(c, i)}`} data-chapter data-pos={posOf(c, i)} data-video-at={c.videoAt}>
+        <span class="story__num" aria-hidden="true">{pad(i + 1)}</span>
         {c.kicker && <p class="story__kicker">{c.kicker}</p>}
-        <h2 class="story__title">{c.title}</h2>
+        <h2 class="story__title">
+          {titleParts(c.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        </h2>
         <p class="story__text">{c.text}</p>
       </article>
     ))}
@@ -60,7 +94,8 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
 
 <style>
   /* lvh: alto estable aunque aparezca o se esconda la barra del navegador en el celular. */
-  .story { position: relative; --story-h: 100vh; }
+  /* overflow-x: clip: los textos que entran desde el costado no agrandan la página (y no rompe el sticky). */
+  .story { position: relative; --story-h: 100vh; overflow-x: clip; }
   @supports (height: 100lvh) { .story { --story-h: 100lvh; } }
   .story__stage { position: sticky; top: 0; height: var(--story-h); overflow: hidden; }
   .story__video { width: 100%; height: 100%; object-fit: cover; }
@@ -95,7 +130,8 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
       radial-gradient(circle at 80% 80%, rgba(255, 0, 102, 0.3), transparent 55%),
       linear-gradient(180deg, rgba(5, 5, 5, 0.6), rgba(5, 5, 5, 0.45) 45%, rgba(5, 5, 5, 0.92));
   }
-  .story__chapters { position: relative; margin-top: calc(-1 * var(--story-h)); }
+  /* Los textos no tienen nada para tocar: dejan pasar el clic al indicador de pasos (que queda debajo). */
+  .story__chapters { position: relative; margin-top: calc(-1 * var(--story-h)); pointer-events: none; }
   .story__chapter {
     min-height: var(--story-h);
     display: grid; place-content: center; justify-items: center; gap: 16px;
@@ -123,30 +159,113 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
   .story--side .story__text { max-width: 30ch; font-size: clamp(1rem, 1.7vw, 1.35rem); }
   .story--side .story__chapter > * { max-width: min(44vw, 560px); }
 
+
+  /* ---------- Layout "scatter": cada paso en un lugar distinto de la pantalla ---------- */
+  .story--scatter .story__veil {
+    background:
+      radial-gradient(ellipse 75% 70% at 50% 50%, rgba(5, 5, 5, 0) 35%, rgba(5, 5, 5, 0.72) 100%),
+      linear-gradient(180deg, rgba(5, 5, 5, 0.3), rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 80%, rgba(5, 5, 5, 0.9));
+  }
+  .story--scatter .story__chapter {
+    padding: 14vh calc(var(--gutter) + 90px) 12vh calc(var(--nav-w) + 72px);
+    gap: 14px;
+  }
+  .story--scatter .story__chapter > :not(.story__num) { max-width: min(46vw, 620px); }
+  .story--scatter .story__title { font-size: clamp(2.8rem, 6.4vw, 6rem); margin-right: 0; }
+  .story--scatter .story__title--intro { font-size: clamp(4rem, 10vw, 9rem); margin-right: -0.14em; }
+  .story--scatter .story__text { max-width: 34ch; font-size: clamp(1.02rem, 1.6vw, 1.35rem); }
+  .story--scatter .story__chapter--center { place-content: center; justify-items: center; text-align: center; }
+  .story--scatter .story__chapter--top-left { place-content: start start; justify-items: start; text-align: left; }
+  .story--scatter .story__chapter--top-right { place-content: start end; justify-items: end; text-align: right; }
+  .story--scatter .story__chapter--left { place-content: center start; justify-items: start; text-align: left; }
+  .story--scatter .story__chapter--right { place-content: center end; justify-items: end; text-align: right; }
+  .story--scatter .story__chapter--bottom-left { place-content: end start; justify-items: start; text-align: left; }
+  .story--scatter .story__chapter--bottom-right { place-content: end end; justify-items: end; text-align: right; }
+
+  /* Número gigante con contorno, detrás del título. */
+  .story__num {
+    font-family: var(--font-display); font-size: clamp(7rem, 16vw, 15rem); line-height: 0.8; letter-spacing: 0.02em;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, 0.55);
+    margin-bottom: -0.42em; user-select: none; pointer-events: none;
+  }
+  /* Palabra destacada del título: otra fuente y el degradé de la marca. */
+  .story__accent {
+    font-family: var(--font-logo); font-weight: 500; font-size: 0.82em; letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #c9a4ff, #973bed 35%, #007cff 65%, #ff4fa3);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-right: 0.04em;
+  }
+
+  /* Pista para deslizar: solo cuando la historia se maneja por pasos. */
+  .story__hint { display: none; align-items: center; gap: 12px; margin-top: 28px; font-size: 0.8rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-muted); font-family: var(--font-body); }
+  .story:global(.is-stepping) .story__hint { display: inline-flex; }
+  .story__hint-line { position: relative; width: 1px; height: 38px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+  .story__hint-line::after { content: ""; position: absolute; left: 0; top: -40%; width: 100%; height: 40%; background: #c9a4ff; animation: hint-drop 1.8s ease-in-out infinite; }
+  @keyframes hint-drop { to { top: 100%; } }
+  .story:not([data-step="0"]) .story__hint { opacity: 0 !important; transition: opacity 0.4s ease; }
+
+  /* Indicador de pasos (se puede tocar para saltar). */
+  .story__rail { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); z-index: 3; display: grid; gap: 4px; }
+  /* El botón mide 28 px (cómodo para tocar); el puntito visible es el ::after. */
+  .story__dot { position: relative; width: 28px; min-height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  .story__dot::after {
+    content: ""; width: 12px; height: 12px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45); background: transparent;
+    transition: height 0.35s var(--ease-out), background 0.35s ease, border-color 0.35s ease;
+  }
+  .story__dot[aria-current="step"] { min-height: 40px; }
+  .story__dot[aria-current="step"]::after { height: 32px; background: linear-gradient(180deg, #c9a4ff, #973bed); border-color: transparent; }
+  .story__dot:hover::after { border-color: #fff; }
+  .story__dot:focus-visible { outline: 2px solid #b66fff; outline-offset: 2px; border-radius: 8px; }
+  .story__dot-label {
+    position: absolute; right: 24px; top: 50%; transform: translate(6px, -50%); white-space: nowrap;
+    font-family: var(--font-display); letter-spacing: 0.2em; font-size: 0.85rem; color: #fff;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .story__dot:hover .story__dot-label, .story__dot:focus-visible .story__dot-label { opacity: 1; transform: translate(0, -50%); }
+
   @media (max-width: 900px) {
+    .story__rail { right: 4px; gap: 2px; }
+    .story__dot { width: 26px; min-height: 26px; }
+    .story__dot::after { width: 9px; height: 9px; }
+    .story__dot[aria-current="step"] { min-height: 32px; }
+    .story__dot[aria-current="step"]::after { height: 24px; }
+    .story__dot-label { display: none; }
+    .story__num { font-size: clamp(5rem, 26vw, 7.5rem); }
+    .story--scatter .story__chapter { padding-right: calc(var(--gutter) + 20px); }
+    .story--scatter .story__chapter > :not(.story__num) { max-width: 100%; }
+    .story--scatter .story__title--intro { font-size: clamp(3rem, 16vw, 4.6rem); }
+    /* En celular todos van abajo, alternando la alineación. */
+    .story--scatter .story__chapter--right, .story--scatter .story__chapter--top-right, .story--scatter .story__chapter--bottom-right { justify-items: end; text-align: right; }
+    .story--scatter .story__chapter--center { justify-items: start; text-align: left; }
+    .story--scatter .story__chapter--center .story__title--intro { margin-right: 0; }
     /* En celular la remera ocupa la pantalla: el texto va abajo, sobre un degradé que lo hace legible. */
     /* El video se achica y queda arriba: abajo queda lugar oscuro para el texto sin tapar el estampado. */
     /* Video 4:5 completo arriba (debajo del menú) y el texto en la parte oscura de abajo. */
-    .story--side .story__video {
+    :is(.story--side, .story--scatter) .story__video {
       position: absolute; top: 56px; left: 0;
       width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
       -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
       mask-image: linear-gradient(180deg, #000 82%, transparent);
     }
-    .story--side .story__product { left: 50%; top: calc(56px + 62.5vw); height: auto; width: min(84vw, 440px); }
-    .story--side .story__veil {
+    :is(.story--side, .story--scatter) .story__product { left: 50%; top: calc(56px + 62.5vw); height: auto; width: min(84vw, 440px); }
+    :is(.story--side, .story--scatter) .story__veil {
       background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 55%, rgba(5, 5, 5, 0.85) 75%, rgba(5, 5, 5, 0.97) 100%);
     }
-    .story--side .story__chapter {
+    :is(.story--side, .story--scatter) .story__chapter {
       place-content: start;
       padding: calc(56px + 100vw * 1.12) var(--gutter) 40px;
     }
-    .story--side .story__chapter > * { max-width: 100%; }
-    .story--side .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
-    .story--side .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
+    :is(.story--side, .story--scatter) .story__chapter > * { max-width: 100%; }
+    :is(.story--side, .story--scatter) .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
+    :is(.story--side, .story--scatter) .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
   }
   /* Los textos no se ocultan con CSS: los esconde GSAP recién cuando arranca.
      Si el script no carga, o con "reducir movimiento", se ven igual. */
+  /* Celular: el texto deja lugar al indicador de pasos. */
+  @media (max-width: 900px) {
+    .story--scatter .story__chapter { padding-right: calc(var(--gutter) + 22px); }
+  }
 </style>
 
 <script>
@@ -158,6 +277,12 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
     // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal: video en su portada, todo a la vista.
     if (prefersReducedMotion() || !lenis) {
       story.classList.add('is-static');
+      const chaptersStatic = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
+      story.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((dot) => dot.addEventListener('click', () => {
+        chaptersStatic[Number(dot.dataset.go)]?.scrollIntoView();
+        story.querySelectorAll('[data-go]').forEach((d) => d.toggleAttribute('aria-current', d === dot));
+        dot.setAttribute('aria-current', 'step');
+      }));
       return;
     }
 
@@ -172,10 +297,13 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
     chapters.forEach((chapter, i) => {
       const parts = chapter.children;
       const tl = gsap.timeline({ scrollTrigger: { trigger: chapter, start: i === 0 ? 'top top' : 'top 80%', end: 'bottom 20%', scrub: true } });
+      const pos = chapter.dataset.pos ?? 'center';
+      const x = pos.includes('right') ? 80 : pos.includes('left') ? -80 : 0;
+      const y = x ? 0 : 60;
       if (i === 0) {
         tl.to(parts, { autoAlpha: 1, duration: 0.6 });
       } else {
-        tl.fromTo(parts, { autoAlpha: 0, y: 60, filter: 'blur(12px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.08, ease: 'power2.out', duration: 1 });
+        tl.fromTo(parts, { autoAlpha: 0, x, y, filter: 'blur(12px)' }, { autoAlpha: 1, x: 0, y: 0, filter: 'blur(0px)', stagger: 0.08, ease: 'power2.out', duration: 1 });
         tl.to(parts, { autoAlpha: 1, duration: 0.8 });
       }
       tl.to(parts, { autoAlpha: 0, y: -60, filter: 'blur(12px)', stagger: 0.05, ease: 'power2.in', duration: 1 });
@@ -245,8 +373,11 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
     }
 
     // Avisa el paso actual: data-step (lo leen las partículas y los estilos) y el evento "story:step".
+    story.classList.add('is-stepping');
+    const dots = [...story.querySelectorAll<HTMLButtonElement>('[data-go]')];
     function mark(i: number) {
       story.dataset.step = String(i);
+      dots.forEach((d, n) => { if (n === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
       story.classList.toggle('is-final', i === last);
       window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i, total: chapters.length } }));
     }
@@ -326,6 +457,7 @@ const { video, particles, product, intro, chapters, layout = 'center' } = Astro.
     });
 
     mark(current());
+    dots.forEach((dot) => dot.addEventListener('click', () => { if (!busy) go(Number(dot.dataset.go)); }));
 
     // El video arranca en el momento del paso donde está la página.
     if (video) {
