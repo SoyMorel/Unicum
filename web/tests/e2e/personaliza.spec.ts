@@ -408,3 +408,21 @@ test.describe('carga del fondo', () => {
     expect(Date.now() - start).toBeLessThan(2500);
   });
 });
+
+test.describe('partículas que dibujan (prototipo: paso 2)', () => {
+  const morph = (page: Page) => page.evaluate(() => (window as unknown as { __particlesMorph?: number }).__particlesMorph ?? -1);
+  const shape = (page: Page) => page.locator('[data-page-particles] .particles').getAttribute('data-shape');
+
+  test('en el paso 2 las partículas forman la remera y al salir se sueltan', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'se usa el teclado');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
+    expect(await morph(page)).toBeLessThan(0.05);
+    for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1300); }
+    expect(await shape(page)).toBe('tee');
+    await expect.poll(() => morph(page), { timeout: 6000 }).toBeGreaterThan(0.95);
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => morph(page), { timeout: 6000 }).toBeLessThan(0.05);
+  });
+});
