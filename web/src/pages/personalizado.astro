@@ -57,6 +57,9 @@ const builderLabel = content.builder.title.split('*').join('');
 <style>
   .custom__particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   .custom__particles :global(.particles), .custom__particles :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  /* Aparecen con un fundido apenas se dibujó el primer cuadro. */
+  .custom__particles :global(canvas) { opacity: 0; transition: opacity 0.8s ease; }
+  .custom__particles :global(.particles.is-ready canvas) { opacity: 1; }
   /* Sobre el fondo de partículas, el armador ocupa la pantalla como un paso más. */
   /* Ancho completo (sin el margen del contenedor .page) para que el velo llegue a los bordes;
      el contenido queda en el mismo lugar gracias al padding, que crece en pantallas anchas. */

@@ -389,3 +389,22 @@ test.describe('simetría', () => {
     expect(accent).toBe(title);
   });
 });
+
+test.describe('carga del fondo', () => {
+  test('en la primera visita el loader espera a que las partículas estén listas', async ({ page }) => {
+    // Sin prepare(): es la primera visita de la sesión, así que aparece el loader.
+    await page.goto('/personalizado');
+    await expect(page.locator('#preloader')).toBeVisible();
+    await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 6000 });
+    // Cuando el loader se va, el fondo ya está dibujado.
+    expect(await page.locator('[data-page-particles] .particles.is-ready').count()).toBe(1);
+  });
+
+  test('las partículas arrancan enseguida (sin espera artificial)', async ({ page }) => {
+    await prepare(page);
+    const start = Date.now();
+    await page.goto('/personalizado');
+    await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
+    expect(Date.now() - start).toBeLessThan(2500);
+  });
+});

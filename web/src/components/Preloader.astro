@@ -41,7 +41,17 @@ const letters = 'UNICUM'.split('');
   if (el && !document.documentElement.classList.contains('seen')) {
     const minTime = new Promise((r) => setTimeout(r, 700));
     const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
-    Promise.all([minTime, fonts]).then(() => {
+    // Páginas con fondo de partículas: el loader se va recién cuando el fondo está dibujado (máximo 3,5 s).
+    const background = document.querySelector('[data-page-particles]')
+      ? Promise.race([
+          new Promise<void>((r) => {
+            if ((window as unknown as { __particlesReady?: boolean }).__particlesReady) r();
+            else window.addEventListener('particles:ready', () => r(), { once: true });
+          }),
+          new Promise((r) => setTimeout(r, 3500)),
+        ])
+      : Promise.resolve();
+    Promise.all([minTime, fonts, background]).then(() => {
       el.classList.add('is-hidden');
       try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* modo privado */ }
     });

@@ -73,16 +73,12 @@ export default function Particles({ colors, count = 420, mobileCount = 260 }: Pr
   useEffect(() => {
     const container = ref.current;
     if (!container) return;
-    // Arranca un rato después de que la página cargó y con el procesador libre (no compite con la carga
-    // en celulares modestos). Mientras tanto se ve el fondo degradé de la página.
+    // Arranca enseguida. En la primera visita el loader de UNICUM tapa la página hasta que el fondo está listo
+    // (evento "particles:ready"); en las siguientes, las partículas aparecen con un fundido.
     let cleanup: (() => void) | undefined;
     let cancelled = false;
-    const boot = () => { if (!cancelled) cleanup = init(container); };
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
-    const whenLoaded = () => window.setTimeout(() => idle(boot, { timeout: 2000 }), 1800);
-    if (document.readyState === 'complete') whenLoaded();
-    else window.addEventListener('load', whenLoaded, { once: true });
-    return () => { cancelled = true; window.removeEventListener('load', whenLoaded); cleanup?.(); };
+    const raf0 = requestAnimationFrame(() => { if (!cancelled) cleanup = init(container); });
+    return () => { cancelled = true; cancelAnimationFrame(raf0); cleanup?.(); };
   }, [colors, count, mobileCount]);
 
   function init(container: HTMLDivElement): (() => void) | undefined {
@@ -97,7 +93,10 @@ export default function Particles({ colors, count = 420, mobileCount = 260 }: Pr
     try {
       renderer = new Renderer({ dpr, depth: false, alpha: true });
     } catch {
-      return; // sin WebGL: queda el fondo degradé de la página
+      // Sin WebGL: queda el fondo degradé de la página (y se avisa igual, para que el loader no espere).
+      (window as unknown as { __particlesReady?: boolean }).__particlesReady = true;
+      window.dispatchEvent(new Event('particles:ready'));
+      return;
     }
     const gl = renderer.gl;
     container.appendChild(gl.canvas);
@@ -174,6 +173,7 @@ export default function Particles({ colors, count = 420, mobileCount = 260 }: Pr
     let last = performance.now();
     let elapsed = 0;
     let visible = true;
+    let ready = false;
     const frame = (t: number) => {
       raf = 0;
       if (minFrame && t - last < minFrame && !reduce) {
@@ -195,6 +195,12 @@ export default function Particles({ colors, count = 420, mobileCount = 260 }: Pr
       mesh.rotation.y = Math.cos(elapsed * 0.0005) * 0.15;
       mesh.rotation.z += 0.01 * speed;
       renderer.render({ scene: mesh, camera });
+      if (!ready) {
+        ready = true;
+        container.classList.add('is-ready');
+        (window as unknown as { __particlesReady?: boolean }).__particlesReady = true;
+        window.dispatchEvent(new Event('particles:ready'));
+      }
       if (visible && !reduce && !document.hidden) raf = requestAnimationFrame(frame);
     };
     const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
