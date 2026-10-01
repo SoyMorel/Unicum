@@ -21,7 +21,7 @@ const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
 // side: de qué lado de la pantalla (en compu) queda la figura; en celular va arriba al centro.
 // fill: la figura va rellena (si no, solo el contorno).
 const FIGURES: Record<number, { shape: Shape; name: string; side: 'left' | 'right'; fill?: boolean }> = {
-  2: { shape: TEE, name: 'tee', side: 'left', fill: true },
+  2: { shape: TEE, name: 'tee', side: 'left' },
 };
 // Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 225 en compu, 125 en celular).
 const SHAPE_SHARE = 0.75;
@@ -80,7 +80,7 @@ const vertex = /* glsl */ `
     vec4 mvPos = viewMatrix * modelMatrix * vec4(mix(free, shaped, m), 1.0);
     float size = (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
     // En la figura, puntos un poco más chicos y parejos: el contorno se lee más nítido.
-    gl_PointSize = mix(size, uBaseSize * 0.62 / length(mvPos.xyz), m);
+    gl_PointSize = mix(size, uBaseSize * 0.78 / length(mvPos.xyz), m);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -99,8 +99,8 @@ const fragment = /* glsl */ `
     float glow = smoothstep(0.5, 0.0, d) * 0.35;
     vec3 col = vColor * 1.15 + 0.2 * sin(uv.yxx + uTime + vRandom.y * 6.28);
     // La figura brilla un poco más y tira a blanco lila, para destacarse del cielo.
-    col = mix(col, vec3(0.93, 0.88, 1.0), vMorph * 0.45);
-    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.15, vMorph));
+    col = mix(col, vec3(0.95, 0.9, 1.0), vMorph * 0.55);
+    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.35, vMorph));
   }
 `;
 
