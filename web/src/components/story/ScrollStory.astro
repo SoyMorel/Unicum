@@ -1,33 +1,23 @@
 ---
-// Historia en pasos: cada gesto (ruedita, deslizar, flechas) pasa al paso siguiente o anterior.
-// De fondo, un video que se reproduce hasta el momento de cada paso (videoAt), o partículas 3D que cambian
-// con cada paso. Opcional: una imagen de producto que aparece en el último paso. Reutilizable (Personalizá, Nosotros).
-import Particles from './Particles';
+// Historia en pasos: cada gesto (ruedita, deslizar, flechas) pasa al paso siguiente o anterior, y cada paso
+// tiene su lugar en la pantalla (position). Avisa el paso actual (data-step y el evento "story:step"), que usan
+// las partículas del fondo para dibujar sus figuras. Reutilizable para otras páginas (por ejemplo Nosotros).
 import '../../styles/story.css';
 import '../../styles/glow-button.css';
 
-// position: dónde va el texto de ese paso en compu (layout "scatter"). En el título, *palabra* se destaca
-// con otra fuente y el degradé de la marca.
+// position: dónde va el texto de ese paso en compu (en celular, todos van abajo). En el título, *palabra* se
+// destaca con el degradé de la marca.
 type Position = 'center' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom-left' | 'bottom-right';
-type Chapter = { kicker?: string; title: string; text: string; videoAt?: number; position?: string };
+type Chapter = { kicker?: string; title: string; text: string; position?: string };
 const POSITIONS: Position[] = ['center', 'top-left', 'top-right', 'left', 'right', 'bottom-left', 'bottom-right'];
 const asPos = (p: string | undefined, fallback: Position): Position => (POSITIONS.includes(p as Position) ? (p as Position) : fallback);
 interface Props {
-  // desktopAv1/mobileAv1: versión AV1 (mucho más liviana). El navegador la usa si la soporta; si no, la H.264.
-  video?: { desktop: string; mobile: string; poster: string; desktopAv1?: string; mobileAv1?: string };
-  // Si no hay video: partículas con estos colores.
-  particles?: { colors: string[] };
-  // Imagen que aparece en el último paso ("Y listo").
-  product?: { src: string; srcset?: string; sizes?: string; width: number; height: number; alt: string };
   intro: Chapter;
   chapters: Chapter[];
-  // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro).
-  // scatter: cada paso en su lugar de la pantalla (position), abajo en celular.
-  layout?: 'center' | 'side' | 'scatter';
   // Sección a la que lleva el último gesto (por ejemplo el armador): botón en el último paso y punto en el indicador.
   next?: { id: string; label: string };
 }
-const { video, particles, product, intro, chapters, layout = 'center', next } = Astro.props;
+const { intro, chapters, next } = Astro.props;
 
 // "Traenos tu *idea*" → partes normales y destacadas.
 const titleParts = (title: string) =>
@@ -38,27 +28,9 @@ const posOf = (c: Chapter, i: number): Position => asPos(c.position, defaultPos[
 const introPos = asPos(intro.position, 'center');
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section class={`story story--${layout}`} data-story data-step="0" data-next={next?.id}>
+<section class="story" data-story data-step="0" data-next={next?.id}>
   <div class="story__stage">
-    {video && (
-      <video class="story__video" aria-hidden="true" muted playsinline preload="auto" poster={video.poster} data-story-video>
-        {video.mobileAv1 && <source src={video.mobileAv1} media="(max-width: 900px)" type='video/mp4; codecs="av01.0.09M.08"' />}
-        <source src={video.mobile} media="(max-width: 900px)" type="video/mp4" />
-        {video.desktopAv1 && <source src={video.desktopAv1} type='video/mp4; codecs="av01.0.09M.08"' />}
-        <source src={video.desktop} type="video/mp4" />
-      </video>
-    )}
-    {!video && particles && (
-      <div class="story__particles" aria-hidden="true">
-        <Particles client:only="react" colors={particles.colors} />
-      </div>
-    )}
     <div class="story__veil" aria-hidden="true"></div>
-    {product && (
-      <figure class="story__product" data-story-product>
-        <img src={product.src} srcset={product.srcset} sizes={product.sizes} width={product.width} height={product.height} alt={product.alt} loading="lazy" decoding="async" />
-      </figure>
-    )}
     <nav class="story__rail" aria-label="Pasos">
       <button type="button" class="story__dot" data-go="0" aria-current="step" aria-label={`Ir a: ${plainTitle(intro.title)}`}>
         <span class="story__dot-label">Inicio</span>
@@ -77,7 +49,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </div>
 
   <div class="story__chapters">
-    <header class={`story__chapter story__chapter--intro story__chapter--${introPos}`} data-chapter data-pos={introPos} data-video-at={intro.videoAt}>
+    <header class={`story__chapter story__chapter--intro story__chapter--${introPos}`} data-chapter data-pos={introPos}>
       {intro.kicker && <p class="story__kicker">{intro.kicker}</p>}
       <h1 class="story__title story__title--intro">
         {titleParts(intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
@@ -89,7 +61,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </p>
     </header>
     {chapters.map((c, i) => (
-      <article class={`story__chapter story__chapter--${posOf(c, i)}`} data-chapter data-pos={posOf(c, i)} data-video-at={c.videoAt}>
+      <article class={`story__chapter story__chapter--${posOf(c, i)}`} data-chapter data-pos={posOf(c, i)}>
         <span class="story__num" aria-hidden="true">{pad(i + 1)}</span>
         {c.kicker && <p class="story__kicker">{c.kicker}</p>}
         <h2 class="story__title">
@@ -113,98 +85,39 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .story { position: relative; --story-h: 100vh; overflow-x: clip; }
   @supports (height: 100lvh) { .story { --story-h: 100lvh; } }
   .story__stage { position: sticky; top: 0; height: var(--story-h); overflow: hidden; }
-  .story__video { width: 100%; height: 100%; object-fit: cover; }
-  .story__particles { position: absolute; inset: 0; }
-  .story__particles :global(.particles), .story__particles :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
-
-  /* Imagen del último paso: aparece cuando las partículas se juntan en el centro. */
-  .story__product {
-    position: absolute; left: 50%; top: 50%; z-index: 0;
-    height: min(78%, 760px); aspect-ratio: 900 / 1260;
-    transform: translate(-50%, -50%) scale(0.94);
-    filter: blur(10px);
-    transition: opacity 1s var(--ease-out), transform 1.2s var(--ease-out), filter 1s var(--ease-out);
-    /* Bordes que se funden con el fondo. */
-    -webkit-mask-image: radial-gradient(ellipse 48% 50% at 50% 45%, #000 45%, transparent 100%);
-    mask-image: radial-gradient(ellipse 48% 50% at 50% 45%, #000 45%, transparent 100%);
-  }
-  /* Resplandor de la marca detrás de la remera. */
-  .story__product::before {
-    content: ""; position: absolute; inset: 8% 4%; z-index: -1; border-radius: 50%;
-    background: radial-gradient(circle, rgba(151, 59, 237, 0.45), rgba(0, 124, 255, 0.18) 45%, transparent 70%);
-    filter: blur(30px);
-  }
-  .story--side .story__product { left: 62%; }
-  .story--scatter .story__product { left: 64%; }
-  .story__product img { width: 100%; height: 100%; object-fit: cover; }
-  :global(.js) .story__product { opacity: 0; }
-  .story:global(.is-final) .story__product, .story:global(.is-static) .story__product { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: none; }
+  /* Velo solo en los costados (para leer) y sin sombra abajo: así se une sin corte con la sección siguiente,
+     que usa el mismo velo (ver --story-veil-x en story.css). */
   .story__veil {
     position: absolute; inset: 0;
-    background:
-      radial-gradient(circle at 20% 20%, rgba(61, 0, 102, 0.55), transparent 55%),
-      radial-gradient(circle at 80% 80%, rgba(255, 0, 102, 0.3), transparent 55%),
-      linear-gradient(180deg, rgba(5, 5, 5, 0.6), rgba(5, 5, 5, 0.45) 45%, rgba(5, 5, 5, 0.92));
+    background: var(--story-veil-x), linear-gradient(180deg, rgba(5, 5, 5, 0.3), rgba(5, 5, 5, 0) 25%);
   }
-  /* Los textos no tienen nada para tocar: dejan pasar el clic al indicador de pasos (que queda debajo). */
+
+  /* Los textos no tienen nada para tocar: dejan pasar el clic al indicador de pasos (que queda debajo).
+     No se ocultan con CSS: los esconde GSAP recién cuando arranca (si el script no carga, se ven igual). */
   .story__chapters { position: relative; margin-top: calc(-1 * var(--story-h)); pointer-events: none; }
   .story__chapter {
     min-height: var(--story-h);
-    display: grid; place-content: center; justify-items: center; gap: 16px;
-    padding: 120px var(--gutter);
-    text-align: center;
-  }
-
-  .story__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 7rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
-  .story__title--intro { font-size: clamp(3.5rem, 12vw, 9rem); }
-  .story__text { max-width: 36ch; font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); line-height: 1.5; color: rgba(255, 255, 255, 0.86); }
-
-  /* Variante "side": el protagonista del video (la remera) queda libre en el centro. */
-  .story--side .story__veil {
-    background:
-      linear-gradient(90deg, rgba(5, 5, 5, 0.88) 0%, rgba(5, 5, 5, 0.55) 30%, rgba(5, 5, 5, 0) 55%),
-      linear-gradient(180deg, rgba(5, 5, 5, 0.35) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 75%, rgba(5, 5, 5, 0.95) 100%);
-  }
-  .story--side .story__chapter {
-    justify-items: start; text-align: left;
-    place-content: center start;
-    padding-left: calc(var(--nav-w) + 60px);
-  }
-  .story--side .story__title { font-size: clamp(2.6rem, 6vw, 5.2rem); margin-right: 0; }
-  .story--side .story__title--intro { font-size: clamp(3rem, 8vw, 6.5rem); }
-  .story--side .story__text { max-width: 30ch; font-size: clamp(1rem, 1.7vw, 1.35rem); }
-  .story--side .story__chapter > * { max-width: min(44vw, 560px); }
-
-
-  /* ---------- Layout "scatter": cada paso en un lugar distinto de la pantalla ---------- */
-  /* Velo solo en los costados (para leer) y sin sombra abajo: así se une sin corte con la sección siguiente,
-     que usa el mismo velo (ver --story-veil-x en story.css). */
-  .story--scatter .story__veil {
-    background: var(--story-veil-x), linear-gradient(180deg, rgba(5, 5, 5, 0.3), rgba(5, 5, 5, 0) 25%);
-  }
-  .story--scatter .story__chapter {
+    display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center;
     padding: 14vh calc(var(--gutter) + 90px) 12vh calc(var(--nav-w) + 72px);
-    gap: 14px;
   }
-  .story--scatter .story__chapter > :not(.story__num) { max-width: min(46vw, 620px); }
-  .story--scatter .story__title { font-size: clamp(2.8rem, 6.4vw, 6rem); margin-right: 0; }
-  .story--scatter .story__title--intro { font-size: clamp(4rem, 10vw, 9rem); margin-right: -0.14em; }
-  .story--scatter .story__text { max-width: 34ch; font-size: clamp(1.02rem, 1.6vw, 1.35rem); }
-  .story--scatter .story__chapter--center {
-    place-content: center; justify-items: center; text-align: center;
-    padding-left: calc(var(--nav-w) + 72px); padding-right: calc(var(--nav-w) + 72px);
-  }
+  .story__chapter > :not(.story__num) { max-width: min(46vw, 620px); }
+  .story__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.8rem, 6.4vw, 6rem); letter-spacing: 0.14em; line-height: 0.95; }
+  .story__title--intro { font-size: clamp(4rem, 10vw, 9rem); margin-right: -0.14em; }
+  .story__text { max-width: 34ch; font-family: var(--font-serif); font-size: clamp(1.02rem, 1.6vw, 1.35rem); line-height: 1.5; color: rgba(255, 255, 255, 0.86); }
+
+  /* Cada paso en su lugar de la pantalla. La portada, centrada con el mismo margen a los dos lados. */
+  .story__chapter--center { padding-left: calc(var(--nav-w) + 72px); padding-right: calc(var(--nav-w) + 72px); }
   /* El letter-spacing deja un hueco después de la última letra: el margen negativo lo descuenta para centrar exacto. */
   .story__chapter--center .story__kicker { margin-right: -0.3em; }
   .story__chapter--center .story__hint { margin-right: -0.24em; }
   /* Un título más ancho que su caja se desborda hacia la derecha (se descentra): la portada no tiene límite de ancho. */
-  .story--scatter .story__chapter--center > .story__title { max-width: none; }
-  .story--scatter .story__chapter--top-left { place-content: start start; justify-items: start; text-align: left; }
-  .story--scatter .story__chapter--top-right { place-content: start end; justify-items: end; text-align: right; }
-  .story--scatter .story__chapter--left { place-content: center start; justify-items: start; text-align: left; }
-  .story--scatter .story__chapter--right { place-content: center end; justify-items: end; text-align: right; }
-  .story--scatter .story__chapter--bottom-left { place-content: end start; justify-items: start; text-align: left; }
-  .story--scatter .story__chapter--bottom-right { place-content: end end; justify-items: end; text-align: right; }
+  .story__chapter--center > .story__title { max-width: none; }
+  .story__chapter--top-left { place-content: start start; justify-items: start; text-align: left; }
+  .story__chapter--top-right { place-content: start end; justify-items: end; text-align: right; }
+  .story__chapter--left { place-content: center start; justify-items: start; text-align: left; }
+  .story__chapter--right { place-content: center end; justify-items: end; text-align: right; }
+  .story__chapter--bottom-left { place-content: end start; justify-items: start; text-align: left; }
+  .story__chapter--bottom-right { place-content: end end; justify-items: end; text-align: right; }
 
   /* Pista para deslizar: solo cuando la historia se maneja por pasos. */
   .story__hint { display: none; align-items: center; gap: 12px; margin-top: 28px; font-size: 0.8rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-muted); font-family: var(--font-body); }
@@ -242,44 +155,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .story__dot[aria-current="step"]::after { height: 24px; }
     .story__dot-label { display: none; }
     .story__num { font-size: clamp(5rem, 26vw, 7.5rem); }
-    .story--scatter .story__chapter { padding-right: calc(var(--gutter) + 20px); }
-    .story--scatter .story__chapter > :not(.story__num) { max-width: 100%; }
-    .story--scatter .story__title--intro { font-size: clamp(2.6rem, 12vw, 4.2rem); }
-    /* En celular todos van abajo, alternando la alineación. */
-    .story--scatter .story__chapter--right, .story--scatter .story__chapter--top-right, .story--scatter .story__chapter--bottom-right { justify-items: end; text-align: right; }
-    /* La portada también va centrada en celular, con el mismo margen a los dos lados. */
-    .story--scatter .story__chapter--center { padding-left: calc(var(--gutter) + 22px); padding-right: calc(var(--gutter) + 22px); }
-    /* En celular la remera ocupa la pantalla: el texto va abajo, sobre un degradé que lo hace legible. */
-    /* El video se achica y queda arriba: abajo queda lugar oscuro para el texto sin tapar el estampado. */
-    /* Video 4:5 completo arriba (debajo del menú) y el texto en la parte oscura de abajo. */
-    :is(.story--side, .story--scatter) .story__video {
-      position: absolute; top: 56px; left: 0;
-      width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
-      -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
-      mask-image: linear-gradient(180deg, #000 82%, transparent);
-    }
-    :is(.story--side, .story--scatter) .story__product { left: 50%; top: calc(56px + 62.5vw); height: auto; width: min(84vw, 440px); }
-    .story--side .story__veil {
-      background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 55%, rgba(5, 5, 5, 0.85) 75%, rgba(5, 5, 5, 0.97) 100%);
-    }
-    .story--scatter .story__veil {
+    /* Arriba queda libre para las figuras de las partículas; el texto va abajo, sobre una sombra que lo hace legible. */
+    .story__veil {
       background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 52%, var(--story-veil-bottom) 78%, var(--story-veil-bottom) 100%);
     }
-    :is(.story--side, .story--scatter) .story__chapter {
+    /* Todos los pasos van abajo (alternando la alineación) y dejan lugar al indicador de pasos a la derecha. */
+    .story__chapter {
       place-content: start;
-      padding: calc(56px + 100vw * 1.12) var(--gutter) 40px;
+      padding: calc(56px + 100vw * 1.12) calc(var(--gutter) + 22px) 40px var(--gutter);
     }
-    :is(.story--side, .story--scatter) .story__chapter > * { max-width: 100%; }
-    :is(.story--side, .story--scatter) .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
-    :is(.story--side, .story--scatter) .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
-  }
-  /* Los textos no se ocultan con CSS: los esconde GSAP recién cuando arranca.
-     Si el script no carga, o con "reducir movimiento", se ven igual. */
-  /* Celular: el texto deja lugar al indicador de pasos. */
-  @media (max-width: 900px) {
-    .story--scatter .story__chapter { padding-right: calc(var(--gutter) + 22px); }
-    /* La portada centrada: el mismo margen a los dos lados. */
-    .story--scatter .story__chapter--center { padding-left: calc(var(--gutter) + 22px); }
+    .story__chapter > :not(.story__num) { max-width: 100%; }
+    .story__chapter--right, .story__chapter--top-right, .story__chapter--bottom-right { justify-items: end; text-align: right; }
+    /* La portada, centrada: el mismo margen a los dos lados. */
+    .story__chapter--center { padding-left: calc(var(--gutter) + 22px); }
+    .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
+    .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
   }
 </style>
 
@@ -289,9 +179,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   const lenis = initSmoothScroll();
 
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
-    // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal: video en su portada, todo a la vista.
+    // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal, con todo a la vista.
     if (prefersReducedMotion() || !lenis) {
-      story.classList.add('is-static');
       const chaptersStatic = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
       story.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((dot) => dot.addEventListener('click', () => {
         const nextEl = story.dataset.next ? document.getElementById(story.dataset.next) : null;
@@ -303,9 +192,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
 
     const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
-    const video = story.querySelector<HTMLVideoElement>('[data-story-video]');
     animateChapters(chapters);
-    stepThrough(story, chapters, video);
+    stepThrough(story, chapters);
   });
 
   // Los textos de cada paso entran (suben, se enfocan y aparecen) y salen, atados a la posición del scroll.
@@ -326,10 +214,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     });
   }
 
-  function stepThrough(story: HTMLElement, chapters: HTMLElement[], video: HTMLVideoElement | null) {
+  function stepThrough(story: HTMLElement, chapters: HTMLElement[]) {
     if (!lenis) return;
     const smooth = lenis;
-    const last = chapters.length - 1;
     // Paradas: los pasos y, si hay, la sección siguiente (el armador). Ahí termina el manejo por pasos.
     const nextEl = story.dataset.next ? document.getElementById(story.dataset.next) : null;
     const stops: HTMLElement[] = nextEl ? [...chapters, nextEl] : chapters;
@@ -338,14 +225,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let busy = false;
     let lastWheel = 0;
-
-    // Segundo del video de cada paso: el que diga data-video-at, o repartidos parejo.
-    const videoAt = (i: number) => {
-      const end = Math.max(0, (video?.duration || 0) - 0.05);
-      const raw = chapters[Math.min(i, last)].dataset.videoAt;
-      if (raw !== undefined && Number.isFinite(Number(raw))) return Math.min(Number(raw), end);
-      return last ? (i / last) * end : 0;
-    };
 
     // Paso actual según dónde está el scroll (el más cercano).
     const current = () => {
@@ -360,53 +239,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
       return window.scrollY >= t[0] - 2 && window.scrollY <= t[final] + 2;
     };
 
-    let playing = 0;
-    function playTo(target: number) {
-      if (!video || !video.duration) return;
-      const token = ++playing;
-      if (target >= video.currentTime) {
-        // Hacia adelante: se reproduce de verdad (fluido) y se frena al llegar.
-        video.playbackRate = 1;
-        video.play().catch(() => {});
-        const watch = () => {
-          if (token !== playing) return;
-          if (video.currentTime >= target - 0.03 || video.ended) {
-            video.pause();
-            return;
-          }
-          requestAnimationFrame(watch);
-        };
-        requestAnimationFrame(watch);
-      } else {
-        // Hacia atrás: rebobina rápido (unos 0,8 s) saltando hasta el paso anterior.
-        video.pause();
-        const from = video.currentTime;
-        const start = performance.now();
-        const rewind = (now: number) => {
-          if (token !== playing) return;
-          const p = Math.min(1, (now - start) / 800);
-          if (!video.seeking) video.currentTime = from + (target - from) * ease(p);
-          if (p < 1) requestAnimationFrame(rewind);
-        };
-        requestAnimationFrame(rewind);
-      }
-    }
-
     // Avisa el paso actual: data-step (lo leen las partículas y los estilos) y el evento "story:step".
     story.classList.add('is-stepping');
     const dots = [...story.querySelectorAll<HTMLButtonElement>('[data-go]')];
     function mark(i: number) {
       story.dataset.step = String(i);
       dots.forEach((d, n) => { if (n === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
-      story.classList.toggle('is-final', i === last);
-      window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i, total: stops.length } }));
+      window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i } }));
     }
 
     // Va al paso i con una transición suave.
     function go(i: number) {
       busy = true;
       mark(i);
-      if (i <= last) playTo(videoAt(i));
       smooth.scrollTo(tops()[i], { duration: 1.1, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
     }
 
@@ -484,20 +329,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
       e.preventDefault();
       if (!busy) go(final);
     });
-
-    // El video arranca en el momento del paso donde está la página.
-    if (video) {
-      video.pause();
-      const sync = () => { video.currentTime = videoAt(current()); };
-      if (video.readyState >= 1) sync();
-      else video.addEventListener('loadedmetadata', sync, { once: true });
-      // iPhone: un video que nunca se reprodujo no pinta cuadros nuevos; se "despierta" con el primer toque.
-      // (Solo si ningún paso lo está reproduciendo, para no frenarlo.)
-      window.addEventListener('touchstart', () => {
-        if (playing || !video.paused) return;
-        video.play().then(() => { if (!playing) video.pause(); }).catch(() => {});
-      }, { once: true, passive: true });
-    }
   }
 </script>
 

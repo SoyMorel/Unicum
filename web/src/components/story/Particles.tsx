@@ -6,30 +6,28 @@ import { useEffect, useRef } from 'react';
 import { Camera, Geometry, Mesh, Program, Renderer } from 'ogl';
 import { IDEA, samplePoints, TEE, TEE_IDEA, type Shape } from './shapes';
 
-type Props = {
-  colors: string[];
-  count?: number;
-  mobileCount?: number;
-};
+type Props = { colors: string[] };
 
-// Cómo se ve cada paso: de más abiertas y tranquilas (título) a juntas en el centro ("Y listo"),
-// y en el armador se vuelven a abrir y se calman para no distraer.
+// Cantidad de partículas (en celular, menos: la pantalla es chica y el teléfono trabaja menos).
+const COUNT = { desktop: 1150, mobile: 820 };
+// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 230 en compu y 250 en celular,
+// donde hacen falta casi las mismas para que el cielo no quede vacío).
+const SHAPE_SHARE = { desktop: 0.8, mobile: 0.7 };
+
+// Cómo se ve el cielo en cada paso (portada, pasos 1 a 3 y armador): qué tan abierto y qué tan rápido gira.
+// En el armador se abre y se calma para no distraer.
 const SPREAD = [13, 10, 8, 7, 12];
 const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
 
-// Figura que dibujan las partículas en cada paso (el título y el armador, ninguna: cielo libre).
-// side: de qué lado de la pantalla (en compu) queda la figura, en el lado libre de texto; dy: un poco más arriba
-// (+) o más abajo (−). En celular las figuras van arriba al centro y el texto abajo.
-// dx: qué tan lejos del centro (en compu); maxW: ancho máximo, para figuras apaisadas.
+// Figura que dibujan las partículas en cada paso (en la portada y el armador, ninguna: cielo libre).
+// En compu: side, de qué lado queda (el libre de texto); dx, qué tan lejos del centro; dy, un poco más arriba (+)
+// o más abajo (−); maxW, ancho máximo (para figuras apaisadas). En celular van arriba al centro y el texto abajo.
 type Figure = { shape: Shape; name: string; side: 'left' | 'right'; dx?: number; dy?: number; maxW?: number };
 const FIGURES: Record<number, Figure> = {
   1: { shape: IDEA, name: 'idea', side: 'right', dx: 0.38, dy: -0.4, maxW: 1.0 },
   2: { shape: TEE, name: 'tee', side: 'left' },
   3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
 };
-// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 230 en compu y 250 en celular,
-// donde la pantalla es chica y hacen falta casi las mismas para que el cielo no quede vacío).
-const SHAPE_SHARE = { desktop: 0.8, mobile: 0.7 };
 
 const hexToRgb = (hex: string): [number, number, number] => {
   let h = hex.replace(/^#/, '');
@@ -51,7 +49,6 @@ const vertex = /* glsl */ `
   uniform float uTime;
   uniform float uSpread;
   uniform float uBaseSize;
-  uniform float uSizeRandomness;
   uniform float uMorph;
   uniform float uBlend;
   uniform vec3 uRot;
@@ -95,11 +92,10 @@ const vertex = /* glsl */ `
     // y no tapa los textos; se "encienden" a medida que viajan a formar la figura.
     vFade = mix(1.0, mix(0.1, 1.0, m), inShape);
     vec4 mvPos = viewMatrix * modelMatrix * vec4(mix(free, shaped, m), 1.0);
-    float size = (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
-    // En la figura, puntos un poco más chicos y parejos: el contorno se lee más nítido.
     vText = isText;
-    // Tope de tamaño: una estrella que pasa muy cerca de la cámara no se vuelve una mancha enorme sobre el texto.
-    size = min(size, uBaseSize * 0.12);
+    // Cada estrella libre con su tamaño, con tope: una que pasa muy cerca de la cámara no se vuelve una mancha
+    // enorme sobre el texto. En la figura, puntos parejos (y más finos en las letras): el trazo se lee nítido.
+    float size = min(uBaseSize * (0.5 + random.x) / length(mvPos.xyz), uBaseSize * 0.12);
     gl_PointSize = mix(size * mix(1.0, 0.6, inShape), uBaseSize * mix(0.95, 0.68, isText) / length(mvPos.xyz), m);
     gl_Position = projectionMatrix * mvPos;
   }
@@ -128,7 +124,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-export default function Particles({ colors, count = 1150, mobileCount = 820 }: Props) {
+export default function Particles({ colors }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -140,7 +136,7 @@ export default function Particles({ colors, count = 1150, mobileCount = 820 }: P
     let cancelled = false;
     const raf0 = requestAnimationFrame(() => { if (!cancelled) cleanup = init(container); });
     return () => { cancelled = true; cancelAnimationFrame(raf0); cleanup?.(); };
-  }, [colors, count, mobileCount]);
+  }, [colors]);
 
   function init(container: HTMLDivElement): (() => void) | undefined {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,7 +162,7 @@ export default function Particles({ colors, count = 1150, mobileCount = 820 }: P
     const camera = new Camera(gl, { fov: 15 });
     camera.position.set(0, 0, 20);
 
-    const n = small ? mobileCount : count;
+    const n = small ? COUNT.mobile : COUNT.desktop;
     const shapeCount = Math.round(n * (small ? SHAPE_SHARE.mobile : SHAPE_SHARE.desktop));
     const positions = new Float32Array(n * 3);
     const randoms = new Float32Array(n * 4);
@@ -243,7 +239,6 @@ export default function Particles({ colors, count = 1150, mobileCount = 820 }: P
         uTime: { value: 0 },
         uSpread: { value: SPREAD[0] },
         uBaseSize: { value: (small ? 120 : 150) * dpr },
-        uSizeRandomness: { value: 1 },
         uMorph: { value: 0 },
         uBlend: { value: 1 },
         uRot: { value: [0, 0, 0] },
@@ -313,6 +308,7 @@ export default function Particles({ colors, count = 1150, mobileCount = 820 }: P
       // La figura se arma y se desarma en ~1,5 s (con "reducir movimiento", directo).
       morph = reduce ? target.morph : morph + (target.morph - morph) * Math.min(1, delta * 0.0035);
       if (Math.abs(target.morph - morph) < 0.002) morph = target.morph;
+      // Cuánto está armada la figura (0 a 1): lo leen las pruebas automáticas.
       (window as unknown as { __particlesMorph?: number }).__particlesMorph = morph;
       elapsed += delta * speed;
       rotZ += 0.01 * speed;

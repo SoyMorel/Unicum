@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import options from '../data/options.json';
 import pricing from '../data/pricing.json';
 import site from '../data/site.json';
@@ -6,9 +8,9 @@ import { validateCatalog } from './validate';
 
 const editionFiles = import.meta.glob('/src/content/editions/*.json', { eager: true, import: 'default' });
 const productFiles = import.meta.glob('/src/content/products/*.json', { eager: true, import: 'default' });
-const imageFiles = import.meta.glob('/src/assets/products/**/*.{png,jpg,jpeg,webp}');
-const IMAGE_ROOT = '/src/assets/products/';
-const imagePaths = new Set(Object.keys(imageFiles).map((k) => k.slice(IMAGE_ROOT.length)));
+// Las fotos se buscan directo en la carpeta (sin importarlas): si se importaran acá además de en images.ts,
+// Astro copiaría algunos originales pesados al sitio final. Se corre siempre desde la carpeta web (build y pruebas).
+const imageExists = (path: string) => existsSync(resolve('src/assets/products', path));
 
 let cached: Catalog | undefined;
 
@@ -22,7 +24,7 @@ export function getCatalog(): Catalog {
       options,
       site,
     },
-    (path) => imagePaths.has(path),
+    imageExists,
   );
   return cached;
 }

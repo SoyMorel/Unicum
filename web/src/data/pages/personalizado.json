@@ -1,5 +1,4 @@
 {
-  "layout": "scatter",
   "particles": {
     "colors": [
       "#973BED",
@@ -8,9 +7,6 @@
       "#c9a4ff",
       "#ffffff"
     ]
-  },
-  "product": {
-    "alt": "Remera negra con el logo de UNICUM colgada en una percha"
   },
   "intro": {
     "kicker": "Diseños personalizados",

@@ -9,7 +9,6 @@ import '../styles/story.css';
 
 const catalog = getCatalog();
 
-// En "Y listo" la remera la dibujan las partículas (con "tu idea" en el pecho), así que no lleva foto encima.
 // "Armá tu *diseño*" → partes normales y destacadas (igual que los títulos de la historia).
 const builderTitle = content.builder.title.split(/(\*[^*]+\*)/).filter(Boolean)
   .map((p) => (p.startsWith('*') ? { accent: true, text: p.slice(1, -1) } : { accent: false, text: p }));
@@ -24,7 +23,6 @@ const builderLabel = content.builder.title.split('*').join('');
     <ScrollStory
       intro={content.intro}
       chapters={content.chapters}
-      layout={(content.layout as "center" | "side" | "scatter") ?? "center"}
       next={{ id: 'armador', label: builderLabel }}
     />
     <section class="page custom__builder" id="armador" aria-labelledby="armador-title">

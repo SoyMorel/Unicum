@@ -1,43 +1,45 @@
-# Astro Starter Kit: Minimal
+# UNICUM — sitio web
 
-```sh
-npm create astro@latest -- --template minimal
+Tienda de UNICUM hecha con [Astro](https://docs.astro.build). No cobra online: el carrito arma un mensaje y lo manda por WhatsApp.
+
+## Verlo en tu compu
+
+En la terminal de VS Code, una línea por vez:
+
+```
+cd web
+npm.cmd run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Después abrí http://localhost:4321. Para apagarlo, apretá `Ctrl + C` en la terminal.
 
-## 🚀 Project Structure
+## Dónde se cambia cada cosa
 
-Inside of your Astro project, you'll see the following folders and files:
+| Qué | Archivo |
+| :-- | :-- |
+| Productos (prenda, colores, fotos) | `src/content/products/<edición>.json` |
+| Ediciones (nombre, frase y descripción) | `src/content/editions/<edición>.json` |
+| Fotos de productos | `src/assets/products/<edición>/` |
+| Precios por prenda (y talles especiales) | `src/data/pricing.json` |
+| Prendas, colores, talles y zonas de estampa | `src/data/options.json` |
+| Número de WhatsApp y saludo del mensaje | `src/data/site.json` |
+| Textos de Personalizá | `src/data/pages/personalizado.json` |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Un producto con `"draft": true` todavía tiene datos para revisar (prenda y color).
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Páginas
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+- `/`: Shop, con filtros por prenda y un carrusel por edición.
+- `/p/<id>`: la página de cada producto (es el link "Ver foto" del mensaje de WhatsApp).
+- `/personalizado`: historia en pasos con el fondo de partículas, y el armador de diseños.
+- `/nosotros` y `/preguntas-frecuentes`: en preparación.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Comandos
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Comando | Qué hace |
+| :-- | :-- |
+| `npm.cmd run dev` | Prende el sitio en `localhost:4321` y se actualiza solo con cada cambio. |
+| `npm.cmd run build` | Arma la versión final en `dist/`. |
+| `npm.cmd run check` | Revisa que no haya errores en el código. |
+| `npm.cmd test` | Pruebas rápidas (precios, carrito, mensaje). |
+| `npm.cmd run test:e2e` | Pruebas en el navegador, en compu y celular (usan el puerto 4400). |
