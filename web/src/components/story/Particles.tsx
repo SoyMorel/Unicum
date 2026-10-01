@@ -14,7 +14,7 @@ type Props = {
 
 // Cómo se ve cada paso: de más abiertas y tranquilas (título) a juntas en el centro ("Y listo"),
 // y en el armador se vuelven a abrir y se calman para no distraer.
-const SPREAD = [13, 10, 8, 4.5, 12];
+const SPREAD = [13, 10, 8, 7, 12];
 const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
 
 // Figura que dibujan las partículas en cada paso (el título y el armador, ninguna: cielo libre).
@@ -27,8 +27,9 @@ const FIGURES: Record<number, Figure> = {
   2: { shape: TEE, name: 'tee', side: 'left' },
   3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
 };
-// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 230 en compu, 150 en celular).
-const SHAPE_SHARE = 0.8;
+// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 230 en compu y 250 en celular,
+// donde la pantalla es chica y hacen falta casi las mismas para que el cielo no quede vacío).
+const SHAPE_SHARE = { desktop: 0.8, mobile: 0.7 };
 
 const hexToRgb = (hex: string): [number, number, number] => {
   let h = hex.replace(/^#/, '');
@@ -58,6 +59,7 @@ const vertex = /* glsl */ `
   varying vec3 vColor;
   varying float vMorph;
   varying float vText;
+  varying float vFade;
 
   mat3 rotation(vec3 a) {
     float cx = cos(a.x), sx = sin(a.x), cy = cos(a.y), sy = sin(a.y), cz = cos(a.z), sz = sin(a.z);
@@ -89,11 +91,16 @@ const vertex = /* glsl */ `
     float isText = smoothstep(0.1, 0.2, goal.z);
     vec3 shaped = goal + wobble * mix(0.008, 0.003, isText) + vec3(0.0, sin(t * 0.9 + goal.x * 2.0) * 0.006, 0.0);
     vMorph = m;
+    // Las partículas de las figuras, mientras flotan sueltas, son casi invisibles: así el cielo queda delicado
+    // y no tapa los textos; se "encienden" a medida que viajan a formar la figura.
+    vFade = mix(1.0, mix(0.1, 1.0, m), inShape);
     vec4 mvPos = viewMatrix * modelMatrix * vec4(mix(free, shaped, m), 1.0);
     float size = (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
     // En la figura, puntos un poco más chicos y parejos: el contorno se lee más nítido.
     vText = isText;
-    gl_PointSize = mix(size, uBaseSize * mix(0.95, 0.68, isText) / length(mvPos.xyz), m);
+    // Tope de tamaño: una estrella que pasa muy cerca de la cámara no se vuelve una mancha enorme sobre el texto.
+    size = min(size, uBaseSize * 0.12);
+    gl_PointSize = mix(size * mix(1.0, 0.6, inShape), uBaseSize * mix(0.95, 0.68, isText) / length(mvPos.xyz), m);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -105,6 +112,7 @@ const fragment = /* glsl */ `
   varying vec3 vColor;
   varying float vMorph;
   varying float vText;
+  varying float vFade;
   void main() {
     vec2 uv = gl_PointCoord.xy;
     float d = length(uv - vec2(0.5));
@@ -116,11 +124,11 @@ const fragment = /* glsl */ `
     col = mix(col, vec3(0.97, 0.93, 1.0), vMorph * 0.65);
     // Y titila apenas, cada punto a su ritmo: parece una constelación viva.
     float twinkle = mix(1.0, 0.85 + 0.15 * sin(uTime * 22.0 + vRandom.x * 40.0), vMorph);
-    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.6, vMorph) * mix(twinkle, 1.3, vText));
+    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.6, vMorph) * mix(twinkle, 1.3, vText) * vFade);
   }
 `;
 
-export default function Particles({ colors, count = 1150, mobileCount = 750 }: Props) {
+export default function Particles({ colors, count = 1150, mobileCount = 820 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -159,7 +167,7 @@ export default function Particles({ colors, count = 1150, mobileCount = 750 }: P
     camera.position.set(0, 0, 20);
 
     const n = small ? mobileCount : count;
-    const shapeCount = Math.round(n * SHAPE_SHARE);
+    const shapeCount = Math.round(n * (small ? SHAPE_SHARE.mobile : SHAPE_SHARE.desktop));
     const positions = new Float32Array(n * 3);
     const randoms = new Float32Array(n * 4);
     const cols = new Float32Array(n * 3);
