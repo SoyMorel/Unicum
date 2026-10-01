@@ -329,3 +329,23 @@ test.describe('de la historia al armador', () => {
     expect(fixed).toBe('fixed');
   });
 });
+
+test('en pantallas anchas el armador ocupa todo el ancho (el velo llega a los bordes)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await prepare(page);
+  await page.goto('/personalizado#armador');
+  const box = await page.locator('#armador').boundingBox();
+  expect(Math.round(box!.x)).toBe(0);
+  expect(Math.round(box!.width)).toBeGreaterThanOrEqual(1900);
+  // El contenido sigue centrado como antes (no se pega a los bordes).
+  const head = await page.locator('#armador .custom__head').boundingBox();
+  expect(head!.x).toBeGreaterThan(300);
+});
+
+test('en celular el armador usa el margen normal (no el del menú lateral de compu)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'solo celular');
+  await prepare(page);
+  await page.goto('/personalizado#armador');
+  const head = await page.locator('#armador .custom__head').boundingBox();
+  expect(head!.x).toBeLessThan(40);
+});
