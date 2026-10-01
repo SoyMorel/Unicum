@@ -132,13 +132,19 @@ export default function Particles({ colors }: Props) {
     if (!container) return;
     // Arranca enseguida. En la primera visita el loader de UNICUM tapa la página hasta que el fondo está listo
     // (evento "particles:ready"); en las siguientes, las partículas aparecen con un fundido.
-    let cleanup: (() => void) | undefined;
+    // Si el navegador pierde el 3D (pasa cuando se recarga muchas veces o la placa de video se reinicia),
+    // al devolverlo se arma todo de nuevo.
+    let cleanup: ((free?: boolean) => void) | undefined;
     let cancelled = false;
-    const raf0 = requestAnimationFrame(() => { if (!cancelled) cleanup = init(container); });
+    const start = () => { if (!cancelled) cleanup = init(container, restart); };
+    const restart = () => { cleanup?.(false); cleanup = undefined; start(); };
+    const raf0 = requestAnimationFrame(start);
     return () => { cancelled = true; cancelAnimationFrame(raf0); cleanup?.(); };
   }, [colors]);
 
-  function init(container: HTMLDivElement): (() => void) | undefined {
+  // free: al irse de la página se libera el contexto 3D enseguida (si no, Chrome los acumula y, pasado un
+  // límite, apaga el 3D de la pestaña y el fondo desaparece).
+  function init(container: HTMLDivElement, onRestored: () => void): ((free?: boolean) => void) | undefined {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const small = window.matchMedia('(max-width: 900px)').matches;
     // En celular, resolución 1x (4 veces menos píxeles): son puntos de luz difusos, no se nota.
@@ -158,6 +164,17 @@ export default function Particles({ colors }: Props) {
     const gl = renderer.gl;
     container.appendChild(gl.canvas);
     gl.clearColor(0, 0, 0, 0);
+    container.dataset.gl = 'ok';
+    let lost = false;
+    const onLost = (e: Event) => {
+      e.preventDefault(); // avisa al navegador que queremos el 3D de vuelta
+      lost = true;
+      container.dataset.gl = 'lost';
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    gl.canvas.addEventListener('webglcontextlost', onLost);
+    gl.canvas.addEventListener('webglcontextrestored', onRestored);
 
     const camera = new Camera(gl, { fov: 15 });
     camera.position.set(0, 0, 20);
@@ -297,6 +314,7 @@ export default function Particles({ colors }: Props) {
     let ready = false;
     const frame = (t: number) => {
       raf = 0;
+      if (lost) return;
       if (minFrame && t - last < minFrame && !reduce) {
         raf = requestAnimationFrame(frame);
         return;
@@ -332,7 +350,7 @@ export default function Particles({ colors }: Props) {
       }
       if (visible && !document.hidden && (!reduce || morph !== target.morph || blend < 1)) raf = requestAnimationFrame(frame);
     };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const start = () => { if (!raf && !lost) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
     // Pausa cuando la historia no está en pantalla o la pestaña está oculta.
     const io = new IntersectionObserver(([entry]) => {
@@ -348,8 +366,11 @@ export default function Particles({ colors }: Props) {
 
     start();
 
-    return () => {
+    return (free = true) => {
       cancelAnimationFrame(raf);
+      gl.canvas.removeEventListener('webglcontextlost', onLost);
+      gl.canvas.removeEventListener('webglcontextrestored', onRestored);
+      if (free && !lost) gl.getExtension('WEBGL_lose_context')?.loseContext();
       io.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('story:step', onStep);

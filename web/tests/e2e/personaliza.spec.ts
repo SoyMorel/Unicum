@@ -428,3 +428,23 @@ test.describe('partículas que dibujan', () => {
     await expect.poll(() => morph(page), { timeout: 6000 }).toBeLessThan(0.05);
   });
 });
+
+test.describe('fondo robusto', () => {
+  test('si el navegador pierde el 3D, las partículas se vuelven a armar solas', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const particles = page.locator('[data-page-particles] .particles');
+    await expect(particles).toHaveAttribute('data-gl', 'ok', { timeout: 6000 });
+    // Simula lo que hace Chrome cuando se queda sin contextos 3D: lo pierde y después lo devuelve.
+    await page.evaluate(() => {
+      const gl = document.querySelector<HTMLCanvasElement>('[data-page-particles] canvas')!.getContext('webgl2') as WebGL2RenderingContext;
+      const ext = gl.getExtension('WEBGL_lose_context')!;
+      (window as unknown as { __ext: WEBGL_lose_context }).__ext = ext;
+      ext.loseContext();
+    });
+    await expect(particles).toHaveAttribute('data-gl', 'lost');
+    await page.evaluate(() => (window as unknown as { __ext: WEBGL_lose_context }).__ext.restoreContext());
+    await expect(particles).toHaveAttribute('data-gl', 'ok', { timeout: 6000 });
+    await expect(page.locator('[data-page-particles] canvas')).toHaveCount(1);
+  });
+});
