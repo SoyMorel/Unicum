@@ -349,3 +349,43 @@ test('en celular el armador usa el margen normal (no el del menú lateral de com
   const head = await page.locator('#armador .custom__head').boundingBox();
   expect(head!.x).toBeLessThan(40);
 });
+
+test.describe('simetría', () => {
+  // Centro real de las letras: el espaciado deja un hueco después de la última letra, se descuenta.
+  const inkCenters = (page: Page, selector: string) => page.locator(selector).evaluateAll((els) => els.map((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0;
+    return Math.round((r.left + r.right - ls) / 2);
+  }));
+
+  test('la portada está centrada en la pantalla', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.waitForTimeout(800);
+    const mid = await page.evaluate(() => document.documentElement.clientWidth / 2);
+    const centers = await inkCenters(page, '.story__chapter--intro .story__kicker, .story__chapter--intro .story__title, .story__chapter--intro .story__text');
+    for (const c of centers) expect(Math.abs(c - mid)).toBeLessThanOrEqual(3);
+  });
+
+  test('el título del armador está centrado en la pantalla', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'en celular va alineado a la izquierda');
+    await prepare(page);
+    await page.goto('/personalizado#armador');
+    await page.waitForTimeout(800);
+    const mid = await page.evaluate(() => document.documentElement.clientWidth / 2);
+    const centers = await inkCenters(page, '#armador .story__kicker, #armador .custom__title');
+    for (const c of centers) expect(Math.abs(c - mid)).toBeLessThanOrEqual(3);
+  });
+
+  test('la palabra destacada usa la misma tipografía que el título', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const [accent, title] = await Promise.all([
+      page.locator('.story__accent').first().evaluate((e) => getComputedStyle(e).fontFamily),
+      page.locator('.story__accent').first().evaluate((e) => getComputedStyle(e.closest('h2, h1')!).fontFamily),
+    ]);
+    expect(accent).toBe(title);
+  });
+});

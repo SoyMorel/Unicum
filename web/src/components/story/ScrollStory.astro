@@ -190,7 +190,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .story--scatter .story__title { font-size: clamp(2.8rem, 6.4vw, 6rem); margin-right: 0; }
   .story--scatter .story__title--intro { font-size: clamp(4rem, 10vw, 9rem); margin-right: -0.14em; }
   .story--scatter .story__text { max-width: 34ch; font-size: clamp(1.02rem, 1.6vw, 1.35rem); }
-  .story--scatter .story__chapter--center { place-content: center; justify-items: center; text-align: center; }
+  .story--scatter .story__chapter--center {
+    place-content: center; justify-items: center; text-align: center;
+    padding-left: calc(var(--nav-w) + 72px); padding-right: calc(var(--nav-w) + 72px);
+  }
+  /* El letter-spacing deja un hueco después de la última letra: el margen negativo lo descuenta para centrar exacto. */
+  .story__chapter--center .story__kicker { margin-right: -0.3em; }
+  .story__chapter--center .story__hint { margin-right: -0.24em; }
+  /* Un título más ancho que su caja se desborda hacia la derecha (se descentra): la portada no tiene límite de ancho. */
+  .story--scatter .story__chapter--center > .story__title { max-width: none; }
   .story--scatter .story__chapter--top-left { place-content: start start; justify-items: start; text-align: left; }
   .story--scatter .story__chapter--top-right { place-content: start end; justify-items: end; text-align: right; }
   .story--scatter .story__chapter--left { place-content: center start; justify-items: start; text-align: left; }
@@ -236,11 +244,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .story__num { font-size: clamp(5rem, 26vw, 7.5rem); }
     .story--scatter .story__chapter { padding-right: calc(var(--gutter) + 20px); }
     .story--scatter .story__chapter > :not(.story__num) { max-width: 100%; }
-    .story--scatter .story__title--intro { font-size: clamp(3rem, 16vw, 4.6rem); }
+    .story--scatter .story__title--intro { font-size: clamp(2.6rem, 12vw, 4.2rem); }
     /* En celular todos van abajo, alternando la alineación. */
     .story--scatter .story__chapter--right, .story--scatter .story__chapter--top-right, .story--scatter .story__chapter--bottom-right { justify-items: end; text-align: right; }
-    .story--scatter .story__chapter--center { justify-items: start; text-align: left; }
-    .story--scatter .story__chapter--center .story__title--intro { margin-right: 0; }
+    /* La portada también va centrada en celular, con el mismo margen a los dos lados. */
+    .story--scatter .story__chapter--center { padding-left: calc(var(--gutter) + 22px); padding-right: calc(var(--gutter) + 22px); }
     /* En celular la remera ocupa la pantalla: el texto va abajo, sobre un degradé que lo hace legible. */
     /* El video se achica y queda arriba: abajo queda lugar oscuro para el texto sin tapar el estampado. */
     /* Video 4:5 completo arriba (debajo del menú) y el texto en la parte oscura de abajo. */
@@ -270,6 +278,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* Celular: el texto deja lugar al indicador de pasos. */
   @media (max-width: 900px) {
     .story--scatter .story__chapter { padding-right: calc(var(--gutter) + 22px); }
+    /* La portada centrada: el mismo margen a los dos lados. */
+    .story--scatter .story__chapter--center { padding-left: calc(var(--gutter) + 22px); }
   }
 </style>
 

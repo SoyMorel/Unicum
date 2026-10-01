@@ -64,8 +64,9 @@ const builderLabel = content.builder.title.split('*').join('');
     position: relative; min-height: 100vh;
     max-width: none; margin: 0;
     padding-top: 14vh;
+    /* Simétrico: el mismo margen a los dos lados (el del menú lateral), así todo queda centrado en la pantalla. */
     padding-left: max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
-    padding-right: max(var(--gutter), calc((100% - 1600px) / 2 + var(--gutter)));
+    padding-right: max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
   }
   /* Mismo velo de costados que la historia (sin corte) y la sombra de abajo al final, hacia el footer. */
   .custom__builder::before {
@@ -73,6 +74,7 @@ const builderLabel = content.builder.title.split('*').join('');
     background: var(--story-veil-x), linear-gradient(180deg, rgba(5, 5, 5, 0) 70%, rgba(5, 5, 5, 0.85) 100%);
   }
   .custom__head { display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 56px; }
+  .custom__head .story__kicker { margin-right: -0.3em; } /* descuenta el hueco del espaciado entre letras */
   .custom__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.8rem, 6.4vw, 6rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
   .custom__lead { font-family: var(--font-serif); color: rgba(255, 255, 255, 0.86); font-size: clamp(1.02rem, 1.6vw, 1.35rem); max-width: 40ch; }
   @media (max-width: 900px) {
@@ -82,6 +84,7 @@ const builderLabel = content.builder.title.split('*').join('');
       background: linear-gradient(180deg, var(--story-veil-bottom) 0, rgba(5, 5, 5, 0) 40vh, rgba(5, 5, 5, 0) 80%, rgba(5, 5, 5, 0.85) 100%);
     }
     .custom__head { justify-items: start; text-align: left; }
+    .custom__head .story__kicker { margin-right: 0; }
     .custom__title { margin-right: 0; }
   }
 </style>
