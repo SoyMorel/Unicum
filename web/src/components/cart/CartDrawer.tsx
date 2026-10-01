@@ -5,6 +5,7 @@ import { orderFromCart, resolveCustomLine, resolveLine, type CartLookup, type Re
 import { orderChannel } from '../../lib/order';
 import { formatPrice } from '../../lib/pricing';
 import GarmentPreview from '../custom/GarmentPreview';
+import '../../styles/glow-button.css';
 
 type Props = { lines: CartLine[]; lookup: CartLookup; open: boolean; onClose: () => void };
 
@@ -34,6 +35,7 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
   const hasCustom = rows.some((r) => r.kind === 'custom');
   const missingPrice = products.some((i) => i.unitPrice <= 0);
   const total = products.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+  const onShop = typeof window !== 'undefined' && window.location.pathname === '/';
 
   useEffect(() => {
     if (!open) return;
@@ -64,7 +66,11 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
         </header>
 
         {rows.length === 0 ? (
-          <p className="cart-empty">Todavía no agregaste nada. Elegí tu prenda en el Shop o armá tu diseño.</p>
+          <div className="cart-empty">
+            <p>Todavía no agregaste nada. Elegí tu prenda en el Shop o armá tu diseño.</p>
+            {/* Fuera del Shop, un atajo para ir a elegir (en el Shop no hace falta: ya estás ahí). */}
+            {!onShop && <a className="glow-btn cart-empty__shop" href="/"><span>Ir al Shop</span></a>}
+          </div>
         ) : (
           <ul className="cart-lines">
             {rows.map((row) => {

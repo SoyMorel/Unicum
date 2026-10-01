@@ -75,3 +75,20 @@ test('un carrito guardado dañado no rompe la página', async ({ page }) => {
   await expect(page.locator('[data-cart-count]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('con el carrito vacío, fuera del Shop hay un botón que lleva al Shop', async ({ page }) => {
+  await prepare(page);
+  for (const path of ['/personalizado', '/preguntas-frecuentes', '/nosotros']) {
+    await page.goto(path);
+    await page.locator('[data-cart-button]').click();
+    await expect(page.locator('#cart-drawer')).toBeVisible();
+    await expect(page.locator('#cart-drawer').getByRole('link', { name: 'Ir al Shop' })).toBeVisible();
+  }
+  await page.locator('#cart-drawer').getByRole('link', { name: 'Ir al Shop' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.cart-layer')).not.toHaveClass(/is-open/);
+  // En el Shop no hace falta: ya estás ahí.
+  await page.locator('[data-cart-button]').click();
+  await expect(page.locator('#cart-drawer')).toBeVisible();
+  await expect(page.locator('#cart-drawer').getByRole('link', { name: 'Ir al Shop' })).toHaveCount(0);
+});
