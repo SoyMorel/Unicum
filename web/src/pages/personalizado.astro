@@ -58,12 +58,21 @@ const builderLabel = content.builder.title.split('*').join('');
   .custom__particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   .custom__particles :global(.particles), .custom__particles :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
   /* Sobre el fondo de partículas, el armador ocupa la pantalla como un paso más. */
-  .custom__builder { min-height: 100vh; padding-top: 14vh; }
+  .custom__builder { position: relative; min-height: 100vh; padding-top: 14vh; }
+  /* Mismo velo de costados que la historia (sin corte) y la sombra de abajo al final, hacia el footer. */
+  .custom__builder::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--story-veil-x), linear-gradient(180deg, rgba(5, 5, 5, 0) 70%, rgba(5, 5, 5, 0.85) 100%);
+  }
   .custom__head { display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 56px; }
   .custom__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.8rem, 6.4vw, 6rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
   .custom__lead { font-family: var(--font-serif); color: rgba(255, 255, 255, 0.86); font-size: clamp(1.02rem, 1.6vw, 1.35rem); max-width: 40ch; }
   @media (max-width: 900px) {
     .custom__builder { padding-top: 110px; }
+    /* Arranca con la misma sombra con la que termina la historia y se desvanece. */
+    .custom__builder::before {
+      background: linear-gradient(180deg, var(--story-veil-bottom) 0, rgba(5, 5, 5, 0) 40vh, rgba(5, 5, 5, 0) 80%, rgba(5, 5, 5, 0.85) 100%);
+    }
     .custom__head { justify-items: start; text-align: left; }
     .custom__title { margin-right: 0; }
   }

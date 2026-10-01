@@ -1,4 +1,11 @@
 /* Tipografía compartida de las historias por pasos (la usan ScrollStory y secciones como el armador). */
+
+/* Velos compartidos: la historia y la sección siguiente usan los mismos, así no se nota el paso de una a otra. */
+:root {
+  --story-veil-x: linear-gradient(90deg, rgba(5, 5, 5, 0.66) 0%, rgba(5, 5, 5, 0) 30%, rgba(5, 5, 5, 0) 70%, rgba(5, 5, 5, 0.66) 100%);
+  /* Celular: sombra abajo de la historia, que la sección siguiente arranca con el mismo valor. */
+  --story-veil-bottom: rgba(5, 5, 5, 0.62);
+}
 .story__kicker { font-family: var(--font-display); letter-spacing: 0.3em; color: #c9a4ff; font-size: 1.1rem; }
 /* Número gigante con contorno, detrás del título. */
   .story__num {
