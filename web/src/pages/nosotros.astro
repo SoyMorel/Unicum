@@ -1,9 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DtfPress from '../components/about/DtfPress.astro';
+import content from '../data/pages/nosotros.json';
+import { titleParts } from '../lib/ui/accent';
+import '../styles/story.css';
+
+// Prueba: por ahora la página tiene la portada y el momento estampadora; el resto de la historia viene después.
 ---
-<BaseLayout title="Nosotros">
-  <main class="page">
-    <h1 data-reveal>Nosotros</h1>
-    <p data-reveal>Estamos armando esta página.</p>
+<BaseLayout title="Nosotros" description="La historia de UNICUM: del barrio y las luces del Movistar Arena a prendas premium estampadas en DTF.">
+  <main class="about">
+    <header class="about__intro">
+      <p class="story__kicker">{content.intro.kicker}</p>
+      <h1 class="about__title">
+        {titleParts(content.intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+      </h1>
+      <p class="about__text">{content.intro.text}</p>
+    </header>
+    <DtfPress {...content.press} />
+    <section class="about__next">
+      <p class="about__text">La historia sigue… (en preparación)</p>
+    </section>
   </main>
 </BaseLayout>
+
+<style>
+  .about { overflow-x: clip; }
+  .about__intro, .about__next {
+    min-height: 90vh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center;
+    padding: 120px max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
+  }
+  .about__intro .story__kicker { margin-right: -0.3em; }
+  .about__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 8rem); letter-spacing: 0.12em; margin-right: -0.12em; line-height: 0.95; max-width: 14ch; }
+  .about__text { font-family: var(--font-serif); font-size: clamp(1.05rem, 1.8vw, 1.4rem); color: var(--color-muted); max-width: 40ch; }
+  @media (max-width: 900px) {
+    .about__intro, .about__next { padding: 110px var(--gutter) 64px; }
+  }
+</style>

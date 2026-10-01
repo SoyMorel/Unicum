@@ -1,0 +1,286 @@
+---
+// La estampadora DTF, dibujada con SVG y animada con el scroll (GSAP): impresión sobre el film, polvo adhesivo,
+// plancha térmica y despegue del film. El dibujo arranca en el resultado final (así se ve sin JavaScript o con
+// "reducir movimiento"); el script lo lleva al principio y lo arma a medida que bajás.
+import { TEE } from '../story/shapes';
+import { titleParts } from '../../lib/ui/accent';
+
+interface Props {
+  kicker: string;
+  title: string;
+  design: string;
+  steps: { id: string; title: string; text: string }[];
+}
+const { kicker, title, design, steps } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Granitos de polvo: lugares fijos (pseudoazar) sobre el diseño del film.
+const powder = Array.from({ length: 42 }, (_, i) => ({
+  x: 372 + ((i * 97) % 256),
+  y: 112 + ((i * 53) % 78),
+  r: 1.6 + ((i * 7) % 5) * 0.45,
+}));
+// Brillitos alrededor del estampado terminado.
+const sparkles = [[392, 380], [610, 372], [418, 470], [592, 468], [500, 352]];
+const star = 'M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z';
+---
+<section class="press" data-press data-phase="done" aria-labelledby="press-title">
+  <header class="press__head">
+    <p class="story__kicker">{kicker}</p>
+    <h2 id="press-title" class="press__title">
+      {titleParts(title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+    </h2>
+  </header>
+
+  <ol class="press__steps">
+    {steps.map((s, i) => (
+      <li class="press__step" data-press-caption={s.id}>
+        <span class="press__num" aria-hidden="true">{pad(i + 1)}</span>
+        <div>
+          <h3 class="press__step-title">{s.title}</h3>
+          <p class="press__step-text">{s.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <div class="press__scene" aria-hidden="true">
+    <svg viewBox="255 20 490 690" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="press-ink" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#c9a4ff" />
+          <stop offset="0.35" stop-color="#973bed" />
+          <stop offset="0.68" stop-color="#007cff" />
+          <stop offset="1" stop-color="#ff4fa3" />
+        </linearGradient>
+        <linearGradient id="press-metal" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#4a4a58" />
+          <stop offset="0.5" stop-color="#24242e" />
+          <stop offset="1" stop-color="#121218" />
+        </linearGradient>
+        <radialGradient id="press-heat">
+          <stop offset="0" stop-color="#ffb347" stop-opacity="0.9" />
+          <stop offset="0.45" stop-color="#ff0066" stop-opacity="0.45" />
+          <stop offset="1" stop-color="#ff0066" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="press-nozzle" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#c9a4ff" stop-opacity="0.9" />
+          <stop offset="1" stop-color="#007cff" stop-opacity="0" />
+        </linearGradient>
+        <!-- Lo impreso hasta ahora (crece línea por línea). -->
+        <clipPath id="press-clip" clipPathUnits="userSpaceOnUse">
+          <rect data-press-clip x="-140" y="-70" width="280" height="140" />
+        </clipPath>
+      </defs>
+
+      <!-- La remera (la misma silueta que dibujan las partículas en Personalizá). -->
+      <g transform="translate(300 250)">
+        {TEE.paths.map((p, i) => (
+          <path d={p.d} fill={i === 0 ? '#0d0d13' : 'none'} stroke={i === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.14)'} stroke-width={i === 0 ? 2 : 1.4} stroke-linejoin="round" />
+        ))}
+        <!-- El estampado terminado. -->
+        <g data-press-print>
+          <text x="200" y="192" text-anchor="middle" class="press__design press__design--tee" fill="url(#press-ink)">{design}</text>
+        </g>
+      </g>
+
+      <!-- Brillitos del final. -->
+      <g data-press-sparkles>
+        {sparkles.map(([x, y], i) => (
+          <path d={star} transform={`translate(${x} ${y}) scale(${i === 4 ? 1.2 : 0.8})`} fill="#fff" class="press__sparkle" style={`--i: ${i}`} />
+        ))}
+      </g>
+
+      <!-- La impresora: riel, carro con el cabezal y la luz de la tinta. -->
+      <g data-press-printer opacity="0">
+        <rect x="290" y="40" width="420" height="200" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" />
+        <rect x="300" y="52" width="400" height="10" rx="5" fill="url(#press-metal)" stroke="rgba(255,255,255,0.18)" />
+        <g data-press-head transform="translate(500 57)">
+          <rect x="-44" y="-22" width="88" height="40" rx="9" fill="url(#press-metal)" stroke="rgba(255,255,255,0.3)" />
+          <rect x="-30" y="-12" width="60" height="5" rx="2.5" fill="#c9a4ff" opacity="0.8" />
+          <rect x="-26" y="18" width="52" height="34" fill="url(#press-nozzle)" opacity="0.7" />
+        </g>
+      </g>
+
+      <!-- El film: el diseño se imprime espejado (al darlo vuelta sobre la remera queda derecho). -->
+      <g data-press-film opacity="0" transform="translate(500 150)">
+        <rect x="-140" y="-70" width="280" height="140" rx="6" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.4)" />
+        <g clip-path="url(#press-clip)">
+          <text x="0" y="16" text-anchor="middle" transform="scale(-1 1)" class="press__design" fill="url(#press-ink)">{design}</text>
+        </g>
+        <!-- El polvo pegado a la tinta. -->
+        <text data-press-frost x="0" y="16" text-anchor="middle" transform="scale(-1 1)" class="press__design" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1.5 3" opacity="0">{design}</text>
+        <rect data-press-scan x="-140" y="70" width="280" height="2" fill="#fff" opacity="0" />
+      </g>
+
+      <!-- Lluvia de polvo adhesivo. -->
+      <g data-press-powder>
+        {powder.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill="#fff" opacity="0" />)}
+      </g>
+
+      <!-- La plancha térmica (arranca arriba, fuera de la vista). -->
+      <g data-press-machine transform="translate(0 -1100)" opacity="0">
+        <rect x="488" y="196" width="24" height="76" fill="url(#press-metal)" />
+        <rect x="420" y="182" width="160" height="18" rx="9" fill="url(#press-metal)" stroke="rgba(255,255,255,0.25)" />
+        <rect x="320" y="270" width="360" height="62" rx="14" fill="url(#press-metal)" stroke="rgba(255,255,255,0.28)" />
+        <rect x="340" y="282" width="120" height="6" rx="3" fill="rgba(255,255,255,0.25)" />
+        <rect data-press-plate x="330" y="330" width="340" height="12" rx="4" fill="#ff7a3d" opacity="0.35" />
+      </g>
+      <ellipse data-press-heat cx="500" cy="352" rx="230" ry="34" fill="url(#press-heat)" opacity="0" />
+      <g data-press-steam fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-linecap="round" opacity="0">
+        <path d="M400 330 C390 300 412 280 400 250" />
+        <path d="M500 322 C490 292 512 272 500 240" />
+        <path d="M600 330 C590 300 612 280 600 250" />
+      </g>
+    </svg>
+  </div>
+</section>
+
+<style>
+  /* Una pantalla fija mientras se recorre la animación (el script la "clava" con ScrollTrigger). */
+  .press {
+    --press-h: 100vh;
+    position: relative; height: var(--press-h); overflow: hidden;
+    display: grid; grid-template-columns: minmax(300px, 0.85fr) 1.4fr; grid-template-rows: auto 1fr;
+    column-gap: clamp(24px, 4vw, 64px); align-items: center;
+    padding: 10vh max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
+  }
+  @supports (height: 100lvh) { .press { --press-h: 100lvh; } }
+  .press__head { grid-column: 1; align-self: end; display: grid; gap: 10px; }
+  .press__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 5vw, 4.6rem); letter-spacing: 0.12em; line-height: 0.95; }
+  .press__steps { grid-column: 1; align-self: start; list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 18px; }
+  .press__scene { grid-column: 2; grid-row: 1 / span 2; height: 100%; min-height: 0; display: grid; place-items: center; }
+  .press__scene svg { width: 100%; height: 100%; max-height: 78vh; overflow: visible; }
+  .press__design { font-family: var(--font-logo); font-weight: 500; font-size: 54px; letter-spacing: 0.08em; }
+  .press__design--tee { font-size: 44px; letter-spacing: 0.06em; }
+
+  /* Los pasos: el actual se enciende, los demás quedan tenues. */
+  .press__step { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; opacity: 0.6; transition: opacity 0.4s ease; }
+  .press[data-phase="print"] [data-press-caption="print"],
+  .press[data-phase="powder"] [data-press-caption="powder"],
+  .press[data-phase="press"] [data-press-caption="press"],
+  .press[data-phase="done"] [data-press-caption="done"] { opacity: 1; }
+  .press__num {
+    font-family: var(--font-display); font-size: 2.4rem; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1.2px rgba(201, 164, 255, 0.7);
+  }
+  .press__step-title { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.18em; font-size: 1.35rem; }
+  .press__step-text { font-family: var(--font-serif); color: rgba(255, 255, 255, 0.82); line-height: 1.5; max-width: 34ch; }
+
+  .press__sparkle { transform-box: fill-box; transform-origin: center; animation: press-twinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.35s); }
+  @keyframes press-twinkle { 50% { opacity: 0.35; } }
+  [data-press-head] { filter: drop-shadow(0 0 10px rgba(151, 59, 237, 0.55)); }
+
+  @media (max-width: 900px) {
+    /* Celular: el dibujo arriba y abajo solo el paso actual. */
+    .press { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: center; padding: 84px var(--gutter) 28px; row-gap: 12px; }
+    .press__head { grid-column: 1; grid-row: 1; justify-items: center; text-align: center; }
+    .press__head .story__kicker { margin-right: -0.3em; }
+    .press__title { margin-right: -0.12em; }
+    .press__scene { grid-column: 1; grid-row: 2; }
+    .press__scene { height: auto; }
+    .press__scene svg { height: auto; max-height: 54vh; }
+    .press__steps { grid-row: 3; margin: 0; min-height: 7.5em; }
+    .press__step { grid-area: 1 / 1; opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .press__sparkle { animation: none; }
+  }
+</style>
+
+<script>
+  import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+
+  const root = document.querySelector<HTMLElement>('[data-press]');
+  if (root && !prefersReducedMotion()) {
+    initSmoothScroll();
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const film = $('[data-press-film]');
+    const head = $('[data-press-head]');
+    const clip = $('[data-press-clip]');
+    const scan = $('[data-press-scan]');
+    const frost = $('[data-press-frost]');
+    const dots = root.querySelectorAll('[data-press-powder] circle');
+    const printer = $('[data-press-printer]');
+    const machine = $('[data-press-machine]');
+    const heat = $('[data-press-heat]');
+    const plate = $('[data-press-plate]');
+    const steam = $('[data-press-steam]');
+    const print = $('[data-press-print]');
+    const sparkles = root.querySelectorAll('[data-press-sparkles] path');
+
+    // El recorrido: unas 3 pantallas de scroll para toda la secuencia.
+    const run = () => Math.round(window.innerHeight * 3.2);
+    // Momentos de la línea de tiempo (en "segundos" de animación) en que cambia el paso.
+    const PHASES: [number, string][] = [[0, 'print'], [4.2, 'powder'], [5.8, 'press'], [9.4, 'done']];
+    const setPhase = (t: number) => {
+      const p = [...PHASES].reverse().find(([at]) => t >= at)?.[1] ?? 'print';
+      if (root.dataset.phase !== p) root.dataset.phase = p;
+    };
+
+    // Estado inicial: film vacío arriba, impresora lista, plancha arriba, remera lisa.
+    gsap.set(film, { x: 500, y: 150, scaleX: 1, rotation: 0, opacity: 1, transformOrigin: '50% 50%' });
+    gsap.set(printer, { opacity: 1, y: 0 });
+    gsap.set(head, { x: 330, y: 57 });
+    gsap.set(clip, { attr: { height: 0 } });
+    gsap.set(scan, { attr: { y: -70 }, opacity: 0.9 });
+    gsap.set(frost, { opacity: 0 });
+    gsap.set(dots, { y: -260, opacity: 0 });
+    gsap.set(machine, { y: -1100, opacity: 0 });
+    gsap.set([heat, steam], { opacity: 0 });
+    gsap.set(print, { opacity: 0 });
+    gsap.set(sparkles, { scale: 0, transformOrigin: '50% 50%' });
+    setPhase(0);
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      // El paso se calcula con la animación (que sigue al scroll con un poco de suavidad), no con el scroll en sí.
+      onUpdate: () => setPhase(tl.time()),
+      scrollTrigger: {
+        trigger: root,
+        start: 'top top',
+        end: () => `+=${run()}`,
+        pin: true,
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+        onRefresh: (st) => { root.dataset.run = String(run()); root.dataset.start = String(Math.round(st.start)); },
+      },
+    });
+
+    // 1 · Impresión: seis pasadas del cabezal; con cada una se imprime una franja más del diseño.
+    const SWEEPS = 6;
+    for (let k = 0; k < SWEEPS; k++) {
+      const at = k * 0.66;
+      const h = ((k + 1) * 140) / SWEEPS;
+      tl.to(head, { x: k % 2 ? 330 : 670, duration: 0.66, ease: 'sine.inOut' }, at);
+      tl.to(clip, { attr: { height: h }, duration: 0.66 }, at);
+      tl.to(scan, { attr: { y: -70 + h }, duration: 0.66 }, at);
+    }
+    tl.to(scan, { opacity: 0, duration: 0.2 }, 3.96);
+    tl.to(head, { x: 500, duration: 0.3, ease: 'power2.out' }, 3.96);
+
+    // 2 · Polvo: cae sobre el film, se pega a la tinta y el sobrante se va.
+    tl.to(dots, { y: 0, opacity: 0.9, duration: 0.7, stagger: 0.012, ease: 'power1.in' }, 4.2);
+    tl.to(frost, { opacity: 0.6, duration: 0.4 }, 4.9);
+    tl.to(dots, { opacity: 0, y: 14, duration: 0.4, stagger: 0.004 }, 5.35);
+    tl.to(printer, { opacity: 0, y: -40, duration: 0.6 }, 5.5);
+
+    // 3 · Plancha: el film se da vuelta sobre la remera, baja la plancha con calor y sube.
+    tl.to(film, { y: 425, scaleX: -1, duration: 1.2, ease: 'power2.inOut' }, 5.8);
+    tl.to(machine, { y: 0, opacity: 1, duration: 0.8, ease: 'power2.in' }, 7);
+    tl.to(plate, { opacity: 1, duration: 0.3 }, 7.8);
+    tl.to(heat, { opacity: 1, duration: 0.4 }, 7.8);
+    tl.set(print, { opacity: 1 }, 7.85);
+    tl.fromTo(steam, { opacity: 0, y: 10 }, { opacity: 1, y: -30, duration: 0.8 }, 8.1);
+    tl.to(heat, { opacity: 0, duration: 0.5 }, 8.7);
+    tl.to(plate, { opacity: 0.35, duration: 0.4 }, 8.7);
+    tl.to(machine, { y: -1100, opacity: 0, duration: 0.6, ease: 'power2.in' }, 8.8);
+    tl.to(steam, { opacity: 0, y: -70, duration: 0.6 }, 8.9);
+
+    // 4 · Listo: se despega el film y aparece el estampado, con brillitos.
+    tl.to(film, { rotation: 16, x: 660, y: 300, opacity: 0, duration: 1, ease: 'power2.in' }, 9.4);
+    tl.to(frost, { opacity: 0, duration: 0.5 }, 9.4);
+    tl.to(sparkles, { scale: 1, duration: 0.5, stagger: 0.08, ease: 'back.out(3)' }, 9.9);
+    tl.to({}, { duration: 0.3 }, 10.6);
+  }
+</script>

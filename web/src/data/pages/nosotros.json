@@ -1,0 +1,18 @@
+{
+  "intro": {
+    "kicker": "Nosotros",
+    "title": "No nació en una *oficina*",
+    "text": "Nació del agite del barrio y de la manija de ver las luces del Movistar Arena desde la ventana."
+  },
+  "press": {
+    "kicker": "Cómo lo hacemos",
+    "title": "Estampado *DTF*",
+    "design": "UNICUM",
+    "steps": [
+      { "id": "print", "title": "Impresión", "text": "El cabezal imprime el diseño sobre el film, línea por línea y a todo color." },
+      { "id": "powder", "title": "Polvo", "text": "Una lluvia de polvo adhesivo se pega a la tinta: es lo que después la funde con la tela." },
+      { "id": "press", "title": "Plancha", "text": "La plancha baja con calor y presión. En segundos, el diseño pasa a la prenda." },
+      { "id": "done", "title": "Listo", "text": "Se despega el film y queda el diseño: flexible, vivo y hecho para durar." }
+    ]
+  }
+}
