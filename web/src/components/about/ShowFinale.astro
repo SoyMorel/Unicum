@@ -1,0 +1,89 @@
+---
+// El final del show: los reflectores entran desde abajo, se cruzan en el centro y aparece el agradecimiento.
+// Se anima con el scroll (GSAP); sin JavaScript o con "reducir movimiento" se ve directo cruzado y encendido.
+import { titleParts } from '../../lib/ui/accent';
+
+interface Props { title: string; text: string }
+const { title, text } = Astro.props;
+// Reflectores: de qué lado salen y cuánto se abren al empezar.
+const beams = [
+  { side: 'left', from: -62, to: 24, hue: '#c9a4ff' },
+  { side: 'left', from: -48, to: 36, hue: '#007cff' },
+  { side: 'right', from: 62, to: -24, hue: '#ff4fa3' },
+  { side: 'right', from: 48, to: -36, hue: '#973bed' },
+];
+---
+<section class="show" data-show aria-labelledby="show-title">
+  <div class="show__beams" aria-hidden="true">
+    {beams.map((b) => (
+      <span class={`show__beam show__beam--${b.side}`} data-beam data-from={b.from} data-to={b.to} style={`--c:${b.hue};--r:${b.to}deg`}></span>
+    ))}
+  </div>
+  <div class="show__copy">
+    <h2 id="show-title" class="show__title">
+      {titleParts(title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+    </h2>
+    <p class="show__text">{text}</p>
+  </div>
+</section>
+
+<style>
+  .show {
+    position: relative; height: 100vh; overflow: hidden;
+    display: grid; place-items: center; text-align: center;
+    padding: 0 max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
+  }
+  @supports (height: 100lvh) { .show { height: 100lvh; } }
+  .show__beams { position: absolute; inset: 0; }
+  /* Cada reflector es un haz largo que nace abajo y gira sobre su base. */
+  .show__beam {
+    position: absolute; bottom: -8vh; width: 26vmin; height: 120vh;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, white) 0%, color-mix(in srgb, var(--c) 40%, transparent) 35%, transparent 85%);
+    clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0);
+    transform-origin: 50% 100%; transform: rotate(var(--r));
+    mix-blend-mode: screen; opacity: 0.55;
+  }
+  .show__beam--left { left: 8%; }
+  .show__beam--right { right: 8%; }
+  .show__copy { position: relative; display: grid; justify-items: center; gap: 18px; max-width: 1000px; }
+  .show__title {
+    font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5.6rem);
+    letter-spacing: 0.1em; margin-right: -0.1em; line-height: 0.98; text-shadow: 0 0 40px rgba(151, 59, 237, 0.45);
+  }
+  .show__text { font-family: var(--font-serif); font-size: clamp(1.05rem, 2vw, 1.5rem); color: rgba(255, 255, 255, 0.86); max-width: 32ch; }
+  @media (max-width: 900px) {
+    .show { padding: 0 var(--gutter); }
+    .show__beam { width: 40vw; }
+    .show__beam--left { left: -6%; }
+    .show__beam--right { right: -6%; }
+  }
+</style>
+
+<script>
+  import { gsap, initSmoothScroll, prefersReducedMotion, startOnEngage } from '../../lib/motion/setup';
+
+  const show = document.querySelector<HTMLElement>('[data-show]');
+  const lights = document.querySelector<HTMLElement>('[data-lights]');
+  if (show && !prefersReducedMotion()) {
+    // Más abajo en la página: se arma cuando la persona empieza a moverse (carga más liviana).
+    startOnEngage(() => {
+      initSmoothScroll();
+      const beams = [...show.querySelectorAll<HTMLElement>('[data-beam]')];
+      const copy = show.querySelectorAll('.show__title, .show__text');
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: show, start: 'top top', end: '+=120%', pin: true, scrub: 0.6,
+          onRefresh: (st) => { show.dataset.start = String(Math.round(st.start)); show.dataset.run = String(Math.round(st.end - st.start)); },
+        },
+      });
+      // Los reflectores barren desde afuera hasta cruzarse; con ellos se encienden las luces de fondo.
+      beams.forEach((b, i) => {
+        tl.fromTo(b, { rotation: Number(b.dataset.from), opacity: 0.15 }, { rotation: Number(b.dataset.to), opacity: 0.6, duration: 1, ease: 'power2.inOut' }, i * 0.08);
+      });
+      if (lights) tl.fromTo(lights, { '--show': 0 }, { '--show': 1, duration: 1 }, 0);
+      tl.fromTo(copy, { autoAlpha: 0, y: 40, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.15, duration: 0.6 }, 0.55);
+      tl.to({}, { duration: 0.3 });
+    });
+  }
+</script>

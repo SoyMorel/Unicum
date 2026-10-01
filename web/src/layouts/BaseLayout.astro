@@ -7,6 +7,8 @@ import '@fontsource/roboto/latin-400.css';
 import '@fontsource/roboto/latin-500.css';
 import '@fontsource/roboto/latin-700.css';
 import '../styles/global.css';
+// La fuente de los títulos grandes se pide primero: si llega tarde, el título cambia de tamaño al cargar.
+import displayFont from '@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2?url';
 import Background from '../components/Background.astro';
 import Preloader from '../components/Preloader.astro';
 import Nav from '../components/Nav.astro';
@@ -32,6 +34,7 @@ const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#050505" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
     <script is:inline>
       document.documentElement.classList.add('js');

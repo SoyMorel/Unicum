@@ -1,0 +1,66 @@
+---
+// Las luces del Movistar Arena vistas desde la ventana: puntos de luz desenfocados (bokeh) sobre la silueta de la
+// ciudad. Dos variables que pone el scroll: --approach (0 → 1, las luces se acercan a medida que avanza la historia)
+// y --show (0 → 1, se encienden fuerte en el final). Solo transform y opacity: no cuesta rendimiento.
+const COLORS = ['#c9a4ff', '#973bed', '#007cff', '#ff4fa3', '#ffd6a0', '#b7d4ff'];
+// Pseudoazar fijo: siempre el mismo cielo.
+const rand = (i: number, k: number) => {
+  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const lights = Array.from({ length: 26 }, (_, i) => ({
+  x: Math.round(4 + rand(i, 1) * 92),
+  // Casi todas sobre el horizonte (donde está la ciudad), algunas más arriba.
+  y: Math.round(rand(i, 2) < 0.75 ? 55 + rand(i, 3) * 25 : 20 + rand(i, 3) * 35),
+  size: Math.round(18 + rand(i, 4) * 70),
+  depth: +(0.4 + rand(i, 5) * 1.6).toFixed(2),
+  color: COLORS[Math.floor(rand(i, 6) * COLORS.length)],
+  delay: +(rand(i, 7) * 6).toFixed(2),
+}));
+---
+<div class="lights" data-lights aria-hidden="true">
+  {lights.map((l) => (
+    <span class="lights__dot" style={`--x:${l.x};--y:${l.y};--s:${l.size}px;--d:${l.depth};--c:${l.color};--t:${l.delay}s`}></span>
+  ))}
+  <!-- La ciudad de noche, con la cúpula del estadio iluminada. -->
+  <svg class="lights__city" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="lights-dome" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#973bed" />
+        <stop offset="0.5" stop-color="#007cff" />
+        <stop offset="1" stop-color="#ff4fa3" />
+      </linearGradient>
+    </defs>
+    <path fill="#07060c" d="M0 260 V170 H60 V140 H110 V175 H170 V120 H210 V160 H260 V150 H320 V185 H380 V130 H420 V100 H450 V130 H500 V175 H560 V190 H600 V150 H640 C700 60 900 60 960 150 H1000 V180 H1060 V140 H1100 V110 H1140 V145 H1200 V170 H1260 V125 H1300 V160 H1360 V135 H1410 V175 H1470 V150 H1530 V180 H1600 V260 Z" />
+    <path fill="none" stroke="url(#lights-dome)" stroke-width="4" stroke-linecap="round" d="M648 150 C706 70 894 70 952 150" class="lights__dome" />
+    <g fill="#ffd6a0" opacity="0.55">
+      <rect x="72" y="150" width="6" height="8" /><rect x="88" y="160" width="6" height="8" /><rect x="182" y="132" width="6" height="8" />
+      <rect x="392" y="142" width="6" height="8" /><rect x="430" y="112" width="5" height="7" /><rect x="1072" y="152" width="6" height="8" />
+      <rect x="1112" y="122" width="5" height="7" /><rect x="1272" y="137" width="6" height="8" /><rect x="1372" y="147" width="6" height="8" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .lights { --approach: 0; --show: 0; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .lights__dot {
+    position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+    width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
+    background: radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 45%, transparent) 38%, transparent 70%);
+    /* Al acercarse, cada luz crece según su profundidad y se abre hacia los costados (como si caminaras hacia ellas). */
+    transform:
+      translate(calc((var(--x) - 50) * var(--approach) * var(--d) * 0.5vw), calc((var(--y) - 50) * var(--approach) * var(--d) * 0.35vh))
+      scale(calc(1 + var(--approach) * var(--d) * 0.9 + var(--show) * 0.3));
+    opacity: calc(0.28 + var(--approach) * 0.22 + var(--show) * 0.2);
+    animation: lights-blink 5s ease-in-out infinite; animation-delay: calc(var(--t) * -1);
+  }
+  /* Titileo suave con "scale" (aparte de transform): lo resuelve la placa de video, sin repintar. */
+  @keyframes lights-blink { 50% { scale: 0.82; } }
+  /* La ciudad queda abajo y se va (bajando y apagándose) cuando las luces se acercan. */
+  .lights__city {
+    position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh;
+    transform: translateY(calc(var(--approach) * 60%)); opacity: calc(1 - var(--approach) * 0.85);
+  }
+  .lights__dome { filter: drop-shadow(0 0 12px #973bed); }
+  @media (prefers-reduced-motion: reduce) { .lights__dot { animation: none; } }
+</style>

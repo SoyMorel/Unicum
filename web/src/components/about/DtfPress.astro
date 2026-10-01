@@ -189,98 +189,101 @@ const star = 'M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z';
 </style>
 
 <script>
-  import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+  import { gsap, initSmoothScroll, prefersReducedMotion, startOnEngage } from '../../lib/motion/setup';
 
   const root = document.querySelector<HTMLElement>('[data-press]');
   if (root && !prefersReducedMotion()) {
-    initSmoothScroll();
-    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-    const film = $('[data-press-film]');
-    const head = $('[data-press-head]');
-    const clip = $('[data-press-clip]');
-    const scan = $('[data-press-scan]');
-    const frost = $('[data-press-frost]');
-    const dots = root.querySelectorAll('[data-press-powder] circle');
-    const printer = $('[data-press-printer]');
-    const machine = $('[data-press-machine]');
-    const heat = $('[data-press-heat]');
-    const plate = $('[data-press-plate]');
-    const steam = $('[data-press-steam]');
-    const print = $('[data-press-print]');
-    const sparkles = root.querySelectorAll('[data-press-sparkles] path');
+    // Más abajo en la página: se arma cuando la persona empieza a moverse (carga más liviana).
+    startOnEngage(() => {
+      initSmoothScroll();
+      const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+      const film = $('[data-press-film]');
+      const head = $('[data-press-head]');
+      const clip = $('[data-press-clip]');
+      const scan = $('[data-press-scan]');
+      const frost = $('[data-press-frost]');
+      const dots = root.querySelectorAll('[data-press-powder] circle');
+      const printer = $('[data-press-printer]');
+      const machine = $('[data-press-machine]');
+      const heat = $('[data-press-heat]');
+      const plate = $('[data-press-plate]');
+      const steam = $('[data-press-steam]');
+      const print = $('[data-press-print]');
+      const sparkles = root.querySelectorAll('[data-press-sparkles] path');
 
-    // El recorrido: unas 3 pantallas de scroll para toda la secuencia.
-    const run = () => Math.round(window.innerHeight * 3.2);
-    // Momentos de la línea de tiempo (en "segundos" de animación) en que cambia el paso.
-    const PHASES: [number, string][] = [[0, 'print'], [4.2, 'powder'], [5.8, 'press'], [9.4, 'done']];
-    const setPhase = (t: number) => {
-      const p = [...PHASES].reverse().find(([at]) => t >= at)?.[1] ?? 'print';
-      if (root.dataset.phase !== p) root.dataset.phase = p;
-    };
+      // El recorrido: unas 3 pantallas de scroll para toda la secuencia.
+      const run = () => Math.round(window.innerHeight * 3.2);
+      // Momentos de la línea de tiempo (en "segundos" de animación) en que cambia el paso.
+      const PHASES: [number, string][] = [[0, 'print'], [4.2, 'powder'], [5.8, 'press'], [9.4, 'done']];
+      const setPhase = (t: number) => {
+        const p = [...PHASES].reverse().find(([at]) => t >= at)?.[1] ?? 'print';
+        if (root.dataset.phase !== p) root.dataset.phase = p;
+      };
 
-    // Estado inicial: film vacío arriba, impresora lista, plancha arriba, remera lisa.
-    gsap.set(film, { x: 500, y: 150, scaleX: 1, rotation: 0, opacity: 1, transformOrigin: '50% 50%' });
-    gsap.set(printer, { opacity: 1, y: 0 });
-    gsap.set(head, { x: 330, y: 57 });
-    gsap.set(clip, { attr: { height: 0 } });
-    gsap.set(scan, { attr: { y: -70 }, opacity: 0.9 });
-    gsap.set(frost, { opacity: 0 });
-    gsap.set(dots, { y: -260, opacity: 0 });
-    gsap.set(machine, { y: -1100, opacity: 0 });
-    gsap.set([heat, steam], { opacity: 0 });
-    gsap.set(print, { opacity: 0 });
-    gsap.set(sparkles, { scale: 0, transformOrigin: '50% 50%' });
-    setPhase(0);
+      // Estado inicial: film vacío arriba, impresora lista, plancha arriba, remera lisa.
+      gsap.set(film, { x: 500, y: 150, scaleX: 1, rotation: 0, opacity: 1, transformOrigin: '50% 50%' });
+      gsap.set(printer, { opacity: 1, y: 0 });
+      gsap.set(head, { x: 330, y: 57 });
+      gsap.set(clip, { attr: { height: 0 } });
+      gsap.set(scan, { attr: { y: -70 }, opacity: 0.9 });
+      gsap.set(frost, { opacity: 0 });
+      gsap.set(dots, { y: -260, opacity: 0 });
+      gsap.set(machine, { y: -1100, opacity: 0 });
+      gsap.set([heat, steam], { opacity: 0 });
+      gsap.set(print, { opacity: 0 });
+      gsap.set(sparkles, { scale: 0, transformOrigin: '50% 50%' });
+      setPhase(0);
 
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      // El paso se calcula con la animación (que sigue al scroll con un poco de suavidad), no con el scroll en sí.
-      onUpdate: () => setPhase(tl.time()),
-      scrollTrigger: {
-        trigger: root,
-        start: 'top top',
-        end: () => `+=${run()}`,
-        pin: true,
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-        onRefresh: (st) => { root.dataset.run = String(run()); root.dataset.start = String(Math.round(st.start)); },
-      },
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        // El paso se calcula con la animación (que sigue al scroll con un poco de suavidad), no con el scroll en sí.
+        onUpdate: () => setPhase(tl.time()),
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: () => `+=${run()}`,
+          pin: true,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onRefresh: (st) => { root.dataset.run = String(run()); root.dataset.start = String(Math.round(st.start)); },
+        },
+      });
+
+      // 1 · Impresión: seis pasadas del cabezal; con cada una se imprime una franja más del diseño.
+      const SWEEPS = 6;
+      for (let k = 0; k < SWEEPS; k++) {
+        const at = k * 0.66;
+        const h = ((k + 1) * 140) / SWEEPS;
+        tl.to(head, { x: k % 2 ? 330 : 670, duration: 0.66, ease: 'sine.inOut' }, at);
+        tl.to(clip, { attr: { height: h }, duration: 0.66 }, at);
+        tl.to(scan, { attr: { y: -70 + h }, duration: 0.66 }, at);
+      }
+      tl.to(scan, { opacity: 0, duration: 0.2 }, 3.96);
+      tl.to(head, { x: 500, duration: 0.3, ease: 'power2.out' }, 3.96);
+
+      // 2 · Polvo: cae sobre el film, se pega a la tinta y el sobrante se va.
+      tl.to(dots, { y: 0, opacity: 0.9, duration: 0.7, stagger: 0.012, ease: 'power1.in' }, 4.2);
+      tl.to(frost, { opacity: 0.6, duration: 0.4 }, 4.9);
+      tl.to(dots, { opacity: 0, y: 14, duration: 0.4, stagger: 0.004 }, 5.35);
+      tl.to(printer, { opacity: 0, y: -40, duration: 0.6 }, 5.5);
+
+      // 3 · Plancha: el film se da vuelta sobre la remera, baja la plancha con calor y sube.
+      tl.to(film, { y: 425, scaleX: -1, duration: 1.2, ease: 'power2.inOut' }, 5.8);
+      tl.to(machine, { y: 0, opacity: 1, duration: 0.8, ease: 'power2.in' }, 7);
+      tl.to(plate, { opacity: 1, duration: 0.3 }, 7.8);
+      tl.to(heat, { opacity: 1, duration: 0.4 }, 7.8);
+      tl.set(print, { opacity: 1 }, 7.85);
+      tl.fromTo(steam, { opacity: 0, y: 10 }, { opacity: 1, y: -30, duration: 0.8 }, 8.1);
+      tl.to(heat, { opacity: 0, duration: 0.5 }, 8.7);
+      tl.to(plate, { opacity: 0.35, duration: 0.4 }, 8.7);
+      tl.to(machine, { y: -1100, opacity: 0, duration: 0.6, ease: 'power2.in' }, 8.8);
+      tl.to(steam, { opacity: 0, y: -70, duration: 0.6 }, 8.9);
+
+      // 4 · Listo: se despega el film y aparece el estampado, con brillitos.
+      tl.to(film, { rotation: 16, x: 660, y: 300, opacity: 0, duration: 1, ease: 'power2.in' }, 9.4);
+      tl.to(frost, { opacity: 0, duration: 0.5 }, 9.4);
+      tl.to(sparkles, { scale: 1, duration: 0.5, stagger: 0.08, ease: 'back.out(3)' }, 9.9);
+      tl.to({}, { duration: 0.3 }, 10.6);
     });
-
-    // 1 · Impresión: seis pasadas del cabezal; con cada una se imprime una franja más del diseño.
-    const SWEEPS = 6;
-    for (let k = 0; k < SWEEPS; k++) {
-      const at = k * 0.66;
-      const h = ((k + 1) * 140) / SWEEPS;
-      tl.to(head, { x: k % 2 ? 330 : 670, duration: 0.66, ease: 'sine.inOut' }, at);
-      tl.to(clip, { attr: { height: h }, duration: 0.66 }, at);
-      tl.to(scan, { attr: { y: -70 + h }, duration: 0.66 }, at);
-    }
-    tl.to(scan, { opacity: 0, duration: 0.2 }, 3.96);
-    tl.to(head, { x: 500, duration: 0.3, ease: 'power2.out' }, 3.96);
-
-    // 2 · Polvo: cae sobre el film, se pega a la tinta y el sobrante se va.
-    tl.to(dots, { y: 0, opacity: 0.9, duration: 0.7, stagger: 0.012, ease: 'power1.in' }, 4.2);
-    tl.to(frost, { opacity: 0.6, duration: 0.4 }, 4.9);
-    tl.to(dots, { opacity: 0, y: 14, duration: 0.4, stagger: 0.004 }, 5.35);
-    tl.to(printer, { opacity: 0, y: -40, duration: 0.6 }, 5.5);
-
-    // 3 · Plancha: el film se da vuelta sobre la remera, baja la plancha con calor y sube.
-    tl.to(film, { y: 425, scaleX: -1, duration: 1.2, ease: 'power2.inOut' }, 5.8);
-    tl.to(machine, { y: 0, opacity: 1, duration: 0.8, ease: 'power2.in' }, 7);
-    tl.to(plate, { opacity: 1, duration: 0.3 }, 7.8);
-    tl.to(heat, { opacity: 1, duration: 0.4 }, 7.8);
-    tl.set(print, { opacity: 1 }, 7.85);
-    tl.fromTo(steam, { opacity: 0, y: 10 }, { opacity: 1, y: -30, duration: 0.8 }, 8.1);
-    tl.to(heat, { opacity: 0, duration: 0.5 }, 8.7);
-    tl.to(plate, { opacity: 0.35, duration: 0.4 }, 8.7);
-    tl.to(machine, { y: -1100, opacity: 0, duration: 0.6, ease: 'power2.in' }, 8.8);
-    tl.to(steam, { opacity: 0, y: -70, duration: 0.6 }, 8.9);
-
-    // 4 · Listo: se despega el film y aparece el estampado, con brillitos.
-    tl.to(film, { rotation: 16, x: 660, y: 300, opacity: 0, duration: 1, ease: 'power2.in' }, 9.4);
-    tl.to(frost, { opacity: 0, duration: 0.5 }, 9.4);
-    tl.to(sparkles, { scale: 1, duration: 0.5, stagger: 0.08, ease: 'back.out(3)' }, 9.9);
-    tl.to({}, { duration: 0.3 }, 10.6);
   }
 </script>

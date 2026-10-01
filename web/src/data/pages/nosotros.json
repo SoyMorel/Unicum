@@ -1,9 +1,27 @@
 {
   "intro": {
-    "kicker": "Nosotros",
+    "kicker": "Nuestra historia",
     "title": "No nació en una *oficina*",
-    "text": "Nació del agite del barrio y de la manija de ver las luces del Movistar Arena desde la ventana."
+    "hint": "Deslizá"
   },
+  "chapters": [
+    {
+      "big": "Nació del *barrio*",
+      "text": "Del agite del barrio y de la manija de ver las luces del Movistar Arena desde la ventana."
+    },
+    {
+      "big": "Nada de *descartable*",
+      "text": "Nació de entender que el ritual de un show se merecía algo muchísimo mejor que una remera descartable."
+    },
+    {
+      "big": "Una estampadora y *café*",
+      "text": "Empezamos con una estampadora, noches eternas de café y la obsesión por crear merch a la altura del solo de tu banda favorita."
+    },
+    {
+      "big": "Hoy, *premium*",
+      "text": "Las ideas mutaron en prendas premium. Ya no somos solamente manijas con un sueño: somos un equipo de profesionales plasmando arte en tela, cuidando cada detalle."
+    }
+  ],
   "press": {
     "kicker": "Cómo lo hacemos",
     "title": "Estampado *DTF*",
@@ -14,5 +32,24 @@
       { "id": "press", "title": "Plancha", "text": "La plancha baja con calor y presión. En segundos, el diseño pasa a la prenda." },
       { "id": "done", "title": "Listo", "text": "Se despega el film y queda el diseño: flexible, vivo y hecho para durar." }
     ]
+  },
+  "show": {
+    "title": "Gracias por bancar este viaje desde el *día cero*",
+    "text": "La mística sigue intacta, pero ahora juega en otra liga."
+  },
+  "distinct": {
+    "kicker": "Lo que nos hace distintos",
+    "title": "Nivel *Unicum*",
+    "items": [
+      { "title": "Traenos tu idea", "text": "Nosotros le ponemos nuestra calidad para que tu remera sea tan Unicum como vos. Tu diseño, elevado a un nivel Unicum." },
+      { "title": "No escatimamos", "text": "Algodón premium 24.1, porque tu pasión no se tiene que estirar ni desteñir en el primer lavado." },
+      { "title": "Ediciones limitadas", "text": "Cuando el show termina, ese diseño se vuelve una pieza de colección. Si la tenés, sos de los pocos." },
+      { "title": "Merch de cercanía", "text": "No somos una marca de shopping. Estamos donde pasan las cosas, en la puerta del estadio, con la misma adrenalina que vos." }
+    ]
+  },
+  "cta": {
+    "title": "¿Armamos la *tuya*?",
+    "primary": { "label": "Personalizá tu prenda", "href": "/personalizado" },
+    "secondary": { "label": "Ver el Shop", "href": "/" }
   }
 }
