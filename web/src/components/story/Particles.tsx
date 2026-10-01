@@ -27,8 +27,8 @@ const FIGURES: Record<number, Figure> = {
   2: { shape: TEE, name: 'tee', side: 'left' },
   3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
 };
-// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 225 en compu, 125 en celular).
-const SHAPE_SHARE = 0.75;
+// Parte de las partículas que dibuja la figura; el resto sigue flotando alrededor (unas 230 en compu, 150 en celular).
+const SHAPE_SHARE = 0.8;
 
 const hexToRgb = (hex: string): [number, number, number] => {
   let h = hex.replace(/^#/, '');
@@ -87,13 +87,13 @@ const vertex = /* glsl */ `
     vec3 goal = mix(prevTarget, target, b);
     // Las letras casi no se mueven (si no, el temblor borra los trazos); el contorno respira un poco más.
     float isText = smoothstep(0.1, 0.2, goal.z);
-    vec3 shaped = goal + wobble * mix(0.025, 0.004, isText) + vec3(0.0, sin(t * 0.9 + goal.x * 2.0) * 0.012, 0.0);
+    vec3 shaped = goal + wobble * mix(0.008, 0.003, isText) + vec3(0.0, sin(t * 0.9 + goal.x * 2.0) * 0.006, 0.0);
     vMorph = m;
     vec4 mvPos = viewMatrix * modelMatrix * vec4(mix(free, shaped, m), 1.0);
     float size = (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
     // En la figura, puntos un poco más chicos y parejos: el contorno se lee más nítido.
     vText = isText;
-    gl_PointSize = mix(size, uBaseSize * mix(0.78, 0.6, isText) / length(mvPos.xyz), m);
+    gl_PointSize = mix(size, uBaseSize * mix(0.95, 0.68, isText) / length(mvPos.xyz), m);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -113,14 +113,14 @@ const fragment = /* glsl */ `
     float glow = smoothstep(0.5, 0.0, d) * 0.35;
     vec3 col = vColor * 1.15 + 0.2 * sin(uv.yxx + uTime + vRandom.y * 6.28);
     // La figura brilla un poco más y tira a blanco lila, para destacarse del cielo.
-    col = mix(col, vec3(0.95, 0.9, 1.0), vMorph * 0.55);
+    col = mix(col, vec3(0.97, 0.93, 1.0), vMorph * 0.65);
     // Y titila apenas, cada punto a su ritmo: parece una constelación viva.
-    float twinkle = mix(1.0, 0.72 + 0.28 * sin(uTime * 22.0 + vRandom.x * 40.0), vMorph);
-    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.35, vMorph) * mix(twinkle, 1.2, vText));
+    float twinkle = mix(1.0, 0.85 + 0.15 * sin(uTime * 22.0 + vRandom.x * 40.0), vMorph);
+    gl_FragColor = vec4(col, max(core, glow) * mix(1.0, 1.6, vMorph) * mix(twinkle, 1.3, vText));
   }
 `;
 
-export default function Particles({ colors, count = 900, mobileCount = 600 }: Props) {
+export default function Particles({ colors, count = 1150, mobileCount = 750 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
