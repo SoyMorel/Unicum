@@ -1,16 +1,17 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollStory from '../components/story/ScrollStory.astro';
+import Particles from '../components/story/Particles';
 import CustomBuilder from '../components/custom/CustomBuilder';
 import content from '../data/pages/personalizado.json';
-import { getImage } from 'astro:assets';
 import { getCatalog } from '../lib/catalog';
 import productImage from '../assets/story/remera-final.webp';
+import '../styles/story.css';
 
 const catalog = getCatalog();
 
-// Fondo de partículas con los colores de la marca, y la remera que aparece en "Y listo".
-const particles = { colors: content.particles.colors };
+// La remera que aparece en "Y listo".
 const img = await getImage({ src: productImage, widths: [420, 640, 900], sizes: '(max-width: 900px) 80vw, 40vw', format: 'webp', quality: 82 });
 const product = {
   src: img.src,
@@ -20,13 +21,32 @@ const product = {
   height: Number(img.attributes.height),
   alt: content.product.alt,
 };
+
+// "Armá tu *diseño*" → partes normales y destacadas (igual que los títulos de la historia).
+const builderTitle = content.builder.title.split(/(\*[^*]+\*)/).filter(Boolean)
+  .map((p) => (p.startsWith('*') ? { accent: true, text: p.slice(1, -1) } : { accent: false, text: p }));
+const builderLabel = content.builder.title.split('*').join('');
 ---
 <BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días.">
+  <!-- Fondo de partículas de toda la página: sigue detrás del armador sin cortes. -->
+  <div class="custom__particles" data-page-particles aria-hidden="true">
+    <Particles client:only="react" colors={content.particles.colors} />
+  </div>
   <main class="custom">
-    <ScrollStory particles={particles} product={product} intro={content.intro} chapters={content.chapters} layout={(content.layout as "center" | "side" | "scatter") ?? "center"} />
+    <ScrollStory
+      product={product}
+      intro={content.intro}
+      chapters={content.chapters}
+      layout={(content.layout as "center" | "side" | "scatter") ?? "center"}
+      next={{ id: 'armador', label: builderLabel }}
+    />
     <section class="page custom__builder" id="armador" aria-labelledby="armador-title">
       <header class="custom__head" data-reveal>
-        <h2 id="armador-title" class="custom__title">{content.builder.title}</h2>
+        <span class="story__num" aria-hidden="true">{String(content.chapters.length + 1).padStart(2, '0')}</span>
+        <p class="story__kicker">{content.builder.kicker}</p>
+        <h2 id="armador-title" class="custom__title">
+          {builderTitle.map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        </h2>
         <p class="custom__lead">{content.builder.lead}</p>
       </header>
       <CustomBuilder client:visible options={catalog.options} pricing={catalog.pricing} />
@@ -35,8 +55,16 @@ const product = {
 </BaseLayout>
 
 <style>
-  .custom__builder { min-height: auto; }
-  .custom__head { text-align: center; margin-bottom: 48px; }
-  .custom__title { font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: 0.16em; margin-right: -0.16em; }
-  .custom__lead { font-family: var(--font-serif); color: var(--color-muted); font-size: clamp(1rem, 2vw, 1.3rem); }
+  .custom__particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .custom__particles :global(.particles), .custom__particles :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  /* Sobre el fondo de partículas, el armador ocupa la pantalla como un paso más. */
+  .custom__builder { min-height: 100vh; padding-top: 14vh; }
+  .custom__head { display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 56px; }
+  .custom__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.8rem, 6.4vw, 6rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
+  .custom__lead { font-family: var(--font-serif); color: rgba(255, 255, 255, 0.86); font-size: clamp(1.02rem, 1.6vw, 1.35rem); max-width: 40ch; }
+  @media (max-width: 900px) {
+    .custom__builder { padding-top: 110px; }
+    .custom__head { justify-items: start; text-align: left; }
+    .custom__title { margin-right: 0; }
+  }
 </style>

@@ -139,7 +139,7 @@ test('si el script de animación no carga, los textos igual se ven', async ({ pa
 test('el fondo de partículas se dibuja (WebGL) y no hay video', async ({ page }) => {
   await prepare(page);
   await page.goto('/personalizado');
-  await expect(page.locator('[data-story] canvas')).toHaveCount(1);
+  await expect(page.locator('[data-page-particles] canvas')).toHaveCount(1);
   await expect(page.locator('[data-story] video')).toHaveCount(0);
 });
 
@@ -256,7 +256,7 @@ test.describe('diseño de los pasos', () => {
     await page.goto('/personalizado');
     const rail = page.getByRole('navigation', { name: 'Pasos' });
     const dots = rail.getByRole('button');
-    await expect(dots).toHaveCount(4);
+    await expect(dots).toHaveCount(5);
     await expect(dots.nth(0)).toHaveAttribute('aria-current', 'step');
     await dots.nth(2).click();
     await expect.poll(() => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step)).toBe('2');
@@ -281,4 +281,51 @@ test('la historia no hace la página más ancha que la pantalla', async ({ page 
   await page.waitForTimeout(1500);
   const { vw, sw } = await page.evaluate(() => ({ vw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth }));
   expect(sw).toBeLessThanOrEqual(vw);
+});
+
+test.describe('de la historia al armador', () => {
+  const y = (page: Page) => page.evaluate(() => Math.round(scrollY));
+  const builderTop = (page: Page) => page.evaluate(() => Math.round(document.getElementById('armador')!.getBoundingClientRect().top + scrollY));
+  const step = (page: Page) => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step);
+
+  test('el último gesto lleva al armador y uno para arriba vuelve a "Y listo"', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1700); }
+    const top = await builderTop(page);
+    expect(Math.abs((await y(page)) - top)).toBeLessThan(4);
+    await expect.poll(() => step(page)).toBe('4');
+    await page.mouse.wheel(0, -60);
+    await expect.poll(() => step(page)).toBe('3');
+    await expect.poll(() => y(page)).toBeLessThan(top - 100);
+  });
+
+  test('en "Y listo" hay un botón que lleva al armador', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'se usa el teclado para llegar');
+    await prepare(page);
+    await page.goto('/personalizado');
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1600); }
+    const cta = page.getByRole('link', { name: /Armá tu diseño/ });
+    await expect(cta).toBeVisible();
+    await cta.click();
+    await expect.poll(async () => Math.abs((await y(page)) - (await builderTop(page)))).toBeLessThan(4);
+  });
+
+  test('el último punto del indicador salta al armador', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.getByRole('navigation', { name: 'Pasos' }).getByRole('button').last().click();
+    await expect.poll(async () => Math.abs((await y(page)) - (await builderTop(page)))).toBeLessThan(4);
+  });
+
+  test('el armador comparte el fondo de partículas y el estilo de los pasos', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado#armador');
+    await expect(page.locator('#armador .story__num')).toHaveText('04');
+    await expect(page.locator('#armador .story__accent')).toHaveText('diseño');
+    const fixed = await page.locator('[data-page-particles]').evaluate((e) => getComputedStyle(e).position);
+    expect(fixed).toBe('fixed');
+  });
 });

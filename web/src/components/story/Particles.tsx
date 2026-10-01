@@ -10,9 +10,10 @@ type Props = {
   mobileCount?: number;
 };
 
-// Cómo se ve cada paso: de más abiertas y tranquilas (título) a juntas en el centro ("Y listo").
-const SPREAD = [13, 10, 8, 4.5];
-const SPEED = [0.08, 0.16, 0.24, 0.12];
+// Cómo se ve cada paso: de más abiertas y tranquilas (título) a juntas en el centro ("Y listo"),
+// y en el armador se vuelven a abrir y se calman para no distraer.
+const SPREAD = [13, 10, 8, 4.5, 12];
+const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
 
 const hexToRgb = (hex: string): [number, number, number] => {
   let h = hex.replace(/^#/, '');

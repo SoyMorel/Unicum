@@ -3,6 +3,8 @@
 // De fondo, un video que se reproduce hasta el momento de cada paso (videoAt), o partículas 3D que cambian
 // con cada paso. Opcional: una imagen de producto que aparece en el último paso. Reutilizable (Personalizá, Nosotros).
 import Particles from './Particles';
+import '../../styles/story.css';
+import '../../styles/glow-button.css';
 
 // position: dónde va el texto de ese paso en compu (layout "scatter"). En el título, *palabra* se destaca
 // con otra fuente y el degradé de la marca.
@@ -22,8 +24,10 @@ interface Props {
   // center: textos en el medio. side: a la izquierda en compu y abajo en celular (deja libre el centro).
   // scatter: cada paso en su lugar de la pantalla (position), abajo en celular.
   layout?: 'center' | 'side' | 'scatter';
+  // Sección a la que lleva el último gesto (por ejemplo el armador): botón en el último paso y punto en el indicador.
+  next?: { id: string; label: string };
 }
-const { video, particles, product, intro, chapters, layout = 'center' } = Astro.props;
+const { video, particles, product, intro, chapters, layout = 'center', next } = Astro.props;
 
 // "Traenos tu *idea*" → partes normales y destacadas.
 const titleParts = (title: string) =>
@@ -34,7 +38,7 @@ const posOf = (c: Chapter, i: number): Position => asPos(c.position, defaultPos[
 const introPos = asPos(intro.position, 'center');
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section class={`story story--${layout}`} data-story data-step="0">
+<section class={`story story--${layout}`} data-story data-step="0" data-next={next?.id}>
   <div class="story__stage">
     {video && (
       <video class="story__video" aria-hidden="true" muted playsinline preload="auto" poster={video.poster} data-story-video>
@@ -64,6 +68,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <span class="story__dot-label">{c.kicker ?? pad(i + 1)}</span>
         </button>
       ))}
+      {next && (
+        <button type="button" class="story__dot" data-go={chapters.length + 1} aria-label={`Ir a: ${next.label}`}>
+          <span class="story__dot-label">{next.label}</span>
+        </button>
+      )}
     </nav>
   </div>
 
@@ -87,6 +96,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
           {titleParts(c.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
         </h2>
         <p class="story__text">{c.text}</p>
+        {next && i === chapters.length - 1 && (
+          <a class="story__cta glow-btn" href={`#${next.id}`} data-story-next>
+            <span>{next.label}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        )}
       </article>
     ))}
   </div>
@@ -120,6 +135,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     filter: blur(30px);
   }
   .story--side .story__product { left: 62%; }
+  .story--scatter .story__product { left: 64%; }
   .story__product img { width: 100%; height: 100%; object-fit: cover; }
   :global(.js) .story__product { opacity: 0; }
   .story:global(.is-final) .story__product, .story:global(.is-static) .story__product { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: none; }
@@ -138,7 +154,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding: 120px var(--gutter);
     text-align: center;
   }
-  .story__kicker { font-family: var(--font-display); letter-spacing: 0.3em; color: #c9a4ff; font-size: 1.1rem; }
+
   .story__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 7rem); letter-spacing: 0.14em; line-height: 0.95; margin-right: -0.14em; }
   .story__title--intro { font-size: clamp(3.5rem, 12vw, 9rem); }
   .story__text { max-width: 36ch; font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); line-height: 1.5; color: rgba(255, 255, 255, 0.86); }
@@ -181,20 +197,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .story--scatter .story__chapter--right { place-content: center end; justify-items: end; text-align: right; }
   .story--scatter .story__chapter--bottom-left { place-content: end start; justify-items: start; text-align: left; }
   .story--scatter .story__chapter--bottom-right { place-content: end end; justify-items: end; text-align: right; }
-
-  /* Número gigante con contorno, detrás del título. */
-  .story__num {
-    font-family: var(--font-display); font-size: clamp(7rem, 16vw, 15rem); line-height: 0.8; letter-spacing: 0.02em;
-    color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, 0.55);
-    margin-bottom: -0.42em; user-select: none; pointer-events: none;
-  }
-  /* Palabra destacada del título: otra fuente y el degradé de la marca. */
-  .story__accent {
-    font-family: var(--font-logo); font-weight: 500; font-size: 0.82em; letter-spacing: 0.04em;
-    background: linear-gradient(90deg, #c9a4ff, #973bed 35%, #007cff 65%, #ff4fa3);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    padding-right: 0.04em;
-  }
 
   /* Pista para deslizar: solo cuando la historia se maneja por pasos. */
   .story__hint { display: none; align-items: center; gap: 12px; margin-top: 28px; font-size: 0.8rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-muted); font-family: var(--font-body); }
@@ -279,7 +281,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
       story.classList.add('is-static');
       const chaptersStatic = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
       story.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((dot) => dot.addEventListener('click', () => {
-        chaptersStatic[Number(dot.dataset.go)]?.scrollIntoView();
+        const nextEl = story.dataset.next ? document.getElementById(story.dataset.next) : null;
+        (chaptersStatic[Number(dot.dataset.go)] ?? nextEl)?.scrollIntoView();
         story.querySelectorAll('[data-go]').forEach((d) => d.toggleAttribute('aria-current', d === dot));
         dot.setAttribute('aria-current', 'step');
       }));
@@ -314,7 +317,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     if (!lenis) return;
     const smooth = lenis;
     const last = chapters.length - 1;
-    const tops = () => chapters.map((c) => Math.round(c.getBoundingClientRect().top + window.scrollY));
+    // Paradas: los pasos y, si hay, la sección siguiente (el armador). Ahí termina el manejo por pasos.
+    const nextEl = story.dataset.next ? document.getElementById(story.dataset.next) : null;
+    const stops: HTMLElement[] = nextEl ? [...chapters, nextEl] : chapters;
+    const final = stops.length - 1;
+    const tops = () => stops.map((c) => Math.round(c.getBoundingClientRect().top + window.scrollY));
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let busy = false;
     let lastWheel = 0;
@@ -322,7 +329,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     // Segundo del video de cada paso: el que diga data-video-at, o repartidos parejo.
     const videoAt = (i: number) => {
       const end = Math.max(0, (video?.duration || 0) - 0.05);
-      const raw = chapters[i].dataset.videoAt;
+      const raw = chapters[Math.min(i, last)].dataset.videoAt;
       if (raw !== undefined && Number.isFinite(Number(raw))) return Math.min(Number(raw), end);
       return last ? (i / last) * end : 0;
     };
@@ -337,7 +344,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const inStory = () => {
       if (document.documentElement.classList.contains('cart-open')) return false;
       const t = tops();
-      return window.scrollY >= t[0] - 2 && window.scrollY <= t[last] + 2;
+      return window.scrollY >= t[0] - 2 && window.scrollY <= t[final] + 2;
     };
 
     let playing = 0;
@@ -379,21 +386,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
       story.dataset.step = String(i);
       dots.forEach((d, n) => { if (n === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
       story.classList.toggle('is-final', i === last);
-      window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i, total: chapters.length } }));
+      window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i, total: stops.length } }));
     }
 
     // Va al paso i con una transición suave.
     function go(i: number) {
       busy = true;
       mark(i);
-      playTo(videoAt(i));
+      if (i <= last) playTo(videoAt(i));
       smooth.scrollTo(tops()[i], { duration: 1.1, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
     }
 
     // Paso al que llevaría el gesto, o null si sale de la historia (ahí manda el scroll normal).
     const target = (dir: 1 | -1) => {
       const next = current() + dir;
-      return next < 0 || next > last ? null : next;
+      return next < 0 || next > final ? null : next;
     };
 
     // Ruedita / trackpad: un gesto nuevo empieza tras ~180 ms quieto (así la inercia no salta dos pasos).
@@ -458,6 +465,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     mark(current());
     dots.forEach((dot) => dot.addEventListener('click', () => { if (!busy) go(Number(dot.dataset.go)); }));
+    // Botón del último paso: lleva a la sección siguiente con la misma transición.
+    story.querySelector<HTMLAnchorElement>('[data-story-next]')?.addEventListener('click', (e) => {
+      if (!nextEl) return;
+      e.preventDefault();
+      if (!busy) go(final);
+    });
 
     // El video arranca en el momento del paso donde está la página.
     if (video) {

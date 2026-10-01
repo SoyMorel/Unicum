@@ -1,0 +1,24 @@
+/* Tipografía compartida de las historias por pasos (la usan ScrollStory y secciones como el armador). */
+.story__kicker { font-family: var(--font-display); letter-spacing: 0.3em; color: #c9a4ff; font-size: 1.1rem; }
+/* Número gigante con contorno, detrás del título. */
+  .story__num {
+    font-family: var(--font-display); font-size: clamp(7rem, 16vw, 15rem); line-height: 0.8; letter-spacing: 0.02em;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, 0.55);
+    margin-bottom: -0.42em; user-select: none; pointer-events: none;
+  }
+  /* Palabra destacada del título: otra fuente y el degradé de la marca. */
+  .story__accent {
+    font-family: var(--font-logo); font-weight: 500; font-size: 0.82em; letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #c9a4ff, #973bed 35%, #007cff 65%, #ff4fa3);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-right: 0.04em;
+  }
+
+/* Botón que lleva a la sección siguiente (por ejemplo "Armá tu diseño"). Los textos dejan pasar el clic;
+   este botón lo vuelve a tomar. */
+.story__cta {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-top: 18px; min-height: 52px; padding: 0 28px;
+  text-decoration: none; font-weight: 700; letter-spacing: 0.04em;
+}
