@@ -1,9 +1,226 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Accordion from '../components/faq/Accordion.astro';
+import faqData from '../content/faq.json';
+import content from '../data/pages/preguntas-frecuentes.json';
+import site from '../data/site.json';
+import { faqJsonLd, parseFaq, visibleItems } from '../lib/faq';
+import { whatsappUrl } from '../lib/order/whatsapp';
+import { titleParts } from '../lib/ui/accent';
+import '../styles/story.css';
+import '../styles/glow-button.css';
+
+const faq = parseFaq(faqData);
+// En modo local se ven también las que faltan responder (con un aviso); en el sitio publicado, nunca.
+const items = visibleItems(faq, { includePending: import.meta.env.DEV });
+const pendingCount = faq.items.filter((i) => i.pending).length;
+// Para Google, solo las respondidas.
+const jsonLd = faqJsonLd(visibleItems(faq, { includePending: false }));
+const usedCategories = faq.categories.filter((c) => items.some((i) => i.category === c.id));
+const waHref = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} ${content.cta.message}`);
+const accent = (title: string) => titleParts(title);
 ---
-<BaseLayout title="Preguntas frecuentes">
-  <main class="page">
-    <h1 data-reveal>Preguntas frecuentes</h1>
-    <p data-reveal>Estamos armando esta página.</p>
+<BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados.">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <main class="page faq">
+    <header class="faq__head" data-reveal>
+      <span class="faq__mark" aria-hidden="true">?</span>
+      <p class="story__kicker">{content.intro.kicker}</p>
+      <h1 class="faq__title">
+        {accent(content.intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+      </h1>
+      <p class="faq__lead">{content.intro.lead}</p>
+    </header>
+
+    <div class="faq__body">
+      {import.meta.env.DEV && pendingCount > 0 && (
+        <aside class="faq__draft" role="note">
+          <strong>Solo lo ves vos (modo local):</strong>
+          <span>{pendingCount} preguntas esperan tu respuesta. Están en src/content/faq.json, marcadas con "pending": true (borrá esa línea cuando las respondas).</span>
+        </aside>
+      )}
+
+      <!-- Buscador y categorías: solo con JavaScript (sin JS, la lista se ve completa igual). -->
+      <div class="faq__tools" data-reveal>
+        <label class="faq__search">
+          <span class="sr-only">{content.search.label}</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          <input type="search" placeholder={content.search.placeholder} autocomplete="off" data-faq-search />
+        </label>
+        <div class="faq__chips" role="group" aria-label="Categorías">
+          <button type="button" class="faq__chip" aria-pressed="true" data-faq-chip="">{content.search.all}</button>
+          {usedCategories.map((c) => (
+            <button type="button" class="faq__chip" aria-pressed="false" data-faq-chip={c.id}>{c.label}</button>
+          ))}
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-faq-status></p>
+
+      <Accordion items={items} categories={faq.categories} />
+
+      <div class="faq__empty" data-faq-empty hidden>
+        <p>{content.empty}</p>
+        <a class="glow-btn faq__btn" href={waHref} target="_blank" rel="noopener noreferrer"><span>{content.cta.button}</span></a>
+      </div>
+
+      <section class="faq__cta" data-faq-cta data-reveal aria-labelledby="faq-cta-title">
+        <h2 id="faq-cta-title" class="faq__cta-title">
+          {accent(content.cta.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        </h2>
+        <p class="faq__cta-text">{content.cta.text}</p>
+        <a class="glow-btn faq__btn" href={waHref} target="_blank" rel="noopener noreferrer"><span>{content.cta.button}</span></a>
+      </section>
+    </div>
   </main>
 </BaseLayout>
+
+<style>
+  /* Ancho completo con el mismo margen a los dos lados (el del menú lateral): todo queda centrado en la pantalla. */
+  .faq {
+    position: relative; overflow-x: clip;
+    max-width: none; margin: 0;
+    padding-left: max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
+    padding-right: max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
+  }
+
+  /* ---------- Portada: un signo de pregunta gigante con el degradé de la marca, flotando detrás del título ---------- */
+  .faq__head { position: relative; display: grid; justify-items: center; gap: 14px; text-align: center; padding: 6vh 0 9vh; }
+  .faq__head .story__kicker { margin-right: -0.3em; } /* descuenta el hueco del espaciado entre letras */
+  .faq__mark {
+    position: absolute; left: 50%; top: 50%; z-index: -1;
+    font-family: var(--font-display); font-size: clamp(18rem, 44vw, 34rem); line-height: 1;
+    color: transparent; -webkit-text-stroke: 2px rgba(201, 164, 255, 0.6);
+    background: linear-gradient(160deg, rgba(201, 164, 255, 0.4), rgba(151, 59, 237, 0.2) 40%, rgba(0, 124, 255, 0.26) 70%, rgba(255, 79, 163, 0.32));
+    -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 0 50px rgba(151, 59, 237, 0.5));
+    transform: translate(-50%, -54%) rotate(-8deg);
+    animation: faq-float 9s ease-in-out infinite;
+    pointer-events: none; user-select: none;
+  }
+  @keyframes faq-float {
+    50% { transform: translate(-50%, -60%) rotate(4deg); filter: drop-shadow(0 0 80px rgba(0, 124, 255, 0.55)); }
+  }
+  .faq__title {
+    font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 8vw, 7rem);
+    letter-spacing: 0.14em; margin-right: -0.14em; line-height: 0.95;
+  }
+  .faq__lead { font-family: var(--font-serif); font-size: clamp(1.05rem, 1.8vw, 1.4rem); color: var(--color-muted); max-width: 40ch; }
+
+  .faq__body { max-width: 880px; margin: 0 auto; display: grid; gap: 22px; }
+
+  .faq__draft {
+    display: grid; gap: 4px; padding: 14px 18px;
+    border-radius: var(--radius-md); border: 1px dashed #ffc800;
+    background: rgba(255, 200, 0, 0.08); color: #ffe38a; font-size: 0.9rem;
+  }
+
+  /* ---------- Buscador y categorías ---------- */
+  .faq__tools { display: none; gap: 14px; }
+  :global(.js) .faq__tools { display: grid; }
+  .faq__search {
+    display: flex; align-items: center; gap: 12px; padding: 0 20px; min-height: 58px;
+    border-radius: var(--radius-pill); border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    color: var(--color-muted); transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .faq__search:focus-within { border-color: #973bed; box-shadow: 0 0 0 4px rgba(151, 59, 237, 0.2); color: #fff; }
+  .faq__search input {
+    flex: 1; min-width: 0; height: 56px; border: 0; background: none; outline: none;
+    color: #fff; font: 400 1.05rem var(--font-body);
+  }
+  .faq__search input::placeholder { color: rgba(255, 255, 255, 0.5); }
+  .faq__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .faq__chip {
+    min-height: 40px; padding: 0 18px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--color-muted);
+    font: 500 0.92rem var(--font-body); cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  .faq__chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+  .faq__chip[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, #973bed, #007cff); }
+
+  .faq__empty { display: grid; justify-items: center; gap: 16px; padding: 36px 0; text-align: center; font-family: var(--font-serif); color: var(--color-muted); }
+  .faq__empty[hidden] { display: none; }
+  .faq__btn { flex: none; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; text-decoration: none; }
+
+  /* ---------- Cierre: invitación a escribir ---------- */
+  .faq__cta {
+    margin-top: 40px; padding: clamp(32px, 5vw, 56px);
+    display: grid; justify-items: center; gap: 14px; text-align: center;
+    border-radius: var(--radius-lg); border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 15% 0%, rgba(151, 59, 237, 0.35), transparent 55%),
+      radial-gradient(circle at 85% 100%, rgba(0, 124, 255, 0.28), transparent 55%),
+      rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-card);
+  }
+  .faq__cta-title { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: 0.1em; margin-right: -0.1em; line-height: 1; }
+  .faq__cta-text { font-family: var(--font-serif); color: var(--color-muted); max-width: 40ch; }
+
+  @media (max-width: 900px) {
+    .faq { padding: 110px var(--gutter) 64px; }
+    .faq__head { padding: 3vh 0 7vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq__mark { animation: none; }
+  }
+</style>
+
+<script>
+  import { matchesQuery } from '../lib/faq-search';
+
+  const search = document.querySelector<HTMLInputElement>('[data-faq-search]');
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-faq-chip]')];
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-faq-row]')];
+  const empty = document.querySelector<HTMLElement>('[data-faq-empty]');
+  const status = document.querySelector<HTMLElement>('[data-faq-status]');
+  const text = (row: HTMLElement) => ({
+    question: row.querySelector('.faq-item__text')?.textContent ?? '',
+    answer: row.querySelector('.faq-item__answer')?.textContent ?? '',
+  });
+  let category = '';
+
+  // Muestra solo las preguntas de la categoría elegida que coinciden con lo buscado.
+  function apply() {
+    const query = search?.value ?? '';
+    let shown = 0;
+    for (const row of rows) {
+      const ok = (!category || row.dataset.category === category) && matchesQuery(text(row), query);
+      row.hidden = !ok;
+      if (ok) shown++;
+    }
+    if (empty) empty.hidden = shown > 0;
+    if (status) status.textContent = shown === 1 ? '1 pregunta' : `${shown} preguntas`;
+  }
+
+  search?.addEventListener('input', apply);
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      category = chip.dataset.faqChip ?? '';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      apply();
+    });
+  }
+
+  // Luz que sigue al mouse dentro de cada pregunta.
+  document.querySelector<HTMLElement>('[data-faq-list]')?.addEventListener('pointermove', (e) => {
+    const item = (e.target as HTMLElement).closest<HTMLElement>('[data-faq-item]');
+    if (!item) return;
+    const r = item.getBoundingClientRect();
+    item.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    item.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+
+  // Link directo a una pregunta (/preguntas-frecuentes#demora): se abre y se acerca a la vista.
+  function openFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const item = id ? document.getElementById(id) : null;
+    if (!(item instanceof HTMLDetailsElement)) return;
+    item.open = true;
+    item.closest<HTMLElement>('[data-reveal]')?.classList.add('is-visible');
+    item.scrollIntoView({ block: 'center' });
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+</script>

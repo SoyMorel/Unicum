@@ -1,0 +1,103 @@
+import { test, expect, type Page } from '@playwright/test';
+import { prepare } from './helpers';
+import faq from '../../src/content/faq.json' with { type: 'json' };
+
+const answered = faq.items.filter((i) => !('pending' in i) || !i.pending);
+const items = (page: Page) => page.locator('[data-faq-item]');
+const visibleItems = (page: Page) => page.locator('[data-faq-item]:visible');
+
+test.beforeEach(async ({ page }) => {
+  await prepare(page);
+});
+
+test('muestra las preguntas respondidas (las pendientes no salen publicadas) y los datos para Google', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/Preguntas/i);
+  await expect(items(page)).toHaveCount(answered.length);
+  for (const i of answered) await expect(page.getByText(i.question, { exact: true })).toBeVisible();
+  await expect(page.getByText('Falta tu respuesta')).toHaveCount(0);
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
+  expect(ld['@type']).toBe('FAQPage');
+  expect(ld.mainEntity).toHaveLength(answered.length);
+});
+
+test('al abrir una pregunta se cierra la anterior', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  const [a, b] = [items(page).nth(0), items(page).nth(1)];
+  await a.locator('summary').click();
+  await expect(a).toHaveAttribute('open', '');
+  await expect(a.getByText(answered[0].answer)).toBeVisible();
+  await b.locator('summary').click();
+  await expect(b).toHaveAttribute('open', '');
+  await expect(a).not.toHaveAttribute('open', '');
+});
+
+test('el buscador filtra sin importar tildes y avisa si no encuentra nada', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  const search = page.getByRole('searchbox', { name: /Buscar/ });
+  await search.fill('TARJETA');
+  await expect(visibleItems(page)).toHaveCount(1);
+  await expect(visibleItems(page).first()).toContainText('¿Cómo puedo pagar?');
+  await search.fill('diseno');
+  await expect(visibleItems(page)).toHaveCount(answered.filter((i) => /diseño/i.test(i.question + i.answer)).length);
+  await search.fill('xyzxyz');
+  await expect(visibleItems(page)).toHaveCount(0);
+  const empty = page.locator('[data-faq-empty]');
+  await expect(empty).toBeVisible();
+  await expect(empty.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', /wa\.me/);
+  await search.fill('');
+  await expect(visibleItems(page)).toHaveCount(answered.length);
+});
+
+test('las categorías filtran y se pueden combinar con la búsqueda', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  const chip = page.getByRole('button', { name: 'Personalizados' });
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(visibleItems(page)).toHaveCount(answered.filter((i) => i.category === 'personalizados').length);
+  await page.getByRole('searchbox', { name: /Buscar/ }).fill('png');
+  await expect(visibleItems(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Todas' }).click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  await expect(visibleItems(page)).toHaveCount(1);
+});
+
+test('un link directo a una pregunta la abre', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes#demora');
+  await expect(page.locator('#demora')).toHaveAttribute('open', '');
+  await expect(page.locator('#demora')).toBeInViewport();
+});
+
+test('al final invita a escribir por WhatsApp', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  const cta = page.locator('[data-faq-cta]').getByRole('link', { name: /WhatsApp/ });
+  await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=Hola%20Unicum!/);
+  await expect(cta).toHaveAttribute('target', '_blank');
+});
+
+test('el título está centrado en la pantalla y no hay scroll horizontal', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  await page.waitForTimeout(900);
+  const mid = await page.evaluate(() => document.documentElement.clientWidth / 2);
+  const centers = await page.locator('.faq__head > *:not(.faq__mark)').evaluateAll((els) => els.map((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0;
+    return Math.round((r.left + r.right - ls) / 2);
+  }));
+  expect(centers.length).toBeGreaterThanOrEqual(3);
+  for (const c of centers) expect(Math.abs(c - mid)).toBeLessThanOrEqual(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test.describe('sin JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('las preguntas se ven y se abren igual; el buscador no aparece', async ({ page }) => {
+    await page.goto('/preguntas-frecuentes');
+    await expect(items(page)).toHaveCount(answered.length);
+    await expect(page.getByRole('searchbox')).toBeHidden();
+    await items(page).first().locator('summary').click();
+    await expect(items(page).first().getByText(answered[0].answer)).toBeVisible();
+  });
+});

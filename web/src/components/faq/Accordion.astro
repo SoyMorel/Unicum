@@ -1,0 +1,132 @@
+---
+// Lista de preguntas: <details> nativos (se abren y cierran sin JavaScript). name="faq" hace que al abrir una
+// se cierre la anterior. La animación de apertura es solo CSS; el buscador y las categorías los suma la página.
+import type { FaqItem } from '../../lib/faq';
+
+interface Props { items: FaqItem[]; categories: { id: string; label: string }[] }
+const { items, categories } = Astro.props;
+const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<ol class="faq-list" data-faq-list>
+  {items.map((item, i) => (
+    <li data-reveal data-faq-row data-category={item.category} style={`--d: ${Math.min(i, 8) * 60}ms`}>
+      <details class="faq-item" id={item.id} name="faq" data-faq-item>
+        <summary class="faq-item__summary">
+          <span class="faq-item__num" aria-hidden="true">{pad(i + 1)}</span>
+          <span class="faq-item__q">
+            <span class="faq-item__cat">{labelOf(item.category)}</span>
+            <span class="faq-item__text">{item.question}</span>
+            {item.pending && <span class="faq-item__pending">Falta tu respuesta</span>}
+          </span>
+          <span class="faq-item__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="faq-item__answer">
+          {item.answer.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+        </div>
+      </details>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .faq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; interpolate-size: allow-keywords; }
+  :global(.js) .faq-list > li[data-reveal] { transition-delay: var(--d); }
+
+  .faq-item {
+    --mx: 50%; --my: 50%;
+    position: relative; isolation: isolate;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.35s ease, background-color 0.35s ease, transform 0.35s var(--ease-out);
+  }
+  /* Luz que sigue al mouse (la posición la pone el script de la página). */
+  .faq-item::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(151, 59, 237, 0.2), transparent 45%);
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  /* Borde con el degradé de la marca cuando la pregunta está abierta. */
+  .faq-item::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(120deg, #c9a4ff, #973bed 35%, #007cff 65%, #ff4fa3);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .faq-item:hover { border-color: rgba(255, 255, 255, 0.24); }
+  .faq-item:hover::before, .faq-item[open]::before { opacity: 1; }
+  .faq-item[open] { border-color: transparent; background-color: rgba(61, 0, 102, 0.18); }
+  .faq-item[open]::after { opacity: 1; }
+
+  .faq-item__summary {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(14px, 2.4vw, 26px);
+    padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.6vw, 30px);
+    cursor: pointer; list-style: none; border-radius: inherit;
+  }
+  .faq-item__summary::-webkit-details-marker { display: none; }
+  .faq-item__summary:focus-visible { outline: 2px solid #b66fff; outline-offset: 3px; }
+
+  /* Número con contorno (como los pasos de Personalizá) que se llena de color al abrir. */
+  .faq-item__num {
+    font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3.1rem); line-height: 1; letter-spacing: 0.02em;
+    color: transparent; -webkit-text-stroke: 1.2px rgba(201, 164, 255, 0.6);
+    background: linear-gradient(135deg, #c9a4ff, #973bed 45%, #007cff);
+    -webkit-background-clip: text; background-clip: text;
+    transition: color 0.4s ease, -webkit-text-stroke-color 0.4s ease;
+  }
+  .faq-item[open] .faq-item__num { -webkit-text-stroke-color: transparent; color: transparent; -webkit-text-fill-color: transparent; }
+  .faq-item:not([open]) .faq-item__num { -webkit-text-fill-color: transparent; background: none; }
+
+  .faq-item__q { display: grid; gap: 4px; }
+  .faq-item__cat { font-family: var(--font-display); letter-spacing: 0.24em; font-size: 0.8rem; color: #c9a4ff; }
+  .faq-item__text { font-family: var(--font-body); font-weight: 500; font-size: clamp(1.05rem, 1.7vw, 1.3rem); line-height: 1.35; }
+  .faq-item__pending {
+    justify-self: start; margin-top: 4px; padding: 2px 10px; border-radius: var(--radius-pill);
+    border: 1px dashed #ffc800; color: #ffe38a; background: rgba(255, 200, 0, 0.08); font-size: 0.78rem;
+  }
+
+  /* Botón + que gira y se vuelve × al abrir. */
+  .faq-item__icon {
+    position: relative; width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: transform 0.45s var(--ease-out), background 0.35s ease, border-color 0.35s ease;
+  }
+  .faq-item__icon::before, .faq-item__icon::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; border-radius: 2px;
+    background: #fff; transform: translate(-50%, -50%);
+  }
+  .faq-item__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .faq-item:hover .faq-item__icon { border-color: rgba(255, 255, 255, 0.5); }
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(135deg); border-color: transparent;
+    background: linear-gradient(135deg, #973bed, #007cff);
+  }
+
+  /* Apertura suave (los navegadores que no la soportan, abren directo). */
+  .faq-item::details-content {
+    block-size: 0; overflow: hidden;
+    transition: block-size 0.45s var(--ease-out), content-visibility 0.45s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; }
+  .faq-item__answer {
+    display: grid; gap: 12px;
+    /* Alineada con el texto de la pregunta (después del número). */
+    padding: 0 clamp(18px, 2.6vw, 30px) clamp(20px, 2.6vw, 28px) calc(clamp(18px, 2.6vw, 30px) + clamp(2.2rem, 4vw, 3.1rem) * 0.92 + clamp(14px, 2.4vw, 26px));
+    font-family: var(--font-serif); font-size: clamp(1rem, 1.5vw, 1.12rem); line-height: 1.7; color: rgba(255, 255, 255, 0.84);
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity 0.4s ease 0.08s, transform 0.45s var(--ease-out) 0.08s;
+  }
+  .faq-item[open] .faq-item__answer { opacity: 1; transform: none; }
+
+  @media (max-width: 640px) {
+    .faq-item__icon { width: 32px; height: 32px; }
+    .faq-item__answer { padding-left: clamp(18px, 2.6vw, 30px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content, .faq-item__answer, .faq-item__icon { transition: none; }
+  }
+</style>

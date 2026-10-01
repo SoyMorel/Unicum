@@ -5,14 +5,13 @@ import Particles from '../components/story/Particles';
 import CustomBuilder from '../components/custom/CustomBuilder';
 import content from '../data/pages/personalizado.json';
 import { getCatalog } from '../lib/catalog';
+import { plainTitle, titleParts } from '../lib/ui/accent';
 import '../styles/story.css';
 
 const catalog = getCatalog();
 
-// "Armá tu *diseño*" → partes normales y destacadas (igual que los títulos de la historia).
-const builderTitle = content.builder.title.split(/(\*[^*]+\*)/).filter(Boolean)
-  .map((p) => (p.startsWith('*') ? { accent: true, text: p.slice(1, -1) } : { accent: false, text: p }));
-const builderLabel = content.builder.title.split('*').join('');
+const builderTitle = titleParts(content.builder.title);
+const builderLabel = plainTitle(content.builder.title);
 ---
 <BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días.">
   <!-- Fondo de partículas de toda la página: sigue detrás del armador sin cortes. -->

@@ -4,6 +4,7 @@
 // las partículas del fondo para dibujar sus figuras. Reutilizable para otras páginas (por ejemplo Nosotros).
 import '../../styles/story.css';
 import '../../styles/glow-button.css';
+import { plainTitle, titleParts } from '../../lib/ui/accent';
 
 // position: dónde va el texto de ese paso en compu (en celular, todos van abajo). En el título, *palabra* se
 // destaca con el degradé de la marca.
@@ -19,10 +20,6 @@ interface Props {
 }
 const { intro, chapters, next } = Astro.props;
 
-// "Traenos tu *idea*" → partes normales y destacadas.
-const titleParts = (title: string) =>
-  title.split(/(\*[^*]+\*)/).filter(Boolean).map((p) => (p.startsWith('*') ? { accent: true, text: p.slice(1, -1) } : { accent: false, text: p }));
-const plainTitle = (title: string) => title.split('*').join('');
 const defaultPos: Position[] = ['top-left', 'right', 'bottom-left', 'left', 'top-right', 'bottom-right'];
 const posOf = (c: Chapter, i: number): Position => asPos(c.position, defaultPos[i % defaultPos.length]);
 const introPos = asPos(intro.position, 'center');

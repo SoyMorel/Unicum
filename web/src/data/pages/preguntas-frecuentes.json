@@ -1,0 +1,19 @@
+{
+  "intro": {
+    "kicker": "Dudas",
+    "title": "Preguntas *frecuentes*",
+    "lead": "Todo lo que nos suelen preguntar sobre pedidos, pagos y diseños personalizados."
+  },
+  "search": {
+    "label": "Buscar una pregunta",
+    "placeholder": "Buscá: envíos, talles, pago…",
+    "all": "Todas"
+  },
+  "empty": "No encontramos esa pregunta. Escribinos y te respondemos.",
+  "cta": {
+    "title": "¿Te quedó alguna *duda*?",
+    "text": "Escribinos por WhatsApp: te responde una persona, no un robot.",
+    "button": "Escribinos por WhatsApp",
+    "message": "Tengo una consulta:"
+  }
+}
