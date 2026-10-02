@@ -69,22 +69,49 @@ test.describe('nosotros completo', () => {
     await expect.poll(() => cssVar(page, '[data-lights]', '--approach'), { timeout: 4000 }).toBeGreaterThan(0.5);
   });
 
-  test('después de la estampadora llega el show y el carrusel de lo que nos hace distintos', async ({ page }) => {
+  test('después de la estampadora llega el show', async ({ page }) => {
     await prepare(page);
     await page.goto('/nosotros');
     await page.locator('[data-show]').scrollIntoViewIfNeeded();
     await expect(page.locator('[data-show]')).toHaveAttribute('data-start', /\d+/);
     await scrollPinned(page, '[data-show]', 1);
     await expect(page.locator('[data-show] h2')).toBeVisible();
+  });
+
+  test('lo que nos hace distintos: las tarjetas aparecen de a una, cada una desde un lado', async ({ page }, info) => {
+    await prepare(page);
+    await page.goto('/nosotros');
     const cards = page.locator('[data-distinct-card]');
     await expect(cards).toHaveCount(4);
-    await page.locator('[data-distinct]').scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-distinct]')).toHaveAttribute('data-start', /\d+/);
-    await scrollPinned(page, '[data-distinct]', 0.02);
-    await expect(cards.first()).toBeInViewport({ ratio: 0.8 });
-    await scrollPinned(page, '[data-distinct]', 1);
-    await expect(cards.last()).toBeInViewport({ ratio: 0.8 });
-    await expect(cards.first()).not.toBeInViewport({ ratio: 0.5 });
+    const opacity = (i: number) => cards.nth(i).evaluate((e) => Number(getComputedStyle(e).opacity));
+    const offsetX = (i: number) => cards.nth(i).evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+    if (info.project.name === 'desktop') {
+      // En compu la sección queda fija y las tarjetas entran de a una a la grilla.
+      await page.locator('[data-distinct]').scrollIntoViewIfNeeded();
+      await expect(page.locator('[data-distinct]')).toHaveAttribute('data-start', /\d+/);
+      await scrollPinned(page, '[data-distinct]', 0.02);
+      expect(await opacity(3)).toBeLessThan(0.1);
+      expect(await offsetX(0)).toBeLessThan(-100); // la primera viene de la izquierda
+      expect(await offsetX(1)).toBeGreaterThan(100); // la segunda, de la derecha
+      await scrollPinned(page, '[data-distinct]', 0.4);
+      expect(await opacity(0)).toBeGreaterThan(0.95);
+      expect(await opacity(3)).toBeLessThan(0.1);
+      await scrollPinned(page, '[data-distinct]', 1);
+      for (let i = 0; i < 4; i++) {
+        await expect(cards.nth(i)).toBeInViewport();
+        expect(await opacity(i)).toBeGreaterThan(0.95);
+      }
+    } else {
+      // En celular van una debajo de otra (sin carrusel), y cada una entra al llegar.
+      // (Primero un movimiento, como haría una persona: ahí se arman las animaciones y la página toma su alto final.)
+      await page.mouse.move(20, 20);
+      await page.waitForTimeout(300);
+      for (let i = 0; i < 4; i++) {
+        await cards.nth(i).evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.2));
+        await expect.poll(() => opacity(i), { timeout: 4000 }).toBeGreaterThan(0.95);
+        await expect(cards.nth(i)).toBeInViewport();
+      }
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 

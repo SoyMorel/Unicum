@@ -1,12 +1,15 @@
 ---
-// "Lo que nos hace distintos": un carrusel que avanza de costado con el scroll (la sección queda fija mientras
-// tanto). Cada tarjeta entra "planchada": llega un poco grande y se asienta, con una franja de calor que se enciende.
-// Sin JavaScript o con "reducir movimiento", las tarjetas se ven en grilla.
+// "Lo que nos hace distintos": las tarjetas aparecen de a una con el scroll, cada una desde un lado distinto, y al
+// llegar se "estampan" (golpe de plancha y franja de calor). En compu la sección queda fija y se arma una grilla
+// de 2×2; en celular van una debajo de otra y cada una entra al llegar a la pantalla.
+// Sin JavaScript o con "reducir movimiento" se ven todas, quietas.
 import { titleParts } from '../../lib/ui/accent';
 
 interface Props { kicker: string; title: string; items: { title: string; text: string }[] }
 const { kicker, title, items } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+// De dónde viene cada tarjeta: izquierda, derecha, abajo a la izquierda, abajo a la derecha (y vuelve a empezar).
+const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
 ---
 <section class="distinct" data-distinct aria-labelledby="distinct-title">
   <header class="distinct__head">
@@ -15,40 +18,37 @@ const pad = (n: number) => String(n).padStart(2, '0');
       {titleParts(title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
     </h2>
   </header>
-  <div class="distinct__viewport">
-    <ol class="distinct__track" data-distinct-track>
-      {items.map((item, i) => (
-        <li class="distinct__card" data-distinct-card>
-          <span class="distinct__num" aria-hidden="true">{pad(i + 1)}</span>
+  <ol class="distinct__grid">
+    {items.map((item, i) => (
+      <li class="distinct__card" data-distinct-card data-from={FROM[i % FROM.length]}>
+        <span class="distinct__num" aria-hidden="true">{pad(i + 1)}</span>
+        <div class="distinct__body">
           <h3 class="distinct__card-title">{item.title}</h3>
           <p class="distinct__card-text">{item.text}</p>
-          <span class="distinct__heat" aria-hidden="true"></span>
-        </li>
-      ))}
-    </ol>
-  </div>
+        </div>
+        <span class="distinct__heat" aria-hidden="true"></span>
+      </li>
+    ))}
+  </ol>
 </section>
 
 <style>
   .distinct {
-    --pad: max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
     position: relative; min-height: 100vh; overflow: hidden;
-    /* minmax(0, 1fr): la fila de tarjetas es más ancha que la pantalla y no tiene que ensanchar la grilla. */
-    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: clamp(28px, 5vh, 56px);
-    padding: 12vh 0;
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: clamp(26px, 4.5vh, 48px);
+    padding: 10vh max(calc(var(--nav-w) + 60px), calc((100% - 1600px) / 2 + var(--nav-w) + 60px));
   }
-  .distinct__head { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 0 var(--pad); }
+  .distinct__head { display: grid; justify-items: center; gap: 10px; text-align: center; }
   .distinct__head .story__kicker { margin-right: -0.3em; }
   .distinct__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5.4rem); letter-spacing: 0.12em; margin-right: -0.12em; line-height: 0.95; }
-  .distinct__viewport { overflow: visible; }
-  .distinct__track {
-    list-style: none; margin: 0; display: flex; gap: clamp(18px, 2.4vw, 32px);
-    padding: 0 var(--pad); width: max-content;
+  .distinct__grid {
+    list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 1080px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px);
   }
   .distinct__card {
     position: relative; overflow: hidden; isolation: isolate;
-    width: min(78vw, 420px); min-height: clamp(260px, 42vh, 360px);
-    display: grid; align-content: start; gap: 14px; padding: clamp(26px, 3vw, 38px);
+    display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 2vw, 26px); align-items: start;
+    padding: clamp(22px, 2.6vw, 34px);
     border-radius: var(--radius-lg); border: 1px solid var(--border);
     background:
       radial-gradient(circle at 100% 0%, rgba(151, 59, 237, 0.28), transparent 55%),
@@ -56,8 +56,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     box-shadow: var(--shadow-card);
   }
-  .distinct__num { font-family: var(--font-display); font-size: clamp(3.4rem, 6vw, 5rem); line-height: 0.9; color: transparent; -webkit-text-stroke: 1.4px #d4b8ff; }
-  .distinct__card-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 2.6vw, 2.2rem); letter-spacing: 0.1em; }
+  .distinct__num { font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.4rem); line-height: 0.9; color: transparent; -webkit-text-stroke: 1.4px #d4b8ff; }
+  .distinct__body { display: grid; gap: 10px; }
+  .distinct__card-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 2.4vw, 2.1rem); letter-spacing: 0.1em; line-height: 1; }
   .distinct__card-text { font-family: var(--font-serif); color: rgba(255, 255, 255, 0.84); line-height: 1.6; }
   /* Franja de calor de la plancha: se enciende cuando la tarjeta se "estampa". */
   .distinct__heat {
@@ -66,15 +67,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     box-shadow: 0 0 24px rgba(255, 0, 102, 0.6);
     transform-origin: left; transform: scaleX(var(--heat, 1));
   }
-
-  /* Sin animación: las tarjetas en grilla, todas a la vista. */
-  :global(html:not(.js)) .distinct__track { width: auto; flex-wrap: wrap; justify-content: center; }
-  @media (prefers-reduced-motion: reduce) {
-    .distinct__track { width: auto; flex-wrap: wrap; justify-content: center; }
-  }
   @media (max-width: 900px) {
-    .distinct { --pad: var(--gutter); }
-    .distinct__card { min-height: 0; }
+    .distinct { padding: 12vh var(--gutter); align-content: start; }
+    .distinct__grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   }
 </style>
 
@@ -82,31 +77,48 @@ const pad = (n: number) => String(n).padStart(2, '0');
   import { gsap, initSmoothScroll, prefersReducedMotion, startOnEngage } from '../../lib/motion/setup';
 
   const section = document.querySelector<HTMLElement>('[data-distinct]');
-  const track = section?.querySelector<HTMLElement>('[data-distinct-track]');
-  if (section && track && !prefersReducedMotion()) {
+  if (section && !prefersReducedMotion()) {
     // Más abajo en la página: se arma cuando la persona empieza a moverse (carga más liviana).
     startOnEngage(() => {
       initSmoothScroll();
-      // Cuánto tiene que correrse la fila para que la última tarjeta quede a la vista.
-      const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-      const slide = gsap.to(track, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-          onRefresh: (st) => { section.dataset.start = String(Math.round(st.start)); section.dataset.run = String(Math.round(st.end - st.start)); },
-        },
+      const cards = [...section.querySelectorAll<HTMLElement>('[data-distinct-card]')];
+      // Punto de partida de cada tarjeta según de qué lado viene (en proporción al ancho y alto de la ventana).
+      const offset = (from: string, mobile: boolean) => {
+        const side = mobile ? 0.9 : 0.6;
+        return {
+          left: { x: -side, y: 0, r: -8 },
+          right: { x: side, y: 0, r: 8 },
+          'bottom-left': { x: mobile ? -side : -0.35, y: mobile ? 0.1 : 0.55, r: -5 },
+          'bottom-right': { x: mobile ? side : 0.35, y: mobile ? 0.1 : 0.55, r: 5 },
+        }[from] ?? { x: 0, y: 0.4, r: 0 };
+      };
+      // Llega volando, grande y apagada; se asienta con un golpe (la plancha) y se enciende la franja de calor.
+      const landing = (tl: gsap.core.Timeline, card: HTMLElement, at: number, mobile: boolean) => {
+        const o = offset(card.dataset.from ?? '', mobile);
+        tl.fromTo(card,
+          { x: () => o.x * window.innerWidth, y: () => o.y * window.innerHeight, rotation: o.r, scale: 1.12, opacity: 0, '--heat': 0 },
+          { x: 0, y: 0, rotation: 0, scale: 1.04, opacity: 1, duration: 1, ease: 'power3.out' }, at);
+        tl.to(card, { scale: 1, duration: 0.25, ease: 'power2.in' }, at + 1);
+        tl.to(card, { '--heat': 1, duration: 0.35, ease: 'power2.out' }, at + 1.05);
+      };
+
+      const mm = gsap.matchMedia();
+      // Compu: la sección queda fija y las cuatro entran de a una a la grilla.
+      mm.add('(min-width: 901px)', () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section, start: 'top top', end: '+=220%', pin: true, scrub: 0.6, invalidateOnRefresh: true,
+            onRefresh: (st) => { section.dataset.start = String(Math.round(st.start)); section.dataset.run = String(Math.round(st.end - st.start)); },
+          },
+        });
+        cards.forEach((card, i) => landing(tl, card, i * 1.4, false));
+        tl.to({}, { duration: 0.4 });
       });
-      // Cada tarjeta entra "planchada" al acercarse al centro.
-      section.querySelectorAll<HTMLElement>('[data-distinct-card]').forEach((card) => {
-        gsap.fromTo(card, { scale: 1.08, opacity: 0.45, '--heat': 0 }, {
-          scale: 1, opacity: 1, '--heat': 1, ease: 'power2.out',
-          scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left 92%', end: 'left 55%', scrub: true },
+      // Celular: una debajo de otra; cada una entra cuando llega a la pantalla.
+      mm.add('(max-width: 900px)', () => {
+        cards.forEach((card) => {
+          const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 55%', scrub: 0.5 } });
+          landing(tl, card, 0, true);
         });
       });
     });
