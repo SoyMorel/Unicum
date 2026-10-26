@@ -1,0 +1,192 @@
+---
+// Lista de pendientes para terminar el sitio. Solo existe en modo local (npm run dev): nunca se publica.
+// Los números salen de los datos reales del proyecto, así que se actualizan solos a medida que se completan.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalog } from '../lib/catalog';
+import { parseFaq } from '../lib/faq';
+import faqData from '../content/faq.json';
+import { titleParts } from '../lib/ui/accent';
+import '../styles/story.css';
+
+const catalog = getCatalog();
+const drafts = catalog.products.filter((p) => p.draft).length;
+const total = catalog.products.length;
+const garmentLabel = (id: string) => catalog.options.garments.find((g) => g.id === id)?.label ?? id;
+const unpriced = Object.entries(catalog.pricing).filter(([, e]) => e.base <= 0).map(([id]) => garmentLabel(id));
+const specialUnpriced = Object.entries(catalog.pricing).some(([, e]) => Object.values(e.special ?? {}).some((v) => v <= 0));
+const faq = parseFaq(faqData);
+const pendingFaq = faq.items.filter((i) => i.pending);
+
+// done: true/false si se puede saber solo mirando los datos; null si lo marcás vos con el tilde.
+type Item = { id: string; title: string; detail: string; status?: string; done: boolean | null; where?: string };
+const groups: { title: string; lead: string; items: Item[] }[] = [
+  {
+    title: 'Lo que necesito de *vos*',
+    lead: 'Sin estos datos conviene no publicar. Mandámelos por el chat como te salgan y yo los cargo.',
+    items: [
+      {
+        id: 'precios', title: 'Precios de cada prenda',
+        detail: 'El precio de cada tipo de prenda y cuánto más salen los talles especiales (hoy XXL y XXXL).',
+        status: unpriced.length ? `Sin precio: ${unpriced.join(', ')}` : specialUnpriced ? 'Faltan los talles especiales' : 'Cargados',
+        done: !unpriced.length && !specialUnpriced, where: 'src/data/pricing.json',
+      },
+      {
+        id: 'productos', title: 'Revisar los productos',
+        detail: 'La prenda y el color de cada producto los deduje mirando las fotos. Hay que confirmar que estén bien.',
+        status: drafts ? `${drafts} de ${total} por revisar` : `Los ${total} revisados`,
+        done: drafts === 0, where: 'src/content/products',
+      },
+      {
+        id: 'colores-talles', title: 'Colores y talles reales',
+        detail: 'Qué colores y qué talles hay de verdad en cada prenda.',
+        done: null, where: 'src/data/options.json',
+      },
+      {
+        id: 'faq', title: 'Responder las preguntas frecuentes',
+        detail: pendingFaq.length ? `Faltan: ${pendingFaq.map((i) => i.question).join(' · ')}` : 'Todas respondidas. Revisá igual que las demás estén bien.',
+        status: pendingFaq.length ? `${pendingFaq.length} sin responder` : 'Respondidas',
+        done: pendingFaq.length === 0, where: 'src/content/faq.json',
+      },
+      {
+        id: 'guia-talles', title: 'Guía de talles',
+        detail: 'Las medidas de cada talle, si las tenés (se suma a la pregunta de talles).',
+        done: null,
+      },
+      {
+        id: 'fotos-ideas', title: 'Fotos para "Sus ideas"',
+        detail: 'Fotos de gente usando las prendas y, de cada una, el mockup de la prenda.',
+        done: null,
+      },
+    ],
+  },
+  {
+    title: 'Lo que hago *yo*',
+    lead: 'Lo puedo ir haciendo mientras juntás los datos.',
+    items: [
+      { id: 'sus-ideas', title: 'Sección "Sus ideas"', detail: 'Testimonios: la foto de la persona con la prenda, al lado del mockup.', done: null },
+      { id: '404', title: 'Página de error con estilo UNICUM', detail: 'Para cuando alguien entra a una dirección que no existe, con un botón para volver al Shop.', done: null },
+      { id: 'compartir', title: 'Compartir y Google', detail: 'La imagen y el texto que aparecen al pasar un link por WhatsApp o Instagram, el mapa del sitio para Google y la dirección final de la página.', done: null },
+      { id: 'detalles', title: 'Detalles chicos', detail: 'Que el carrito abierto no deje "escapar" con el teclado, limpiar filtros inexistentes de la dirección, juntar productos repetidos del carrito y una ayuda para lectores de pantalla en el armador.', done: null },
+      { id: 'revision', title: 'Revisión final y unir todo', detail: 'Una revisión general del código con ojos nuevos y juntar todos los cambios en la versión principal.', done: null },
+    ],
+  },
+  {
+    title: 'Antes de *publicar*',
+    lead: 'Recién cuando vos digas.',
+    items: [
+      { id: 'celular', title: 'Probarla en tu celular', detail: 'Con el celular en el mismo wifi que la compu entrás con una dirección que te paso, sin publicar nada.', done: null },
+      { id: 'dominio', title: 'Elegir el dominio', detail: '¿El mismo que tenés hoy en Netlify?', done: null },
+      { id: 'publicar', title: 'Publicar', detail: 'Reemplazar el sitio viejo por este.', done: null },
+    ],
+  },
+];
+const all = groups.flatMap((g) => g.items);
+---
+<BaseLayout title="Pendientes" description="Lo que falta para terminar el sitio (solo en modo local).">
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="todo">
+    <header class="todo__head">
+      <p class="story__kicker">Solo en tu compu</p>
+      <h1 class="todo__title">Lo que <span class="story__accent">falta</span></h1>
+      <p class="todo__lead">Esta página no se publica nunca. Los números salen de los datos del proyecto: cuando algo se completa, se marca solo. Lo demás lo tildás vos (queda guardado en este navegador).</p>
+      <p class="todo__progress" data-todo-progress aria-live="polite"></p>
+      <div class="todo__bar" aria-hidden="true"><span data-todo-bar></span></div>
+    </header>
+
+    {groups.map((g) => (
+      <section class="todo__group">
+        <h2 class="todo__group-title">{titleParts(g.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+        <p class="todo__group-lead">{g.lead}</p>
+        <ul class="todo__list">
+          {g.items.map((item) => (
+            <li class="todo__item" data-todo-item data-done={item.done === null ? undefined : String(item.done)}>
+              <label class="todo__check">
+                <input type="checkbox" data-todo-id={item.id} checked={item.done === true} disabled={item.done !== null} />
+                <span class="todo__box" aria-hidden="true"></span>
+                <span class="todo__text">
+                  <strong class="todo__item-title">{item.title}</strong>
+                  <span class="todo__detail">{item.detail}</span>
+                  {(item.status || item.where) && (
+                    <span class="todo__meta">
+                      {item.status && <span class={`todo__badge${item.done ? ' todo__badge--ok' : ''}`}>{item.status}</span>}
+                      {item.where && <code class="todo__where">{item.where}</code>}
+                    </span>
+                  )}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</BaseLayout>
+
+<style>
+  .todo {
+    min-height: 100vh; display: grid; gap: 48px; align-content: start;
+    padding: 120px max(calc(var(--nav-w) + 60px), calc((100% - 1000px) / 2)) 96px;
+  }
+  .todo__head { display: grid; justify-items: center; gap: 14px; text-align: center; }
+  .todo__head .story__kicker { margin-right: -0.3em; }
+  .todo__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 8vw, 6rem); letter-spacing: 0.12em; margin-right: -0.12em; line-height: 0.95; }
+  .todo__lead { font-family: var(--font-serif); color: var(--color-muted); max-width: 52ch; }
+  .todo__progress { font-family: var(--font-display); letter-spacing: 0.2em; font-size: 1.1rem; }
+  .todo__bar { width: min(420px, 100%); height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .todo__bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9a4ff, #973bed, #007cff, #ff4fa3); transition: width 0.5s var(--ease-out); }
+
+  .todo__group { display: grid; gap: 14px; }
+  .todo__group-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: 0.1em; }
+  .todo__group-lead { font-family: var(--font-serif); color: var(--color-muted); }
+  .todo__list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+  .todo__item {
+    border-radius: var(--radius-lg); border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    transition: border-color 0.3s ease, opacity 0.3s ease;
+  }
+  .todo__item:has(input:checked) { border-color: rgba(0, 218, 114, 0.45); opacity: 0.7; }
+  .todo__check { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 20px 24px; cursor: pointer; }
+  .todo__check:has(input:disabled) { cursor: default; }
+  .todo__check input { position: absolute; opacity: 0; pointer-events: none; }
+  .todo__box {
+    width: 26px; height: 26px; margin-top: 2px; border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.45);
+    display: grid; place-items: center; transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .todo__check input:focus-visible + .todo__box { outline: 2px solid #b66fff; outline-offset: 3px; }
+  .todo__check input:checked + .todo__box { background: linear-gradient(135deg, #00da72, #007cff); border-color: transparent; }
+  .todo__check input:checked + .todo__box::after { content: "✓"; color: #fff; font-weight: 700; font-size: 0.95rem; }
+  .todo__text { display: grid; gap: 6px; }
+  .todo__item-title { font-family: var(--font-body); font-weight: 700; font-size: 1.08rem; }
+  .todo__item:has(input:checked) .todo__item-title { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.5); }
+  .todo__detail { font-family: var(--font-serif); color: rgba(255, 255, 255, 0.82); line-height: 1.55; }
+  .todo__meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .todo__badge { padding: 3px 12px; border-radius: 99px; font-size: 0.82rem; border: 1px dashed #ffc800; color: #ffe38a; background: rgba(255, 200, 0, 0.08); }
+  .todo__badge--ok { border: 1px solid rgba(0, 218, 114, 0.6); color: #8ff0c0; background: rgba(0, 218, 114, 0.1); }
+  .todo__where { font-size: 0.78rem; color: var(--color-muted); background: rgba(255, 255, 255, 0.06); padding: 3px 8px; border-radius: 6px; }
+  @media (max-width: 900px) { .todo { padding: 110px var(--gutter) 64px; } }
+</style>
+
+<script define:vars={{ count: all.length }}>
+  // Los tildes que ponés vos quedan guardados en este navegador.
+  const KEY = 'unicum:pendientes';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* modo privado */ }
+  const boxes = [...document.querySelectorAll('[data-todo-id]')];
+  const progress = document.querySelector('[data-todo-progress]');
+  const bar = document.querySelector('[data-todo-bar]');
+  function update() {
+    const done = boxes.filter((b) => b.checked).length;
+    progress.textContent = `${done} de ${count} listos`;
+    bar.style.width = `${(done / count) * 100}%`;
+  }
+  for (const box of boxes) {
+    if (!box.disabled && saved[box.dataset.todoId]) box.checked = true;
+    box.addEventListener('change', () => {
+      saved[box.dataset.todoId] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* modo privado */ }
+      update();
+    });
+  }
+  update();
+</script>

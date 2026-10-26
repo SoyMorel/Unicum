@@ -24,8 +24,18 @@ const removeUnusedOriginals = () => ({
   },
 });
 
+// Página de pendientes (/pendientes): solo existe con "npm run dev", nunca en el sitio publicado.
+const devOnlyPages = () => ({
+  name: 'unicum:dev-only-pages',
+  hooks: {
+    'astro:config:setup': ({ command, injectRoute }) => {
+      if (command === 'dev') injectRoute({ pattern: '/pendientes', entrypoint: './src/dev/pendientes.astro' });
+    },
+  },
+});
+
 export default defineConfig({
-  integrations: [react(), removeUnusedOriginals()],
+  integrations: [react(), removeUnusedOriginals(), devOnlyPages()],
   server: { port: 4321 },
   // El CSS es chico: va dentro del HTML y no bloquea el primer pintado.
   build: { inlineStylesheets: 'always' },
