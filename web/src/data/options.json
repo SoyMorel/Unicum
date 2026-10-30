@@ -8,48 +8,35 @@
         "negro",
         "blanco"
       ],
-      "defaultSizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL",
-        "XXXL"
-      ],
       "customizable": true
     },
     {
-      "id": "buzo",
-      "label": "Buzo",
-      "plural": "Buzos",
+      "id": "canguro",
+      "label": "Canguro",
+      "plural": "Canguros",
       "defaultColors": [
         "negro",
         "gris"
       ],
-      "defaultSizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL",
-        "XXXL"
-      ],
       "customizable": true
     },
     {
-      "id": "pantalon",
-      "label": "Jogger",
-      "plural": "Joggers",
+      "id": "jogging",
+      "label": "Jogging",
+      "plural": "Joggings",
       "defaultColors": [
         "negro"
       ],
-      "defaultSizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ]
+      "customizable": false
+    },
+    {
+      "id": "buzo-cuello",
+      "label": "Buzo cuello redondo",
+      "plural": "Buzos",
+      "defaultColors": [
+        "negro"
+      ],
+      "customizable": true
     },
     {
       "id": "musculosa",
@@ -59,48 +46,32 @@
         "negro",
         "blanco"
       ],
-      "defaultSizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "customizable": true
-    },
-    {
-      "id": "conjunto",
-      "label": "Conjunto",
-      "plural": "Conjuntos",
-      "defaultColors": [
-        "negro"
-      ],
-      "defaultSizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ]
-    },
-    {
-      "id": "buzo-bebe",
-      "label": "Buzo bebé",
-      "plural": "Bebés",
-      "defaultColors": [
-        "negro"
-      ],
-      "defaultSizes": [
-        "6-12M",
-        "12-18M",
-        "18-24M",
-        "2",
-        "3",
-        "4"
-      ],
       "customizable": true
     }
   ],
+  "sizeSets": {
+    "adulto": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "especial": [
+      "6",
+      "8",
+      "10"
+    ],
+    "nino": [
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16"
+    ]
+  },
   "colors": [
     {
       "id": "negro",

@@ -27,3 +27,31 @@ test('la card no muestra el tipo de prenda ni el código', async ({ page }) => {
   await expect(head).not.toContainText(/Remera/i);
   await expect(head).not.toContainText('SCA-');
 });
+
+test('la versión (clásica, premium, niño…) cambia el precio y los talles, y viaja en el mensaje', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/?prenda=canguro');
+  const card = page.locator('li[data-garment="canguro"]:not([hidden]) .pcard').first();
+  await waitHydrated(card);
+  await card.hover();
+  const price = card.locator('.pcard__price');
+  const size = (text: string) => card.locator('label.chip').filter({ hasText: new RegExp(`^${text}$`) });
+  await expect(price).toHaveText('$30.000'); // línea clásica
+  await card.locator('[data-version]').selectOption({ label: 'Premium adulto · $40.000' });
+  await expect(price).toHaveText('$40.000');
+  await size('8').click(); // talle especial
+  await expect(price).toHaveText('$53.500');
+  await card.locator('[data-version]').selectOption({ label: 'Premium niño · $32.000' });
+  await expect(price).toHaveText('$32.000');
+  await expect(size('XL')).toHaveCount(0);
+  await expect(size('12')).toHaveCount(1);
+  await card.locator('[data-version]').selectOption({ label: 'Premium adulto · $40.000' });
+  await size('L').click();
+  await card.getByRole('button', { name: 'Agregar al carrito' }).click();
+  await page.locator('[data-cart-button]').click();
+  await expect(page.locator('[data-cart-line]')).toContainText('Premium adulto');
+  await page.locator('[data-cart-send]').click();
+  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  const text = decodeURIComponent(opened[0].split('?text=')[1]);
+  expect(text).toMatch(/• Canguro premium adulto · Edición .+ N° \d+, color \w+, talle L ×1, \$40\.000/);
+});

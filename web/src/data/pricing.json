@@ -1,8 +1,114 @@
 {
-  "remera": { "base": 0, "special": { "XXL": 0, "XXXL": 0 } },
-  "buzo": { "base": 0, "special": { "XXL": 0, "XXXL": 0 } },
-  "pantalon": { "base": 0 },
-  "musculosa": { "base": 0 },
-  "conjunto": { "base": 0 },
-  "buzo-bebe": { "base": 0 }
+  "canguro": {
+    "versions": [
+      {
+        "id": "clasico",
+        "label": "Línea clásica",
+        "price": 30000,
+        "sizes": "adulto"
+      },
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "price": 40000,
+        "sizes": "adulto",
+        "special": {
+          "sizes": "especial",
+          "price": 53500
+        }
+      },
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "price": 32000,
+        "sizes": "nino"
+      },
+      {
+        "id": "cierre",
+        "label": "Con cierre adulto",
+        "price": 41500,
+        "sizes": "adulto"
+      },
+      {
+        "id": "cierre-nino",
+        "label": "Con cierre niño",
+        "price": 35000,
+        "sizes": "nino"
+      }
+    ]
+  },
+  "remera": {
+    "versions": [
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "price": 22000,
+        "sizes": "adulto",
+        "special": {
+          "sizes": "especial",
+          "price": 25000
+        }
+      },
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "price": 15000,
+        "sizes": "nino"
+      },
+      {
+        "id": "oversize",
+        "label": "Oversize",
+        "price": 20000,
+        "sizes": "adulto"
+      }
+    ]
+  },
+  "jogging": {
+    "versions": [
+      {
+        "id": "adulto",
+        "label": "Adulto",
+        "price": 36000,
+        "sizes": "adulto"
+      },
+      {
+        "id": "nino",
+        "label": "Niño",
+        "price": 26000,
+        "sizes": "nino"
+      }
+    ]
+  },
+  "buzo-cuello": {
+    "versions": [
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "price": 24000,
+        "sizes": "nino"
+      },
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "price": 35000,
+        "sizes": "adulto"
+      }
+    ]
+  },
+  "musculosa": {
+    "versions": [
+      {
+        "id": "adulto",
+        "label": "Adulto",
+        "price": 20000,
+        "sizes": "adulto"
+      },
+      {
+        "id": "nino",
+        "label": "Niño",
+        "price": 16000,
+        "sizes": "nino"
+      }
+    ]
+  }
 }

@@ -4,6 +4,7 @@ import type { Order } from './types';
 
 const lower = (s: string) => s.toLocaleLowerCase('es-AR');
 const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase('es-AR') + s.slice(1);
+const sizeLabel = (size: string, special: boolean) => (special ? `${size} (especial)` : size);
 
 type MessageOptions = {
   greeting?: string;
@@ -18,14 +19,14 @@ export function buildMessage(order: Order, { greeting = 'Hola Unicum!', baseUrl 
   const showPrices = order.items.length > 0 && order.items.every((i) => i.unitPrice > 0);
   for (const i of order.items) {
     const price = showPrices ? `, ${formatPrice(i.unitPrice * i.qty)}` : '';
-    lines.push(`• ${i.garment} · ${i.edition} N° ${i.model}, color ${lower(i.color)}, talle ${i.size} ×${i.qty}${price}`);
+    lines.push(`• ${i.garment} ${lower(i.version)} · ${i.edition} N° ${i.model}, color ${lower(i.color)}, talle ${sizeLabel(i.size, i.special)} ×${i.qty}${price}`);
     if (baseUrl) lines.push(`  Ver foto: ${baseUrl}${productPath(i.productId)}`);
   }
 
   if (order.custom.length) {
     lines.push('Diseños personalizados:');
     for (const c of order.custom) {
-      lines.push(`• ${capitalize(c.garment)}, color ${lower(c.color)}, talle ${c.size} ×${c.qty}, estampa: ${c.zones.map(lower).join(' + ')}`);
+      lines.push(`• ${capitalize(c.garment)} ${lower(c.version)}, color ${lower(c.color)}, talle ${sizeLabel(c.size, c.special)} ×${c.qty}, estampa: ${c.zones.map(lower).join(' + ')}`);
       if (c.notes) lines.push(`  Notas: ${c.notes}`);
     }
   }

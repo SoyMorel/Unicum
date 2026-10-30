@@ -5,9 +5,10 @@ function base(): RawCatalog {
   return {
     editions: [{ slug: 'scaloneta', name: 'Edición Scaloneta', tagline: 't', description: 'd', order: 1 }],
     products: [{ id: 'scaloneta-05', edition: 'scaloneta', name: 'Dibu', garment: 'remera', images: ['scaloneta/5.png'] }],
-    pricing: { remera: { base: 30000 } },
+    pricing: { remera: { versions: [{ id: 'premium', label: 'Premium adulto', price: 22000, sizes: 'adulto' }] } },
     options: {
-      garments: [{ id: 'remera', label: 'Remera', plural: 'Remeras', defaultColors: ['negro'], defaultSizes: ['M'] }],
+      garments: [{ id: 'remera', label: 'Remera', plural: 'Remeras', defaultColors: ['negro'] }],
+      sizeSets: { adulto: ['M'] },
       colors: [{ id: 'negro', label: 'Negro', hex: '#0b0b0b' }],
       printZones: [{ id: 'frente', label: 'Frente' }],
     },
@@ -69,6 +70,14 @@ describe('validateCatalog', () => {
       { id: 'scalonetita-05', edition: 'scalonetita', garment: 'remera', images: ['b.png'] },
     ];
     expect(errorOf(() => validateCatalog(raw))).toContain('código repetido "SCA-05"');
+  });
+
+  it('cada versión tiene que usar un grupo de talles que exista en options.json', () => {
+    const raw = base();
+    raw.pricing = { remera: { versions: [{ id: 'premium', label: 'Premium', price: 22000, sizes: 'gigante', special: { sizes: 'otro', price: 1 } }] } };
+    const message = errorOf(() => validateCatalog(raw));
+    expect(message).toContain('grupo de talles "gigante"');
+    expect(message).toContain('grupo de talles "otro"');
   });
 
   it('exige precio para cada prenda usada', () => {

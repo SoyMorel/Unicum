@@ -20,12 +20,12 @@ const SHAPES: Record<string, { body: string; front?: string[]; back?: string[] }
   musculosa: {
     body: 'M74 12 Q80 52 100 54 Q120 52 126 12 L142 16 Q140 62 152 84 L152 204 L48 204 L48 84 Q60 62 58 16 Z',
   },
-  buzo: {
+  canguro: {
     body: 'M64 32 Q70 6 100 4 Q130 6 136 32 L176 58 L194 178 L170 184 L152 94 L150 204 L50 204 L48 94 L30 184 L6 178 L24 58 Z',
     front: ['M78 34 Q100 62 122 34', 'M70 152 L130 152 L140 190 L60 190 Z', 'M94 58 L94 84', 'M106 58 L106 84'],
     back: ['M76 32 Q100 78 124 32'],
   },
-  'buzo-bebe': {
+  'buzo-cuello': {
     body: 'M68 40 L88 32 Q100 44 112 32 L132 40 L166 66 L178 170 L158 174 L146 102 L144 196 L56 196 L54 102 L42 174 L22 170 L34 66 Z',
     front: ['M88 32 Q100 50 112 32'],
     back: ['M88 32 Q100 40 112 32'],

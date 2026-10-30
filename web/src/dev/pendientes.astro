@@ -2,7 +2,7 @@
 // Lista de pendientes para terminar el sitio. Solo existe en modo local (npm run dev): nunca se publica.
 // Los números salen de los datos reales del proyecto, así que se actualizan solos a medida que se completan.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCatalog } from '../lib/catalog';
+import { getCatalog, hasMissingPrice } from '../lib/catalog';
 import { parseFaq } from '../lib/faq';
 import faqData from '../content/faq.json';
 import { titleParts } from '../lib/ui/accent';
@@ -12,8 +12,7 @@ const catalog = getCatalog();
 const drafts = catalog.products.filter((p) => p.draft).length;
 const total = catalog.products.length;
 const garmentLabel = (id: string) => catalog.options.garments.find((g) => g.id === id)?.label ?? id;
-const unpriced = Object.entries(catalog.pricing).filter(([, e]) => e.base <= 0).map(([id]) => garmentLabel(id));
-const specialUnpriced = Object.entries(catalog.pricing).some(([, e]) => Object.values(e.special ?? {}).some((v) => v <= 0));
+const unpriced = catalog.options.garments.filter((g) => hasMissingPrice(catalog, g.id)).map((g) => g.label);
 const faq = parseFaq(faqData);
 const pendingFaq = faq.items.filter((i) => i.pending);
 const site = catalog.site;
@@ -27,15 +26,20 @@ const groups: { title: string; lead: string; items: Item[] }[] = [
     items: [
       {
         id: 'precios', title: 'Precios de cada prenda',
-        detail: 'El precio de cada tipo de prenda y cuánto más salen los talles especiales (hoy XXL y XXXL).',
-        status: unpriced.length ? `Sin precio: ${unpriced.join(', ')}` : specialUnpriced ? 'Faltan los talles especiales' : 'Cargados',
-        done: !unpriced.length && !specialUnpriced, where: 'src/data/pricing.json',
+        detail: 'El precio de cada versión de cada prenda (clásica, premium, niño…) y de los talles especiales.',
+        status: unpriced.length ? `Sin precio: ${unpriced.join(', ')}` : 'Cargados',
+        done: !unpriced.length, where: 'src/data/pricing.json',
       },
       {
         id: 'productos', title: 'Revisar los productos',
         detail: 'La prenda y el color de cada producto los deduje mirando las fotos. Hay que confirmar que estén bien.',
         status: drafts ? `${drafts} de ${total} por revisar` : `Los ${total} revisados`,
         done: drafts === 0, where: 'src/content/products',
+      },
+      {
+        id: 'talles-nino', title: 'Talles de niño',
+        detail: `Cargué provisoriamente: ${catalog.options.sizeSets.nino?.join(', ') ?? '—'}. Confirmá cuáles se hacen de verdad.`,
+        done: null, where: 'src/data/options.json → "sizeSets" → "nino"',
       },
       {
         id: 'colores-talles', title: 'Colores y talles reales',

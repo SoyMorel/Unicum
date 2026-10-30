@@ -1,22 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { resolveOptions, isAvailable, isColorAvailable, firstAvailable } from '../../src/lib/stock';
+import { productColors, isAvailable, isColorAvailable, firstAvailable } from '../../src/lib/stock';
 import type { Options } from '../../src/lib/schema';
 
 const options = {
-  garments: [{ id: 'remera', label: 'Remera', plural: 'Remeras', defaultColors: ['negro', 'blanco'], defaultSizes: ['S', 'M', 'L'] }],
+  garments: [{ id: 'remera', label: 'Remera', plural: 'Remeras', defaultColors: ['negro', 'blanco'] }],
   colors: [],
   printZones: [],
 } as unknown as Options;
 
-describe('resolveOptions', () => {
-  it('usa los valores por defecto de la prenda', () => {
-    expect(resolveOptions({ garment: 'remera' }, options)).toEqual({ colors: ['negro', 'blanco'], sizes: ['S', 'M', 'L'] });
+describe('productColors', () => {
+  it('usa los colores por defecto de la prenda', () => {
+    expect(productColors({ garment: 'remera' }, options)).toEqual(['negro', 'blanco']);
   });
   it('los del producto ganan', () => {
-    expect(resolveOptions({ garment: 'remera', colors: ['negro'], sizes: ['XL'] }, options)).toEqual({ colors: ['negro'], sizes: ['XL'] });
+    expect(productColors({ garment: 'remera', colors: ['negro'] }, options)).toEqual(['negro']);
   });
-  it('prenda desconocida devuelve listas vacías', () => {
-    expect(resolveOptions({ garment: 'otra' }, options)).toEqual({ colors: [], sizes: [] });
+  it('prenda desconocida devuelve una lista vacía', () => {
+    expect(productColors({ garment: 'otra' }, options)).toEqual([]);
   });
 });
 

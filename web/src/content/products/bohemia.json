@@ -2,7 +2,7 @@
   {
     "id": "bohemia-01",
     "edition": "bohemia",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "azul"
     ],
@@ -14,7 +14,7 @@
   {
     "id": "bohemia-02",
     "edition": "bohemia",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "negro"
     ],
@@ -26,7 +26,7 @@
   {
     "id": "bohemia-03",
     "edition": "bohemia",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "azul"
     ],
@@ -74,7 +74,7 @@
   {
     "id": "bohemia-07",
     "edition": "bohemia",
-    "garment": "pantalon",
+    "garment": "jogging",
     "colors": [
       "gris"
     ],
@@ -86,7 +86,7 @@
   {
     "id": "bohemia-08",
     "edition": "bohemia",
-    "garment": "pantalon",
+    "garment": "jogging",
     "colors": [
       "azul-marino"
     ],

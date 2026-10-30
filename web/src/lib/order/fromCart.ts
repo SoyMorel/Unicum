@@ -1,6 +1,6 @@
 import { isCustomLine, lineKey, type CartLine, type CatalogLine, type CustomLine } from '../cart/cart';
-import { unitPrice } from '../pricing';
-import type { Pricing, Variant } from '../schema';
+import { findVersion, isSpecialSize, versionPrice, versionSizes, type PriceVersion } from '../pricing';
+import type { Variant } from '../schema';
 import { isAvailable } from '../stock';
 import type { CustomItem, Order, OrderItem } from './types';
 
@@ -12,16 +12,15 @@ export type CartProduct = {
   garmentLabel: string;
   thumb: string;
   colors: string[];
-  sizes: string[];
+  // Las versiones de su prenda, con talles y precios ya resueltos.
+  versions: PriceVersion[];
   variants?: Variant[];
-  priceOverride?: number;
 };
 
-export type CustomGarment = { label: string; colors: string[]; sizes: string[]; price: number };
+export type CustomGarment = { label: string; colors: string[]; versions: PriceVersion[] };
 
 export type CartLookup = {
   products: Record<string, CartProduct>;
-  pricing: Pricing;
   colorLabels: Record<string, string>;
   colorHex: Record<string, string>;
   custom: { garments: Record<string, CustomGarment>; zoneLabels: Record<string, string> };
@@ -31,11 +30,12 @@ export type ResolvedLine = OrderItem & { key: string; thumb: string };
 export type ResolvedCustom = CustomItem & { key: string; line: CustomLine };
 
 // Precios y disponibilidad salen siempre de los datos actuales, nunca de lo guardado:
-// una línea cuyo producto, color, talle o stock ya no existe se descarta.
+// una línea cuyo producto, versión, color, talle o stock ya no existe se descarta.
 export function resolveLine(line: CatalogLine, lookup: CartLookup): ResolvedLine | null {
   const product = lookup.products[line.productId];
   if (!product) return null;
-  if (!product.colors.includes(line.color) || !product.sizes.includes(line.size)) return null;
+  const version = findVersion(product.versions, line.version);
+  if (!version || !product.colors.includes(line.color) || !versionSizes(version).includes(line.size)) return null;
   if (!isAvailable(product, line.color, line.size)) return null;
   return {
     key: lineKey(line),
@@ -45,29 +45,34 @@ export function resolveLine(line: CatalogLine, lookup: CartLookup): ResolvedLine
     model: product.model,
     edition: product.editionName,
     garment: product.garmentLabel,
+    version: version.label,
     color: lookup.colorLabels[line.color] ?? line.color,
     size: line.size,
+    special: isSpecialSize(version, line.size),
     qty: line.qty,
-    unitPrice: unitPrice(lookup.pricing[product.garment], line.size, product.priceOverride),
+    unitPrice: versionPrice(version, line.size),
   };
 }
 
-// Lo mismo para un diseño: se descarta si la prenda dejó de personalizarse o cambió color, talle o zona.
+// Lo mismo para un diseño: se descarta si la prenda dejó de personalizarse o cambió versión, color, talle o zona.
 export function resolveCustomLine(line: CustomLine, lookup: CartLookup): ResolvedCustom | null {
   const garment = lookup.custom.garments[line.garment];
-  if (!garment || !garment.colors.includes(line.color) || !garment.sizes.includes(line.size)) return null;
+  const version = garment && findVersion(garment.versions, line.version);
+  if (!garment || !version || !garment.colors.includes(line.color) || !versionSizes(version).includes(line.size)) return null;
   const zones = line.zones.map((z) => lookup.custom.zoneLabels[z]);
   if (!zones.length || zones.some((z) => !z)) return null;
   return {
     key: lineKey(line),
     line,
     garment: garment.label,
+    version: version.label,
     color: lookup.colorLabels[line.color] ?? line.color,
     size: line.size,
+    special: isSpecialSize(version, line.size),
     zones,
     ...(line.notes ? { notes: line.notes } : {}),
     qty: line.qty,
-    startingPrice: garment.price,
+    startingPrice: versionPrice(version, line.size),
   };
 }
 

@@ -1,7 +1,8 @@
-// Un producto del Shop. (Los carritos guardados antes de los diseños no tienen "kind").
-export type CatalogLine = { kind?: 'catalog'; productId: string; color: string; size: string; qty: number };
-// Un diseño personalizado armado en "Personalizá" (ids de options.json).
-export type CustomLine = { kind: 'custom'; garment: string; color: string; size: string; zones: string[]; notes?: string; qty: number };
+// Un producto del Shop. version: la elegida (línea clásica, premium, niño…), id de pricing.json.
+// (Los carritos guardados antes de los diseños no tienen "kind", y los de antes de las versiones no tienen "version".)
+export type CatalogLine = { kind?: 'catalog'; productId: string; version?: string; color: string; size: string; qty: number };
+// Un diseño personalizado armado en "Personalizá" (ids de options.json y pricing.json).
+export type CustomLine = { kind: 'custom'; garment: string; version?: string; color: string; size: string; zones: string[]; notes?: string; qty: number };
 export type CartLine = CatalogLine | CustomLine;
 
 export const MAX_QTY = 99;
@@ -14,8 +15,8 @@ const clampQty = (qty: number) => Math.min(MAX_QTY, qty);
 // Dos líneas con la misma clave son el mismo ítem: se suman.
 export const lineKey = (line: CartLine) =>
   isCustomLine(line)
-    ? `custom|${line.garment}|${line.color}|${line.size}|${[...line.zones].sort().join('+')}|${line.notes ?? ''}`
-    : `${line.productId}|${line.color}|${line.size}`;
+    ? `custom|${line.garment}|${line.version ?? ''}|${line.color}|${line.size}|${[...line.zones].sort().join('+')}|${line.notes ?? ''}`
+    : `${line.productId}|${line.version ?? ''}|${line.color}|${line.size}`;
 
 export function addLine(lines: CartLine[], line: CartLine): CartLine[] {
   const key = lineKey(line);
@@ -47,6 +48,7 @@ const isLine = (v: unknown): v is CartLine => {
   if (!v || typeof v !== 'object') return false;
   const l = v as Record<string, unknown>;
   if (!isQty(l.qty) || !isStr(l.color) || !isStr(l.size)) return false;
+  if (l.version !== undefined && !isStr(l.version)) return false;
   if (l.kind === 'custom') {
     return isStr(l.garment) && Array.isArray(l.zones) && l.zones.length > 0 && l.zones.every(isStr)
       && (l.notes === undefined || (isStr(l.notes) && l.notes.length <= MAX_NOTES));

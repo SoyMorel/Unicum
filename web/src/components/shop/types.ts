@@ -1,5 +1,6 @@
 import type { ResponsiveImage } from '../../lib/images';
-import type { ColorOption, PriceEntry, Variant } from '../../lib/schema';
+import type { PriceVersion } from '../../lib/pricing';
+import type { ColorOption, Variant } from '../../lib/schema';
 
 export type CardProduct = {
   id: string;
@@ -10,9 +11,8 @@ export type CardProduct = {
   garmentLabel: string;
   image: ResponsiveImage;
   colors: ColorOption[];
-  sizes: string[];
+  // Versiones de la prenda (línea clásica, premium, niño…), con sus talles y precios.
+  versions: PriceVersion[];
   variants?: Variant[];
-  priceOverride?: number;
-  price: PriceEntry | undefined;
   eager: boolean;
 };

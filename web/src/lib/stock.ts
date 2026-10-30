@@ -2,15 +2,9 @@ import type { Options, Product } from './schema';
 
 type StockInfo = Pick<Product, 'variants'>;
 
-export function resolveOptions(
-  product: Pick<Product, 'garment'> & Partial<Pick<Product, 'colors' | 'sizes'>>,
-  options: Options,
-): { colors: string[]; sizes: string[] } {
-  const garment = options.garments.find((g) => g.id === product.garment);
-  return {
-    colors: product.colors ?? garment?.defaultColors ?? [],
-    sizes: product.sizes ?? garment?.defaultSizes ?? [],
-  };
+// Colores en que se ofrece el producto: los propios o los de su prenda. (Los talles salen de la versión elegida.)
+export function productColors(product: Pick<Product, 'garment'> & Partial<Pick<Product, 'colors'>>, options: Options): string[] {
+  return product.colors ?? options.garments.find((g) => g.id === product.garment)?.defaultColors ?? [];
 }
 
 // Sin variantes cargadas = todo disponible.

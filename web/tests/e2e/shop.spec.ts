@@ -9,13 +9,13 @@ test('muestra una sección por edición', async ({ page }) => {
   await expect(page.locator('[data-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('filtrar por buzos deja solo buzos y actualiza la URL', async ({ page }) => {
+test('filtrar por canguros deja solo canguros y actualiza la URL', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-filter="buzo"]').click();
-  await expect(page).toHaveURL(/\?prenda=buzo$/);
+  await page.locator('[data-filter="canguro"]').click();
+  await expect(page).toHaveURL(/\?prenda=canguro$/);
   const garments = await page.locator('li[data-garment]:not([hidden])').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.garment));
   expect(garments.length).toBeGreaterThan(0);
-  expect(new Set(garments)).toEqual(new Set(['buzo']));
+  expect(new Set(garments)).toEqual(new Set(['canguro']));
   await page.locator('[data-filter="all"]').click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('li[data-garment][hidden]')).toHaveCount(0);

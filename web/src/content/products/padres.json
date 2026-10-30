@@ -2,7 +2,7 @@
   {
     "id": "padres-01",
     "edition": "padres",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "beige"
     ],
@@ -14,7 +14,7 @@
   {
     "id": "padres-02",
     "edition": "padres",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "azul"
     ],
@@ -26,7 +26,7 @@
   {
     "id": "padres-03",
     "edition": "padres",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "celeste"
     ],
@@ -38,7 +38,7 @@
   {
     "id": "padres-04",
     "edition": "padres",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "beige"
     ],
@@ -50,7 +50,7 @@
   {
     "id": "padres-05",
     "edition": "padres",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "azul"
     ],
@@ -62,7 +62,7 @@
   {
     "id": "padres-06",
     "edition": "padres",
-    "garment": "buzo",
+    "garment": "canguro",
     "colors": [
       "azul"
     ],

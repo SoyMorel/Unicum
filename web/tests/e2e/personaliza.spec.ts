@@ -65,7 +65,8 @@ const sentMessage = async (page: Page) => {
 
 test('el diseño va al carrito y sale en el mensaje de WhatsApp', async ({ page }) => {
   const b = await openBuilder(page);
-  await option(b, 'Buzo').click();
+  await option(b, 'Canguro').click();
+  await b.locator('[data-version]').selectOption({ label: 'Premium adulto · desde $40.000' });
   await option(b, 'L').click();
   await option(b, 'Espalda').click(); // "Frente" viene marcado
   await b.getByLabel(/Contanos tu idea/).fill('Letras doradas');
@@ -76,7 +77,7 @@ test('el diseño va al carrito y sale en el mensaje de WhatsApp', async ({ page 
   await expect(page.locator('[data-cart-line]')).toContainText('Letras doradas');
   await page.keyboard.press('Escape');
   expect(await sentMessage(page)).toBe(
-    'Hola Unicum! Quiero consultar por:\nDiseños personalizados:\n• Buzo, color negro, talle L ×1, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi diseño en PNG por acá.',
+    'Hola Unicum! Quiero consultar por:\nDiseños personalizados:\n• Canguro premium adulto, color negro, talle L ×1, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi diseño en PNG por acá.',
   );
 });
 
@@ -91,8 +92,8 @@ test('un producto del Shop y un diseño viajan en el mismo mensaje', async ({ pa
   await b.getByRole('button', { name: 'Agregar al carrito' }).click();
   await expect(page.locator('[data-cart-count]')).toHaveText('2');
   const text = await sentMessage(page);
-  expect(text).toContain('• Remera · Edición Scaloneta N° 03');
-  expect(text).toContain('Diseños personalizados:\n• Remera, color negro, talle M ×1, estampa: frente');
+  expect(text).toContain('• Remera premium adulto · Edición Scaloneta N° 03');
+  expect(text).toContain('Diseños personalizados:\n• Remera premium adulto, color negro, talle M ×1, estampa: frente');
 });
 
 test('sin zona de estampa no se puede agregar', async ({ page }) => {
@@ -104,9 +105,9 @@ test('sin zona de estampa no se puede agregar', async ({ page }) => {
 
 test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page }) => {
   const b = await openBuilder(page);
-  await option(b, 'Buzo').click();
+  await option(b, 'Canguro').click();
   await option(b, 'Gris').click();
-  await option(b, 'Buzo bebé').click(); // no tiene gris ni talles de adulto
+  await option(b, 'Buzo cuello redondo').click(); // no tiene gris, y arranca en la versión niño
   await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
   await expect(b.getByRole('button', { name: 'Agregar al carrito' })).toBeEnabled();
 });

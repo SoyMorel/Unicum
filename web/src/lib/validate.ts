@@ -3,7 +3,8 @@ import {
   editionSchema, optionsSchema, pricingSchema, productSchema, siteSchema,
   type Catalog, type Edition, type Product,
 } from './schema';
-import { resolveOptions } from './stock';
+import { productColors } from './stock';
+import { resolveVersions, versionSizes } from './pricing';
 import { productCode } from './product';
 
 export type RawCatalog = {
@@ -63,13 +64,26 @@ export function validateCatalog(raw: RawCatalog, imageExists: (path: string) => 
       continue;
     }
     if (pricing && !pricing[p.garment]) issues.push(`${where}: la prenda "${p.garment}" está sin precio en pricing.json`);
-    const { colors, sizes } = resolveOptions(p, options);
+    const colors = productColors(p, options);
+    // Talles posibles del producto: los de todas las versiones de su prenda.
+    const sizes = pricing ? resolveVersions(pricing, options, p.garment).flatMap(versionSizes) : [];
     for (const c of colors) {
       if (!options.colors.some((x) => x.id === c)) issues.push(`${where}: el color "${c}" no está en options.json`);
     }
     for (const v of p.variants ?? []) {
       if (!colors.includes(v.color)) issues.push(`${where}: variante con color "${v.color}" que el producto no ofrece`);
       if (!sizes.includes(v.size)) issues.push(`${where}: variante con talle "${v.size}" que el producto no ofrece`);
+    }
+  }
+
+  // Cada versión de pricing.json usa grupos de talles que tienen que existir en options.json.
+  if (options && pricing) {
+    for (const [garment, entry] of Object.entries(pricing)) {
+      for (const v of entry.versions) {
+        for (const set of [v.sizes, v.special?.sizes].filter((s): s is string => !!s)) {
+          if (!options.sizeSets[set]) issues.push(`pricing.json: ${garment} / ${v.id} usa el grupo de talles "${set}", que no está en options.json`);
+        }
+      }
     }
   }
 

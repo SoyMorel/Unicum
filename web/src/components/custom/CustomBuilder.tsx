@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { addToCart } from '../../lib/cart/store';
-import { buildCustomLine, customizableGarments, MAX_NOTES, startingPrice } from '../../lib/custom';
-import { formatPrice } from '../../lib/pricing';
+import { buildCustomLine, customizableGarments, MAX_NOTES } from '../../lib/custom';
+import { formatPrice, resolveVersions, versionPrice, versionSizes } from '../../lib/pricing';
 import type { Options, Pricing } from '../../lib/schema';
 import { glowHandlers } from '../../lib/ui/glow';
 import GarmentPreview from './GarmentPreview';
@@ -19,23 +19,40 @@ export default function CustomBuilder({ options, pricing }: Props) {
   const colorById = new Map(options.colors.map((c) => [c.id, c]));
   const zoneLabels = Object.fromEntries(options.printZones.map((z) => [z.id, z.label]));
 
+  const versionsOf = (id: string) => resolveVersions(pricing, options, id);
   const [garmentId, setGarmentId] = useState(garments[0]?.id ?? '');
   const garment = garments.find((g) => g.id === garmentId) ?? garments[0];
+  const versions = garment ? versionsOf(garment.id) : [];
+  const [versionId, setVersionId] = useState(versions[0]?.id ?? '');
+  const version = versions.find((v) => v.id === versionId) ?? versions[0];
+  const sizes = version ? versionSizes(version) : [];
   const [color, setColor] = useState(garment?.defaultColors[0] ?? '');
-  const [size, setSize] = useState(preferredSize(garment?.defaultSizes ?? []));
+  const [size, setSize] = useState(preferredSize(sizes));
   const [zones, setZones] = useState<string[]>(['frente']);
   const [notes, setNotes] = useState('');
   const [view, setView] = useState<View>('front');
 
-  if (!garment) return null;
+  if (!garment || !version) return null;
 
-  // Al cambiar de prenda, color y talle pasan a uno que exista en la nueva.
+  // Al cambiar de prenda, versión, color y talle pasan a uno que exista en la nueva.
   function pickGarment(id: string) {
     const next = garments.find((g) => g.id === id);
     if (!next) return;
     setGarmentId(id);
     if (!next.defaultColors.includes(color)) setColor(next.defaultColors[0]);
-    if (!next.defaultSizes.includes(size)) setSize(preferredSize(next.defaultSizes));
+    const nextVersion = versionsOf(id)[0];
+    setVersionId(nextVersion?.id ?? '');
+    const nextSizes = nextVersion ? versionSizes(nextVersion) : [];
+    if (!nextSizes.includes(size)) setSize(preferredSize(nextSizes));
+  }
+
+  // Al cambiar de versión (por ejemplo, de adulto a niño), el talle pasa a uno que exista.
+  function pickVersion(id: string) {
+    const next = versions.find((v) => v.id === id);
+    if (!next) return;
+    setVersionId(id);
+    const nextSizes = versionSizes(next);
+    if (!nextSizes.includes(size)) setSize(preferredSize(nextSizes));
   }
 
   function toggleZone(id: string) {
@@ -44,14 +61,14 @@ export default function CustomBuilder({ options, pricing }: Props) {
     if (adding) setView(id === 'espalda' ? 'back' : 'front');
   }
 
-  const line = buildCustomLine({ garment: garment.id, color, size, zones, notes }, options);
-  const price = startingPrice(pricing, garment.id);
+  const line = buildCustomLine({ garment: garment.id, version: version.id, color, size, zones, notes }, options, pricing);
+  const price = sizes.includes(size) ? versionPrice(version, size) : version.price;
   const colorOption = colorById.get(color) ?? { hex: '#0b0b0b', label: color };
 
   // El diseño se suma al carrito y viaja en el mismo WhatsApp que los productos del Shop.
   function add() {
     if (!line) return;
-    addToCart(line, `Diseño personalizado (${garment.label.toLowerCase()})`);
+    addToCart(line, `Diseño personalizado (${garment.label.toLowerCase()} ${version.label.toLowerCase()})`);
     setNotes('');
   }
 
@@ -78,8 +95,17 @@ export default function CustomBuilder({ options, pricing }: Props) {
           </div>
         </fieldset>
 
+        {versions.length > 1 && (
+          <div className="builder__group">
+            <label className="builder__label" htmlFor="custom-version">2. Versión</label>
+            <select id="custom-version" className="builder__select" value={version.id} onChange={(e) => pickVersion(e.target.value)} data-version>
+              {versions.map((v) => <option key={v.id} value={v.id}>{`${v.label} · desde ${formatPrice(v.price)}`}</option>)}
+            </select>
+          </div>
+        )}
+
         <fieldset className="builder__group">
-          <legend>2. Color</legend>
+          <legend>3. Color</legend>
           <div className="builder__options">
             {garment.defaultColors.map((id) => {
               const c = colorById.get(id);
@@ -96,19 +122,32 @@ export default function CustomBuilder({ options, pricing }: Props) {
         </fieldset>
 
         <fieldset className="builder__group">
-          <legend>3. Talle</legend>
+          <legend>4. Talle</legend>
           <div className="builder__options">
-            {garment.defaultSizes.map((s) => (
+            {version.sizes.map((s) => (
               <label key={s} className="chip">
                 <input type="radio" name="custom-size" value={s} checked={size === s} onChange={() => setSize(s)} />
                 <span>{s}</span>
               </label>
             ))}
           </div>
+          {version.special && (
+            <>
+              <p className="builder__special">Talles especiales · desde {formatPrice(version.special.price)}</p>
+              <div className="builder__options">
+                {version.special.sizes.map((s) => (
+                  <label key={s} className="chip">
+                    <input type="radio" name="custom-size" value={s} checked={size === s} onChange={() => setSize(s)} />
+                    <span>{s}</span>
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
         </fieldset>
 
         <fieldset className="builder__group">
-          <legend>4. Estampa</legend>
+          <legend>5. Estampa</legend>
           <div className="builder__options">
             {options.printZones.map((z) => (
               <label key={z.id} className="chip">
@@ -131,7 +170,7 @@ export default function CustomBuilder({ options, pricing }: Props) {
             <span>Agregar al carrito</span>
           </button>
         </div>
-        <p className="builder__note">Podés sumar varios diseños y productos del Shop: todo viaja junto en un solo WhatsApp. Después mandanos tu diseño en PNG por ahí.</p>
+        <p className="builder__note">El precio final depende de lo que quieras armar: te lo confirmamos por WhatsApp. Podés sumar varios diseños y productos del Shop, todo viaja junto en un solo mensaje. Después mandanos tu diseño en PNG por ahí.</p>
       </form>
     </div>
   );

@@ -6,6 +6,7 @@ import { getCatalog, productsOf, visibleEditions } from '../../lib/catalog';
 import { toCardProduct } from '../../lib/cardProduct';
 import type { Edition, Product } from '../../lib/schema';
 import { absoluteUrl, productJsonLd } from '../../lib/seo';
+import { resolveVersions, startingPrice } from '../../lib/pricing';
 
 export function getStaticPaths() {
   const catalog = getCatalog();
@@ -30,7 +31,8 @@ const jsonLd = productJsonLd({
   image: absoluteUrl(catalog.site.url, card.image.src),
   url: absoluteUrl(catalog.site.url, Astro.url.pathname),
   brand: catalog.site.brand,
-  price: catalog.pricing[product.garment]?.base ?? 0,
+  // Para Google, el precio "desde" (la versión más barata).
+  price: startingPrice(resolveVersions(catalog.pricing, catalog.options, product.garment)),
 });
 ---
 <BaseLayout title={title} description={description} image={card.image.src} jsonLd={jsonLd}>

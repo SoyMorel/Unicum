@@ -43,13 +43,16 @@ export function garmentsInUse(catalog: Catalog): GarmentOption[] {
   return catalog.options.garments.filter((g) => used.has(g.id));
 }
 
+// Una prenda sin precio cargado: sin versiones, o con alguna versión (o su talle especial) en 0.
+export function hasMissingPrice(catalog: Catalog, garmentId: string): boolean {
+  const versions = catalog.pricing[garmentId]?.versions ?? [];
+  return !versions.length || versions.some((v) => v.price <= 0 || (v.special !== undefined && v.special.price <= 0));
+}
+
 export function draftSummary(catalog: Catalog): { drafts: number; unpriced: string[] } {
   const inUse = garmentsInUse(catalog);
   return {
     drafts: catalog.products.filter((p) => p.visible && p.draft).length,
-    unpriced: inUse.filter((g) => {
-      const entry = catalog.pricing[g.id];
-      return !entry || entry.base <= 0 || Object.values(entry.special ?? {}).some((v) => v <= 0);
-    }).map((g) => g.plural),
+    unpriced: inUse.filter((g) => hasMissingPrice(catalog, g.id)).map((g) => g.plural),
   };
 }

@@ -5,8 +5,12 @@ export type OrderItem = {
   model: string;
   edition: string;
   garment: string;
+  // La versión elegida (línea clásica, premium, niño…), con su nombre legible.
+  version: string;
   color: string;
   size: string;
+  // Talle especial (6, 8, 10 de adulto): tiene otro precio y en el mensaje se aclara.
+  special: boolean;
   qty: number;
   unitPrice: number;
 };
@@ -14,8 +18,10 @@ export type OrderItem = {
 // Un diseño personalizado del carrito, con etiquetas legibles. El precio final lo cotiza UNICUM.
 export type CustomItem = {
   garment: string;
+  version: string;
   color: string;
   size: string;
+  special: boolean;
   zones: string[];
   notes?: string;
   qty: number;

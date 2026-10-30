@@ -26,20 +26,25 @@ export const productSchema = z.object({
   garment: slug,
   images: z.array(z.string()).min(1),
   colors: z.array(z.string()).min(1).optional(),
-  sizes: z.array(z.string()).min(1).optional(),
   variants: z.array(variantSchema).optional(),
-  priceOverride: z.number().int().positive().optional(),
   badges: z.array(z.string()).optional(),
   draft: z.boolean().default(false),
   visible: z.boolean().default(true),
 });
 
-export const priceEntrySchema = z.object({
-  base: z.number().int().min(0),
-  special: z.record(z.string(), z.number().int().min(0)).optional(),
+// Cada prenda se vende en una o más versiones (línea clásica, premium, niño…), cada una con su precio y su grupo de
+// talles (el nombre de un grupo de "sizeSets" en options.json). special: talles especiales con otro precio.
+export const priceVersionSchema = z.object({
+  id: slug,
+  label: z.string().min(1),
+  price: z.number().int().min(0),
+  sizes: z.string().min(1),
+  special: z.object({ sizes: z.string().min(1), price: z.number().int().min(0) }).optional(),
 });
 
-export const pricingSchema = z.record(z.string(), priceEntrySchema);
+export const garmentPricingSchema = z.object({ versions: z.array(priceVersionSchema).min(1) });
+
+export const pricingSchema = z.record(z.string(), garmentPricingSchema);
 
 export const optionsSchema = z.object({
   garments: z.array(z.object({
@@ -47,10 +52,11 @@ export const optionsSchema = z.object({
     label: z.string(),
     plural: z.string(),
     defaultColors: z.array(z.string()).min(1),
-    defaultSizes: z.array(z.string()).min(1),
     // Se puede elegir en el armador de "Personalizá".
     customizable: z.boolean().default(false),
   })).min(1),
+  // Grupos de talles que usan las versiones de pricing.json (adulto, especial, niño…).
+  sizeSets: z.record(z.string(), z.array(z.string()).min(1)),
   colors: z.array(z.object({
     id: slug,
     label: z.string(),
@@ -73,7 +79,7 @@ export const siteSchema = z.object({
 export type Edition = z.output<typeof editionSchema>;
 export type Variant = z.output<typeof variantSchema>;
 export type Product = z.output<typeof productSchema>;
-export type PriceEntry = z.output<typeof priceEntrySchema>;
+export type GarmentPricing = z.output<typeof garmentPricingSchema>;
 export type Pricing = z.output<typeof pricingSchema>;
 export type Options = z.output<typeof optionsSchema>;
 export type ColorOption = Options['colors'][number];

@@ -10,6 +10,9 @@ import '../../styles/glow-button.css';
 
 type Props = { lines: CartLine[]; lookup: CartLookup; open: boolean; onClose: () => void };
 
+// "8 (especial)" para los talles especiales de adulto, que tienen otro precio.
+const sizeLabel = (size: string, special: boolean) => (special ? `${size} (especial)` : size);
+
 type Row = { kind: 'product'; item: ResolvedLine } | { kind: 'custom'; item: ResolvedCustom };
 
 function QtyControl({ itemKey, qty, title }: { itemKey: string; qty: number; title: string }) {
@@ -85,7 +88,7 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
                     <img src={item.thumb} alt="" width={60} height={75} loading="lazy" />
                     <div className="cart-line__info">
                       <p className="cart-line__name">{title}</p>
-                      <p className="cart-line__meta">{`${item.edition} · ${item.color} · Talle ${item.size}`}</p>
+                      <p className="cart-line__meta">{`${item.version} · ${item.edition} · ${item.color} · Talle ${sizeLabel(item.size, item.special)}`}</p>
                       <div className="cart-line__row">
                         <QtyControl itemKey={item.key} qty={item.qty} title={title} />
                         <span className="cart-line__price">{formatPrice(item.unitPrice * item.qty)}</span>
@@ -112,7 +115,7 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
                   </div>
                   <div className="cart-line__info">
                     <p className="cart-line__name">{title}</p>
-                    <p className="cart-line__meta">{`${item.color} · Talle ${item.size} · Estampa: ${item.zones.join(' + ').toLowerCase()}`}</p>
+                    <p className="cart-line__meta">{`${item.version} · ${item.color} · Talle ${sizeLabel(item.size, item.special)} · Estampa: ${item.zones.join(' + ').toLowerCase()}`}</p>
                     {item.notes && <p className="cart-line__notes">{`“${item.notes}”`}</p>}
                     <div className="cart-line__row">
                       <QtyControl itemKey={item.key} qty={item.qty} title={title} />

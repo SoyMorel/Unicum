@@ -38,6 +38,17 @@
 .builder__options { display: flex; flex-wrap: wrap; gap: 8px; }
 .builder__options .chip { padding: 9px 16px; font-size: 0.95rem; }
 .builder__options .swatch__dot { width: 30px; height: 30px; }
+/* Versión (línea clásica, premium, niño…), con el precio "desde" de cada una. */
+.builder__label { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.16em; }
+.builder__select {
+  width: 100%; min-height: 48px; padding: 0 40px 0 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); color: #fff; font: 500 1rem var(--font-body);
+  background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center;
+  appearance: none; cursor: pointer;
+}
+.builder__select:focus-visible { outline: 2px solid #b66fff; outline-offset: 2px; }
+.builder__select option { color: #0b0612; }
+.builder__special { font-size: 0.85rem; letter-spacing: 0.06em; color: #c9a4ff; margin-top: 4px; }
 .builder__hint { color: #ffb3d1; font-size: 0.9rem; }
 
 .builder__notes { display: grid; gap: 8px; }
