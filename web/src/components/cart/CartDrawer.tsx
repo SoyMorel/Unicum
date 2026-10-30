@@ -4,6 +4,7 @@ import { isCustomLine, type CartLine } from '../../lib/cart/cart';
 import { orderFromCart, resolveCustomLine, resolveLine, type CartLookup, type ResolvedCustom, type ResolvedLine } from '../../lib/order/fromCart';
 import { orderChannel } from '../../lib/order';
 import { formatPrice } from '../../lib/pricing';
+import { track } from '../../lib/analytics';
 import GarmentPreview from '../custom/GarmentPreview';
 import '../../styles/glow-button.css';
 
@@ -53,6 +54,8 @@ export default function CartDrawer({ lines, lookup, open, onClose }: Props) {
 
   function send() {
     if (!rows.length) return;
+    // Para Analytics, cada pedido enviado por WhatsApp es un "contacto" (lead), con lo que se sabe del total.
+    track('generate_lead', { method: 'whatsapp', currency: 'ARS', value: total, items: rows.length, custom: hasCustom });
     void orderChannel.send(orderFromCart(lines, lookup));
   }
 

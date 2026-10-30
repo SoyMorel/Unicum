@@ -1,8 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { readdir, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
+
+// El dominio final sale de src/data/site.json ("url"). Mientras esté vacío no hay mapa del sitio (necesita el dominio).
+const siteUrl = JSON.parse(readFileSync(new URL('./src/data/site.json', import.meta.url), 'utf8')).url || undefined;
 
 // Astro borra las fotos originales después de optimizarlas, pero en Windows a veces no puede (el archivo
 // sigue abierto) y quedan en el sitio final sin que ninguna página las use. Esto las saca al terminar el build.
@@ -35,7 +40,14 @@ const devOnlyPages = () => ({
 });
 
 export default defineConfig({
-  integrations: [react(), removeUnusedOriginals(), devOnlyPages()],
+  site: siteUrl,
+  integrations: [
+    react(),
+    removeUnusedOriginals(),
+    devOnlyPages(),
+    // Mapa del sitio para Google (sitemap-index.xml): todas las páginas, menos la imagen para compartir.
+    ...(siteUrl ? [sitemap({ filter: (page) => !page.endsWith('/og.png') })] : []),
+  ],
   server: { port: 4321 },
   // El CSS es chico: va dentro del HTML y no bloquea el primer pintado.
   build: { inlineStylesheets: 'always' },

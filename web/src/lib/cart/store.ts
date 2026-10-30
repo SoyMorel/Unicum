@@ -1,6 +1,7 @@
 import { atom } from 'nanostores';
 import { persistentAtom } from '@nanostores/persistent';
-import { addLine, decodeCart, pruneLines, removeLine, setQty, type CartLine } from './cart';
+import { addLine, decodeCart, isCustomLine, pruneLines, removeLine, setQty, type CartLine } from './cart';
+import { track } from '../analytics';
 
 // Se guarda en localStorage y se sincroniza entre pestañas.
 export const $cart = persistentAtom<CartLine[]>('unicum:cart', [], {
@@ -14,6 +15,7 @@ export const $lastAdded = atom<{ name: string; at: number } | null>(null);
 export function addToCart(line: CartLine, name: string): void {
   $cart.set(addLine($cart.get(), line));
   $lastAdded.set({ name, at: Date.now() });
+  track('add_to_cart', { item_name: name, item_category: isCustomLine(line) ? 'personalizado' : 'shop', quantity: line.qty });
 }
 
 export function updateQty(key: string, qty: number): void {

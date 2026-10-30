@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.0.0",
+    "@astrojs/sitemap": "^3.7.4",
     "@fontsource/artifika": "^5.3.0",
     "@fontsource/bebas-neue": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",

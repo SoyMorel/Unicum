@@ -63,6 +63,11 @@ export const siteSchema = z.object({
   brand: z.string(),
   whatsapp: z.string().regex(/^\d{8,15}$/, 'solo números, con código de país'),
   whatsappGreeting: z.string(),
+  // Dirección final del sitio (https://…). Vacía mientras no esté publicado: sin ella no hay mapa del sitio.
+  url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default(''),
+  // Google Analytics 4 ("G-…") y el código de verificación de Search Console. Vacíos = apagados.
+  analyticsId: z.union([z.literal(''), z.string().regex(/^G-[A-Z0-9]+$/, 'el código de Analytics empieza con G-')]).default(''),
+  googleSiteVerification: z.string().default(''),
 });
 
 export type Edition = z.output<typeof editionSchema>;

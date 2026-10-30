@@ -5,6 +5,7 @@ import ProductCard from '../../components/shop/ProductCard';
 import { getCatalog, productsOf, visibleEditions } from '../../lib/catalog';
 import { toCardProduct } from '../../lib/cardProduct';
 import type { Edition, Product } from '../../lib/schema';
+import { absoluteUrl, productJsonLd } from '../../lib/seo';
 
 export function getStaticPaths() {
   const catalog = getCatalog();
@@ -18,13 +19,21 @@ export function getStaticPaths() {
 
 interface Props { product: Product; edition: Edition }
 const { product, edition } = Astro.props;
-const card = await toCardProduct(product, edition, getCatalog(), true);
+const catalog = getCatalog();
+const card = await toCardProduct(product, edition, catalog, true);
 const title = `${card.garmentLabel} ${edition.name} N° ${card.model}`;
-// Con "site" configurado al publicar, WhatsApp muestra la foto como vista previa del link.
-const ogImage = Astro.site ? new URL(card.image.src, Astro.site).href : undefined;
+const description = `${title}. ${edition.tagline}`;
+// La foto del producto es la vista previa cuando se comparte el link (por ejemplo, el "Ver foto" del WhatsApp).
+const jsonLd = productJsonLd({
+  name: title,
+  description,
+  image: absoluteUrl(catalog.site.url, card.image.src),
+  url: absoluteUrl(catalog.site.url, Astro.url.pathname),
+  brand: catalog.site.brand,
+  price: catalog.pricing[product.garment]?.base ?? 0,
+});
 ---
-<BaseLayout title={title} description={`${title}. ${edition.tagline}`}>
-  {ogImage && <meta slot="head" property="og:image" content={ogImage} />}
+<BaseLayout title={title} description={description} image={card.image.src} jsonLd={jsonLd}>
   <main class="page product">
     <a class="product__back" href={`/#edicion-${edition.slug}`}>← Ver toda la edición</a>
     <div class="product__layout">

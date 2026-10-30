@@ -4,11 +4,17 @@ import Filters from '../components/shop/Filters.astro';
 import EditionCarousel from '../components/shop/EditionCarousel.astro';
 import DraftNotice from '../components/shop/DraftNotice.astro';
 import { getCatalog, garmentsInUse, productsOf, visibleEditions } from '../lib/catalog';
+import { absoluteUrl, organizationJsonLd } from '../lib/seo';
 
 const catalog = getCatalog();
 const editions = visibleEditions(catalog);
+// La marca y el sitio, para Google y las IA.
+const jsonLd = [
+  organizationJsonLd(catalog.site, absoluteUrl(catalog.site.url, '/og.png')),
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: catalog.site.brand, url: absoluteUrl(catalog.site.url, '/'), inLanguage: 'es-AR' },
+];
 ---
-<BaseLayout title="Shop" description="Shop UNICUM: remeras, buzos y más de edición limitada. Elegí tu prenda y consultanos por WhatsApp.">
+<BaseLayout title="Shop" description="Shop UNICUM: remeras, buzos y más de edición limitada. Elegí tu prenda y consultanos por WhatsApp." jsonLd={jsonLd}>
   <main class="page shop">
     <header class="shop__head" data-reveal>
       <h1 class="shop__title">UNICUM</h1>

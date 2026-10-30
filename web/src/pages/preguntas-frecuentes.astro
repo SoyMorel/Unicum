@@ -20,8 +20,7 @@ const usedCategories = faq.categories.filter((c) => items.some((i) => i.category
 const waHref = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} ${content.cta.message}`);
 const accent = (title: string) => titleParts(title);
 ---
-<BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados.">
-  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados." jsonLd={jsonLd}>
   <main class="page faq">
     <header class="faq__head" data-reveal>
       <span class="faq__mark" aria-hidden="true">?</span>

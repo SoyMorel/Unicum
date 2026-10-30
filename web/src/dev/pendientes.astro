@@ -16,6 +16,7 @@ const unpriced = Object.entries(catalog.pricing).filter(([, e]) => e.base <= 0).
 const specialUnpriced = Object.entries(catalog.pricing).some(([, e]) => Object.values(e.special ?? {}).some((v) => v <= 0));
 const faq = parseFaq(faqData);
 const pendingFaq = faq.items.filter((i) => i.pending);
+const site = catalog.site;
 
 // done: true/false si se puede saber solo mirando los datos; null si lo marcás vos con el tilde.
 type Item = { id: string; title: string; detail: string; status?: string; done: boolean | null; where?: string };
@@ -57,6 +58,24 @@ const groups: { title: string; lead: string; items: Item[] }[] = [
         detail: 'Fotos de gente usando las prendas y, de cada una, el mockup de la prenda.',
         done: null,
       },
+      {
+        id: 'dominio-url', title: 'Dominio final de la página',
+        detail: 'La dirección con la que se va a publicar (por ejemplo https://unicum.com.ar). Con ella se arma el mapa del sitio para Google y los links completos para compartir.',
+        status: site.url ? site.url : 'Sin cargar',
+        done: Boolean(site.url), where: 'src/data/site.json → "url"',
+      },
+      {
+        id: 'analytics', title: 'Código de Google Analytics',
+        detail: 'En analytics.google.com: creá una propiedad para la web y copiá el "ID de medición" (empieza con G-).',
+        status: site.analyticsId ? site.analyticsId : 'Sin cargar (Analytics apagado)',
+        done: Boolean(site.analyticsId), where: 'src/data/site.json → "analyticsId"',
+      },
+      {
+        id: 'search-console', title: 'Verificación de Google Search Console',
+        detail: 'En search.google.com/search-console: agregá el sitio con "Prefijo de URL", elegí verificar con "Etiqueta HTML" y copiá solo el código del content="…".',
+        status: site.googleSiteVerification ? 'Cargado' : 'Sin cargar',
+        done: Boolean(site.googleSiteVerification), where: 'src/data/site.json → "googleSiteVerification"',
+      },
     ],
   },
   {
@@ -65,7 +84,11 @@ const groups: { title: string; lead: string; items: Item[] }[] = [
     items: [
       { id: 'sus-ideas', title: 'Sección "Sus ideas"', detail: 'Testimonios: la foto de la persona con la prenda, al lado del mockup.', done: null },
       { id: '404', title: 'Página de error con estilo UNICUM', detail: 'Para cuando alguien entra a una dirección que no existe, con un botón para volver al Shop.', done: null },
-      { id: 'compartir', title: 'Compartir y Google', detail: 'La imagen y el texto que aparecen al pasar un link por WhatsApp o Instagram, el mapa del sitio para Google y la dirección final de la página.', done: null },
+      {
+        id: 'compartir', title: 'Compartir, Google, Analytics e IA',
+        detail: 'Vista previa al compartir links, mapa del sitio, datos para Google, robots.txt y llms.txt para las IA, y Google Analytics (se prende con el código).',
+        status: 'Hecho', done: true,
+      },
       { id: 'detalles', title: 'Detalles chicos', detail: 'Que el carrito abierto no deje "escapar" con el teclado, limpiar filtros inexistentes de la dirección, juntar productos repetidos del carrito y una ayuda para lectores de pantalla en el armador.', done: null },
       { id: 'revision', title: 'Revisión final y unir todo', detail: 'Una revisión general del código con ojos nuevos y juntar todos los cambios en la versión principal.', done: null },
     ],

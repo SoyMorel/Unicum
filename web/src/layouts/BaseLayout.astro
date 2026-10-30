@@ -16,14 +16,25 @@ import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import Cart from '../components/cart/Cart';
 import { buildCartLookup } from '../lib/cartLookup';
+import { getCatalog } from '../lib/catalog';
+import { absoluteUrl } from '../lib/seo';
 
-interface Props { title: string; description?: string }
+// image: la foto para cuando se comparte el link (por defecto, el logo sobre el degradé de la marca).
+// jsonLd: datos estructurados de la página para Google y las IA.
+interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[] }
 const {
   title,
   description = 'UNICUM: remeras y buzos de edición limitada. Diseño, exclusividad e identidad. Hecho en Argentina.',
+  image = '/og.png',
+  jsonLd,
 } = Astro.props;
 const cartLookup = await buildCartLookup();
 const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
+const site = getCatalog().site;
+// Con el dominio cargado en site.json: dirección oficial de la página y links completos para compartir.
+const canonical = site.url ? absoluteUrl(site.url, Astro.url.pathname) : undefined;
+const shareImage = absoluteUrl(site.url, image);
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
 <html lang="es-AR">
@@ -35,6 +46,37 @@ const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
     <meta name="theme-color" content="#050505" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook, X). -->
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
+    {ld.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    {site.analyticsId && (
+      // Google Analytics: los eventos se anotan desde el principio, pero el script de Google se baja recién
+      // cuando la página terminó de cargar y el navegador está libre (así no le quita velocidad).
+      <script is:inline define:vars={{ id: site.analyticsId }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', id);
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+          document.head.appendChild(s);
+        };
+        var idle = window.requestIdleCallback || function (cb) { setTimeout(cb, 1500); };
+        if (document.readyState === 'complete') idle(loadGa);
+        else window.addEventListener('load', function () { idle(loadGa); });
+      </script>
+    )}
     <slot name="head" />
     <script is:inline>
       document.documentElement.classList.add('js');
