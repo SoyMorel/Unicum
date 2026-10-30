@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { prepare } from './helpers';
+import site from '../../src/data/site.json' with { type: 'json' };
 
 const jsonLd = async (page: Page) =>
   (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
@@ -50,12 +51,18 @@ test.describe('buscadores, IA y redes', () => {
     expect(product?.brand?.name).toBe('UNICUM');
   });
 
-  test('sin códigos de Google cargados no se carga Analytics ni la verificación', async ({ page }) => {
+  test('Analytics: se carga solo si hay código en site.json, y después de que la página terminó de abrir', async ({ page }) => {
     await prepare(page);
     await page.goto('/');
-    await page.waitForTimeout(2500);
-    expect(await page.locator('script[src*="googletagmanager"]').count()).toBe(0);
-    expect(await page.evaluate(() => typeof (window as unknown as { gtag?: unknown }).gtag)).toBe('undefined');
-    expect(await page.locator('meta[name="google-site-verification"]').count()).toBe(0);
+    const tag = page.locator('script[src*="googletagmanager"]');
+    if (site.analyticsId) {
+      expect(await page.evaluate(() => typeof (window as unknown as { gtag?: unknown }).gtag)).toBe('function');
+      await expect(tag).toHaveAttribute('src', new RegExp(`id=${site.analyticsId}$`), { timeout: 6000 });
+    } else {
+      await page.waitForTimeout(2500);
+      expect(await tag.count()).toBe(0);
+      expect(await page.evaluate(() => typeof (window as unknown as { gtag?: unknown }).gtag)).toBe('undefined');
+    }
+    expect(await page.locator('meta[name="google-site-verification"]').count()).toBe(site.googleSiteVerification ? 1 : 0);
   });
 });

@@ -58,9 +58,9 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:card" content="summary_large_image" />
     {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
     {ld.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
-    {site.analyticsId && (
-      // Google Analytics: los eventos se anotan desde el principio, pero el script de Google se baja recién
-      // cuando la página terminó de cargar y el navegador está libre (así no le quita velocidad).
+    {site.analyticsId && import.meta.env.PROD && (
+      // Google Analytics, solo en el sitio publicado (en modo local no cuenta tus propias visitas). Los eventos se
+      // anotan desde el principio, pero el script de Google se baja cuando la página terminó de cargar.
       <script is:inline define:vars={{ id: site.analyticsId }}>
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };

@@ -7,7 +7,11 @@ const PORT = 4400;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  use: { baseURL: `http://localhost:${PORT}` },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // Ninguna prueba le manda visitas al Google Analytics real: esas direcciones no existen para este navegador.
+    launchOptions: { args: ['--host-resolver-rules=MAP www.googletagmanager.com 127.0.0.1, MAP *.google-analytics.com 127.0.0.1, MAP *.analytics.google.com 127.0.0.1'] },
+  },
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --force`,
     url: `http://localhost:${PORT}`,

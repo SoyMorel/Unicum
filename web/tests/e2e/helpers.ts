@@ -2,6 +2,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 // Saltea el preloader y captura window.open (el link de WhatsApp) en window.__opened.
 export async function prepare(page: Page, cart?: string) {
+  // Las pruebas no le mandan visitas falsas al Google Analytics real.
+  await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
   await page.addInitScript((initialCart) => {
     try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* */ }
     if (initialCart !== undefined && initialCart !== null) localStorage.setItem('unicum:cart', initialCart);
