@@ -1,0 +1,190 @@
+---
+// PROTOTIPO que se mueve de verdad: galería en movimiento con el estilo del sitio. Solo en local (/maquetas/prototipo).
+// 1) Las fotos flotan desordenadas alrededor del título y, al bajar, se ordenan en una grilla.
+// 2) Los rubros pasan de costado mientras bajás (la sección queda fija).
+// 3) Galería en columnas que se mueven a distinta velocidad.
+// 4) Cierre con WhatsApp.
+// Las fotos nunca ocupan toda la pantalla (pedido del dueño).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTrabajos } from '../../lib/trabajos/load';
+import { consultaCierre, consultaRubro } from '../../lib/trabajos/whatsapp';
+import { whatsappUrl } from '../../lib/order/whatsapp';
+import site from '../../data/site.json';
+import '../../styles/story.css';
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/trabajos/**/*.{jpg,jpeg,png,webp}', { eager: true });
+const img = (src: string) => images[`/src/assets/trabajos/${src}`].default;
+const { rubros, destacados, galeria } = getTrabajos();
+const fotos = galeria.filter((m) => m.type === 'image');
+const columnas = [...destacados.flatMap((d) => d.media), ...fotos].filter((m) => m.type === 'image');
+const cols = [0, 1, 2].map((c) => columnas.filter((_, i) => i % 3 === c));
+const wa = (text: string) => whatsappUrl(site.whatsapp, text);
+---
+<BaseLayout title="Prototipo · Trabajos">
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="pt">
+    <!-- 1. Apertura: fotos que se ordenan -->
+    <section class="pt-hero" data-hero>
+      <div class="pt-hero__copy" data-hero-copy>
+        <p class="story__kicker">TRABAJOS</p>
+        <h1 class="pt-hero__title">Todo lo que<br /><span class="story__accent">estampamos</span></h1>
+        <p class="pt-hero__lead">Bajá despacio.</p>
+      </div>
+      <div class="pt-hero__grid" data-hero-grid>
+        {fotos.slice(0, 8).map((m) => (
+          <figure class="pt-card" data-hero-card>
+            <div class="pt-card__float"><Image src={img(m.src)} alt={m.alt} widths={[240, 480]} sizes="(max-width: 700px) 22vw, 200px" loading="eager" /></div>
+          </figure>
+        ))}
+      </div>
+      <p class="pt-hero__after story__kicker" data-hero-after>NUESTROS TRABAJOS</p>
+    </section>
+
+    <!-- 2. Rubros que pasan de costado -->
+    <section class="pt-rubros" data-rubros>
+      <header class="pt-head">
+        <p class="story__kicker">QUÉ HACEMOS</p>
+        <h2 class="pt-h2">Si se puede estampar, <span class="story__accent">lo hacemos</span></h2>
+      </header>
+      <div class="pt-track" data-track>
+        {rubros.map((r, i) => (
+          <article class="pt-rubro">
+            <div class="pt-rubro__media"><Image src={img(r.media.type === 'image' ? r.media.src : r.media.poster)} alt={r.media.alt} widths={[360, 720]} sizes="(max-width: 700px) 70vw, 340px" data-parallax /></div>
+            <span class="pt-rubro__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="pt-rubro__name">{r.nombre}</h3>
+            <p class="pt-rubro__text">{r.texto}</p>
+            <a class="pt-rubro__cta" href={wa(consultaRubro(r.nombre, r.mensaje))} target="_blank" rel="noopener noreferrer">Consultá</a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3. Galería en columnas -->
+    <section class="pt-gal">
+      <header class="pt-head">
+        <p class="story__kicker">GALERÍA</p>
+        <h2 class="pt-h2">Todo lo <span class="story__accent">demás</span></h2>
+      </header>
+      <div class="pt-cols">
+        {cols.map((col, c) => (
+          <div class="pt-col" data-col={c}>
+            {col.map((m) => <Image src={img(m.src)} alt={m.alt} widths={[300, 600]} sizes="(max-width: 700px) 45vw, 26vw" class="pt-col__img" />)}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 4. Cierre -->
+    <section class="pt-end">
+      <h2 class="pt-end__title">¿Lo <span class="story__accent">armamos</span>?</h2>
+      <div class="pt-end__ctas">
+        <a class="pt-btn" href={wa(consultaCierre('persona'))} target="_blank" rel="noopener noreferrer">Armá la tuya</a>
+        <a class="pt-btn pt-btn--ghost" href={wa(consultaCierre('empresa'))} target="_blank" rel="noopener noreferrer">¿Sos empresa?</a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .pt { overflow-x: clip; }
+  .pt-head { text-align: center; display: grid; justify-items: center; gap: 10px; padding: 0 var(--gutter); }
+  .pt-h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
+
+  /* 1 */
+  .pt-hero { position: relative; height: 100vh; display: grid; place-items: center; }
+  .pt-hero__copy { position: absolute; z-index: 2; text-align: center; display: grid; justify-items: center; gap: 14px; pointer-events: none; }
+  .pt-hero__title { font-size: clamp(3.2rem, 9vw, 8rem); line-height: .92; letter-spacing: .06em; text-transform: uppercase; }
+  .pt-hero__lead { font-family: var(--font-serif); color: rgba(255,255,255,.8); }
+  .pt-hero__grid { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(10px, 1.6vw, 22px); }
+  .pt-card { width: clamp(72px, 14vw, 200px); aspect-ratio: 4 / 5; will-change: transform; }
+  .pt-card__float { width: 100%; height: 100%; border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
+    box-shadow: 0 20px 40px rgba(0,0,0,.45), 0 0 40px rgba(151,59,237,.18); animation: float 6s ease-in-out infinite; }
+  .pt-card:nth-child(2n) .pt-card__float { animation-delay: -2s; animation-duration: 7s; }
+  .pt-card:nth-child(3n) .pt-card__float { animation-delay: -4s; }
+  .pt-card__float :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pt-hero__after { position: absolute; top: 9vh; opacity: 0; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(.6deg); } }
+
+  /* 2 */
+  .pt-rubros { --card: clamp(210px, min(24vw, 34vh), 320px); height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4vh; overflow: hidden; }
+  .pt-track { display: flex; gap: clamp(16px, 2.4vw, 36px); padding: 0 calc(50vw - var(--card) / 2); width: max-content; will-change: transform; }
+  .pt-rubro { width: var(--card); display: grid; gap: 8px; padding: 14px 14px 20px; border-radius: var(--radius-lg); background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(6px); }
+  .pt-rubro__media { aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; }
+  .pt-rubro__media :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); }
+  .pt-rubro__num { font-family: var(--font-display); color: transparent; -webkit-text-stroke: 1px rgba(201,164,255,.7); font-size: 2.6rem; line-height: 1; margin-top: 6px; }
+  .pt-rubro__name { font-size: 1.9rem; letter-spacing: .14em; line-height: 1; }
+  .pt-rubro__text { font-family: var(--font-serif); font-size: .98rem; color: rgba(255,255,255,.8); }
+  .pt-rubro__cta { justify-self: start; margin-top: 6px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 999px; }
+
+  /* 3 */
+  .pt-gal { padding: 18vh 0 10vh; display: grid; gap: 7vh; }
+  .pt-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 2vw, 28px); padding: 0 calc(var(--nav-w) + 40px) 0 calc(var(--nav-w) + 40px); }
+  .pt-col { display: grid; gap: clamp(10px, 2vw, 28px); align-content: start; will-change: transform; }
+  .pt-col[data-col="1"] { margin-top: 14vh; }
+  .pt-col :global(.pt-col__img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; border: 1px solid var(--border); }
+
+  /* 4 */
+  .pt-end { min-height: 80vh; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; padding: 0 var(--gutter); }
+  .pt-end__title { font-family: var(--font-display); font-size: clamp(3rem, 8vw, 7rem); letter-spacing: .08em; text-transform: uppercase; line-height: .9; }
+  .pt-end__ctas { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .pt-btn { background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 16px 30px; border-radius: 999px; }
+  .pt-btn--ghost { background: var(--glass); color: #fff; border: 1px solid var(--border); }
+
+  @media (max-width: 700px) {
+    .pt-hero__grid { grid-template-columns: repeat(2, auto); }
+    .pt-card { width: 25vw; }
+  }
+  @media (max-width: 900px) {
+    .pt-cols { grid-template-columns: repeat(2, 1fr); padding: 0 var(--gutter); }
+    .pt-col[data-col="2"] { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pt-card__float { animation: none; } }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+
+  if (!prefersReducedMotion()) {
+    initSmoothScroll();
+
+    // 1. Las fotos arrancan desordenadas por los bordes y se ordenan en la grilla al bajar.
+    const scatter = [[.1, .2], [.88, .18], [.07, .72], [.9, .76], [.26, .9], [.72, .9], [.3, .1], [.7, .1]];
+    const cards = gsap.utils.toArray<HTMLElement>('[data-hero-card]');
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: '+=140%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
+    });
+    cards.forEach((card, i) => {
+      const [sx, sy] = scatter[i % scatter.length];
+      tl.from(card, {
+        x: () => { const r = card.getBoundingClientRect(); return sx * innerWidth - (r.left + r.width / 2 - (gsap.getProperty(card, 'x') as number)); },
+        y: () => { const r = card.getBoundingClientRect(); return sy * innerHeight - (r.top + r.height / 2 - (gsap.getProperty(card, 'y') as number)); },
+        rotation: (i % 2 ? 1 : -1) * (8 + (i * 5) % 9),
+        scale: 0.75 + ((i * 7) % 5) / 10,
+        ease: 'power2.inOut',
+      }, 0);
+    });
+    tl.to('[data-hero-copy]', { opacity: 0, y: -60, scale: 0.92, ease: 'power1.in', duration: 0.5 }, 0.15)
+      .to('[data-hero-after]', { opacity: 1, duration: 0.3 }, 0.75);
+
+    // 2. Los rubros pasan de costado mientras la sección queda fija; la foto se mueve un poco dentro de su marco.
+    const track = document.querySelector<HTMLElement>('[data-track]')!;
+    const distance = () => track.scrollWidth - innerWidth;
+    const slide = gsap.to(track, {
+      x: () => -distance(), ease: 'none',
+      scrollTrigger: { trigger: '[data-rubros]', start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 0.5, invalidateOnRefresh: true },
+    });
+    gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+      gsap.fromTo(el, { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: el, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true } });
+    });
+
+    // 3. Columnas de la galería a distinta velocidad.
+    const speeds = [-12, 10, -22];
+    gsap.utils.toArray<HTMLElement>('[data-col]').forEach((col, i) => {
+      gsap.fromTo(col, { yPercent: 0 }, { yPercent: speeds[i], ease: 'none', scrollTrigger: { trigger: col, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+    ScrollTrigger.refresh();
+  }
+</script>

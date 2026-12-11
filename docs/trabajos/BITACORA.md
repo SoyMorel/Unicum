@@ -258,3 +258,25 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - `.claude/launch.json`: arranca el sitio local (`npm --prefix web run dev`, puerto 4321).
 
 **Estado:** esperando que el dueño elija (o combine) una de las tres.
+
+---
+
+## 2026-12-11 · Entrada 8 — Prototipo que se mueve de verdad: galería en movimiento
+
+**Por qué:** al dueño no le gustó ninguna maqueta fija (A/B/C). Contó que lo que tenía en mente era básicamente
+**una galería de imágenes**, y que no le convence que una imagen crezca hasta ocupar toda la pantalla.
+
+**Qué se hizo:** `/maquetas/prototipo` (`web/src/dev/maquetas/prototipo.astro`, solo local) con datos reales de
+`getTrabajos()` y el estilo del sitio, usando GSAP + ScrollTrigger + Lenis ya instalados:
+1. **Apertura:** "TODO LO QUE *ESTAMPAMOS*" con 8 fotos flotando desordenadas alrededor (inclinadas, flotan
+   suave). Al bajar (sección fija 140 % de pantalla) las fotos se ordenan en una grilla de 4×2 (2×4 en celular) y
+   aparece "NUESTROS TRABAJOS". Las fotos nunca superan ~200 px de ancho.
+2. **Qué hacemos:** la sección queda fija y los 6 rubros pasan de costado (tarjetas de vidrio con foto, número con
+   contorno, nombre, texto y botón "Consultá" → WhatsApp con mensaje armado); la foto se mueve dentro de su marco.
+3. **Galería:** 3 columnas (2 en celular) que suben a distinta velocidad.
+4. **Cierre:** "¿Lo *armamos*?" con "Armá la tuya" y "¿Sos empresa?" → WhatsApp.
+- Con "reducir movimiento" no se anima nada (queda la grilla y todo legible).
+- Probado en compu (1440×900) y celular (375×812): sin errores en consola, sin scroll de costado.
+- `web/astro.config.mjs`: ruta `/maquetas/prototipo` (solo `npm run dev`).
+
+**Estado:** esperando la opinión del dueño. No se tocó la página real `/`.
