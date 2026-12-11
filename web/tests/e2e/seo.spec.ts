@@ -16,11 +16,12 @@ test.describe('buscadores, IA y redes', () => {
     for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) expect(txt).toContain(`User-agent: ${bot}`);
   });
 
-  test('llms.txt resume la marca, las páginas y las ediciones para las IA', async ({ request }) => {
+  test('llms.txt resume la marca y las páginas para las IA, sin tienda', async ({ request }) => {
     const txt = await (await request.get('/llms.txt')).text();
     expect(txt.startsWith('# UNICUM')).toBe(true);
     expect(txt).toContain('/personalizado');
-    expect(txt).toContain('## Ediciones');
+    expect(txt).toContain('[Trabajos]');
+    expect(txt).not.toMatch(/## Ediciones|carrito/);
     expect(txt).toContain('## Preguntas frecuentes');
   });
 
@@ -32,23 +33,21 @@ test.describe('buscadores, IA y redes', () => {
     expect(png.readUInt32BE(20)).toBe(630);
   });
 
-  test('el Shop tiene vista previa para compartir y los datos de la marca', async ({ page }) => {
+  test('Trabajos tiene vista previa para compartir y los datos de la marca', async ({ page }) => {
     await prepare(page);
     await page.goto('/');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /UNICUM/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+    await expect(page).toHaveTitle('UNICUM · Trabajos');
     const types = (await jsonLd(page)).map((d) => d['@type']);
     expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite']));
+    expect(types).not.toContain('Product');
   });
 
-  test('cada producto se comparte con su foto y tiene sus datos de producto', async ({ page }) => {
-    await prepare(page);
-    await page.goto('/p/scaloneta-05');
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/_astro\/.+\.webp$/);
-    expect(await page.locator('meta[property="og:image"]').count()).toBe(1);
-    const product = (await jsonLd(page)).find((d) => d['@type'] === 'Product');
-    expect(product?.brand?.name).toBe('UNICUM');
+  test('las páginas de producto ya no existen en el sitio (Netlify las redirige con public/_redirects)', async ({ request }) => {
+    const res = await request.get('/p/scaloneta-05', { maxRedirects: 0 });
+    expect(res.status()).toBe(404);
   });
 
   test('Analytics: se carga solo si hay código en site.json, y después de que la página terminó de abrir', async ({ page }) => {

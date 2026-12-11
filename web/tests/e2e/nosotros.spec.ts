@@ -115,13 +115,13 @@ test.describe('nosotros completo', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
-  test('cierra invitando a personalizar o ir al Shop', async ({ page }) => {
+  test('cierra invitando a personalizar o ver los trabajos', async ({ page }) => {
     await prepare(page);
     await page.goto('/nosotros');
     const cta = page.locator('[data-about-cta]');
     await cta.scrollIntoViewIfNeeded();
     await expect(cta.getByRole('link', { name: 'Personalizá tu prenda' })).toHaveAttribute('href', '/personalizado');
-    await expect(cta.getByRole('link', { name: 'Ver el Shop' })).toHaveAttribute('href', '/');
+    await expect(cta.getByRole('link', { name: 'Ver nuestros trabajos' })).toHaveAttribute('href', '/');
   });
 
   test('con "reducir movimiento" todo se lee sin animaciones', async ({ page }) => {

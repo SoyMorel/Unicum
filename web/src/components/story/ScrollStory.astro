@@ -229,9 +229,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
       const t = tops();
       return t.reduce((best, top, i) => (Math.abs(top - y) < Math.abs(t[best] - y) ? i : best), 0);
     };
-    // ¿La historia está en pantalla y la manejamos nosotros? (Con el carrito abierto, no.)
+    // ¿La historia está en pantalla y la manejamos nosotros?
     const inStory = () => {
-      if (document.documentElement.classList.contains('cart-open')) return false;
       const t = tops();
       return window.scrollY >= t[0] - 2 && window.scrollY <= t[final] + 2;
     };

@@ -10,13 +10,13 @@
       "id": "como-pedir",
       "category": "pedidos",
       "question": "¿Cómo hago un pedido?",
-      "answer": "Elegí tus prendas en el Shop (o armá tu diseño en Personalizá) y sumalas al carrito. Cuando estés listo, tocá «Consultar por WhatsApp»: te llega el mensaje armado con todo el detalle y ahí coordinamos el resto."
+      "answer": "Escribinos por WhatsApp contándonos qué querés, o armá tu diseño en Personalizá y tocá «Quiero mi diseño»: te llega el mensaje armado con todo el detalle y ahí coordinamos el resto."
     },
     {
       "id": "demora",
       "category": "pedidos",
       "question": "¿Cuánto tarda mi pedido?",
-      "answer": "Unos 7 días desde que confirmamos el pedido. Vale tanto para las prendas del Shop como para los diseños personalizados."
+      "answer": "Unos 7 días desde que confirmamos el pedido. Vale para todos los pedidos, también los diseños personalizados."
     },
     {
       "id": "stock",

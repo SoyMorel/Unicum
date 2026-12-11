@@ -108,3 +108,48 @@ descrito en texto. No se muestra ningún precio (ni en las versiones ni en los t
 **Verificación:** `npm run check` 0 errores · `npm test` 93/93 · `npx playwright test` 129 pasan, 23 salteadas
 (desktop + celular). Tests nuevos: `versions.test.ts`, `custom-message.test.ts`; reescritos: `custom.test.ts`,
 `personaliza.spec.ts` (mensaje exacto de WhatsApp, sin `$`).
+
+---
+
+## 2026-12-11 · Entrada 3 — Tarea 2: el sitio deja de ser tienda
+
+**Qué:** se sacaron de **todo el sitio** el carrito, los productos, las ediciones y los precios. El inicio (`/`) quedó
+como página **Trabajos provisoria** (solo título UNICUM y lema) hasta construir los 6 capítulos (Tareas 5 a 10).
+
+**Borrados (siguen en el historial de git, commit anterior a esta entrada):**
+- Componentes: `web/src/components/cart/` (Cart, CartDrawer, Cart.css), `web/src/components/shop/` (ProductCard,
+  EditionCarousel, Filters, DraftNotice, types).
+- Lógica: `web/src/lib/cart/`, `cartLookup.ts`, `cardProduct.ts`, `pricing.ts`, `stock.ts`, `product.ts`, `images.ts`,
+  `order/fromCart.ts`, `order/buildMessage.ts`, `order/types.ts`, `order/index.ts`.
+- Páginas: `web/src/pages/p/[id].astro` (páginas de producto).
+- Datos: `web/src/content/products/`, `web/src/content/editions/`, `web/src/data/pricing.json`.
+- Fotos de productos: `web/src/assets/products/` (bohemia, eterno, mini, padres, scaloneta). Si se quieren usar en la
+  galería, se recuperan con `git show <commit>:web/src/assets/products/...`.
+- Tests: `unit/{cart,pricing,stock,product,catalog-data,order}.test.ts`, `e2e/{card,cart,product-page,shop}.spec.ts`.
+- Paquetes: `nanostores`, `@nanostores/persistent`, `@nanostores/react` (solo los usaba el carrito).
+
+**Cambiados:**
+- `web/src/lib/catalog.ts` + `validate.ts` + `schema.ts`: `getCatalog()` ahora devuelve solo `{ site, options }`.
+  El error de datos dice "Datos del sitio con errores".
+- `web/src/lib/order/whatsapp.ts`: queda solo `whatsappUrl(phone, text)`.
+- `web/src/layouts/BaseLayout.astro`: sin carrito; título de `/` = "UNICUM · Trabajos"; descripción por defecto:
+  "UNICUM: prendas y objetos estampados a medida para personas y empresas. Diseño, exclusividad e identidad. Hecho en Argentina."
+- `web/src/lib/motion/setup.ts`, `components/story/ScrollStory.astro`, `styles/tokens.css`: sin nada de `cart-open` / `--z-cart`.
+- `web/src/components/Nav.astro`: "Shop" → **"Trabajos"** (mismo ícono por ahora; se revisa con la maqueta).
+- `web/src/lib/seo.ts`: sin `productJsonLd` ni ediciones en `llmsTxt`; texto para IA: marca que estampa prendas y
+  objetos a medida para personas y empresas; "No hay venta online: cada pedido se consulta por WhatsApp".
+- `web/src/pages/llms.txt.ts`: página `/` = Trabajos. `web/src/dev/pendientes.astro`: sin precios/productos; nuevo
+  pendiente "Fotos y videos de los trabajos".
+- Textos: 404 ("Ver nuestros trabajos"), Nosotros (botón "Ver nuestros trabajos"), Preguntas frecuentes ("¿Cómo hago
+  un pedido?" y "¿Cuánto tarda?" ya no hablan de Shop ni carrito).
+- **Nuevo:** `web/public/_redirects` con `/p/*  /  301` (Netlify). En `npm run preview` local no se aplica: ahí `/p/…`
+  da 404, que es lo esperado.
+
+**Decisiones (rulings):**
+- `lib/analytics.ts` (`track`) se conserva aunque hoy nadie lo usa: sirve para medir los clics de WhatsApp de Trabajos.
+- Textos de FAQ, 404 y Nosotros reescritos por Claude para no mencionar el Shop (el dueño los puede corregir).
+
+**Verificación:** `npm run check` 0 errores · `npm test` 34/34 · `npx playwright test` 104 pasan, 18 salteadas ·
+build: 5 páginas, 1,2 MB; búsqueda en `dist/` sin "carrito", sin precios `$xx.xxx` y sin links `/p/`.
+Prueba nueva: `robustness.spec.ts` revisa en `/`, `/personalizado`, `/nosotros` y `/preguntas-frecuentes` que no haya
+carrito, precios ni links a productos.

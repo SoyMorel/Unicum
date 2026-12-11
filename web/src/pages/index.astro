@@ -1,42 +1,31 @@
 ---
+// Trabajos (inicio). PROVISORIA: la página real de 6 capítulos se arma en las tareas 5 a 10 del plan
+// (docs/superpowers/plans/2026-12-11-trabajos.md).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Filters from '../components/shop/Filters.astro';
-import EditionCarousel from '../components/shop/EditionCarousel.astro';
-import DraftNotice from '../components/shop/DraftNotice.astro';
-import { getCatalog, garmentsInUse, productsOf, visibleEditions } from '../lib/catalog';
+import { getCatalog } from '../lib/catalog';
 import { absoluteUrl, organizationJsonLd } from '../lib/seo';
 
-const catalog = getCatalog();
-const editions = visibleEditions(catalog);
+const { site } = getCatalog();
 // La marca y el sitio, para Google y las IA.
 const jsonLd = [
-  organizationJsonLd(catalog.site, absoluteUrl(catalog.site.url, '/og.png')),
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: catalog.site.brand, url: absoluteUrl(catalog.site.url, '/'), inLanguage: 'es-AR' },
+  organizationJsonLd(site, absoluteUrl(site.url, '/og.png')),
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: absoluteUrl(site.url, '/'), inLanguage: 'es-AR' },
 ];
 ---
-<BaseLayout title="Shop" description="Shop UNICUM: remeras, buzos y más de edición limitada. Elegí tu prenda y consultanos por WhatsApp." jsonLd={jsonLd}>
-  <main class="page shop">
-    <header class="shop__head" data-reveal>
-      <h1 class="shop__title">UNICUM</h1>
-      <p class="shop__lead">Diseño. Exclusividad. Identidad.</p>
+<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, gorras, chombas, almohadones, banderas y pedidos para empresas. Consultanos por WhatsApp." jsonLd={jsonLd}>
+  <main class="page trabajos">
+    <header class="trabajos__head" data-reveal>
+      <h1 class="trabajos__title">UNICUM</h1>
+      <p class="trabajos__lead">Diseño. Exclusividad. Identidad.</p>
     </header>
-    {import.meta.env.DEV && <DraftNotice catalog={catalog} />}
-    <Filters garments={garmentsInUse(catalog)} />
-    {editions.map((edition, i) => (
-      <EditionCarousel edition={edition} products={productsOf(catalog, edition.slug)} catalog={catalog} eagerFirst={i === 0} />
-    ))}
-    <p class="shop__empty" data-shop-empty hidden>No hay prendas de este tipo por ahora.</p>
   </main>
 </BaseLayout>
 
 <style>
-  .shop__head { margin-bottom: 36px; text-align: center; }
-  /* En escritorio el contenido arranca después del menú lateral: el encabezado se extiende para centrarse en la pantalla. */
+  .trabajos__head { text-align: center; }
   @media (min-width: 901px) {
-    .shop__head { margin-left: calc(var(--gutter) - var(--nav-w) - 60px); }
+    .trabajos__head { margin-left: calc(var(--gutter) - var(--nav-w) - 60px); }
   }
-  /* El letter-spacing deja un espacio después de la última letra: el margen negativo lo compensa para que quede centrado de verdad. */
-  .shop__title { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.22em; margin-right: -0.22em; line-height: 0.95; }
-  .shop__lead { font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--color-muted); }
-  .shop__empty { color: var(--color-muted); }
+  .trabajos__title { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.22em; margin-right: -0.22em; line-height: 0.95; }
+  .trabajos__lead { font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--color-muted); }
 </style>

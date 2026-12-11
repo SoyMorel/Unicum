@@ -10,10 +10,10 @@ test.describe('página 404', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/no existe/i);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const main = page.locator('main');
-    await expect(main.getByRole('link', { name: 'Ir al Shop' })).toHaveAttribute('href', '/');
+    await expect(main.getByRole('link', { name: 'Ver nuestros trabajos' })).toHaveAttribute('href', '/');
     await expect(main.getByRole('link', { name: /Personalizá/ })).toHaveAttribute('href', '/personalizado');
-    // El menú y el carrito siguen estando, como en todo el sitio.
-    await expect(page.locator('[data-cart-button]')).toBeVisible();
+    // El menú sigue estando, como en todo el sitio.
+    await expect(page.getByRole('link', { name: 'Trabajos' }).first()).toBeAttached();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 

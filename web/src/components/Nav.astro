@@ -6,7 +6,7 @@ import iconCustom from '../assets/brand/Ustedes.png';
 import iconAbout from '../assets/brand/Historia.png';
 
 const links = [
-  { href: '/', label: 'Shop', icon: iconShop },
+  { href: '/', label: 'Trabajos', icon: iconShop },
   { href: '/personalizado', label: 'Personalizá', icon: iconCustom },
   { href: '/nosotros', label: 'Nosotros', icon: iconAbout },
   { href: '/preguntas-frecuentes', label: 'Preguntas', icon: null },
@@ -14,7 +14,7 @@ const links = [
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <nav class="nav" aria-label="Principal">
-  <a class="nav__logo" href="/" aria-label="UNICUM, ir al Shop">
+  <a class="nav__logo" href="/" aria-label="UNICUM, ir a Trabajos">
     <Image src={logo} alt="" width={96} class="nav__logo-short" loading="eager" />
     <span class="nav__logo-full">Unicum</span>
   </a>

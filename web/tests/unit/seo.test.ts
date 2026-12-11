@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { AI_CRAWLERS, absoluteUrl, llmsTxt, organizationJsonLd, productJsonLd, robotsTxt } from '../../src/lib/seo';
+import { AI_CRAWLERS, absoluteUrl, llmsTxt, organizationJsonLd, robotsTxt } from '../../src/lib/seo';
 import { track } from '../../src/lib/analytics';
 import { siteSchema } from '../../src/lib/schema';
 
@@ -32,17 +32,18 @@ describe('absoluteUrl', () => {
 describe('llms.txt (resumen para las IA)', () => {
   const txt = llmsTxt({
     site,
-    summary: 'Remeras y buzos de edición limitada.',
-    pages: [{ title: 'Shop', path: '/', description: 'Todas las ediciones.' }],
-    editions: [{ name: 'Edición Scaloneta', tagline: 'Elijo creer.' }],
+    summary: 'Prendas y objetos estampados a medida.',
+    pages: [{ title: 'Trabajos', path: '/', description: 'Lo que hacemos.' }],
     faq: [{ question: '¿Cuánto tarda mi pedido?', answer: 'Unos 7 días.' }],
   });
   it('sigue el formato llms.txt: título, resumen y secciones con links', () => {
-    expect(txt.startsWith('# UNICUM\n\n> Remeras y buzos de edición limitada.')).toBe(true);
-    expect(txt).toContain('- [Shop](https://unicum.com.ar/): Todas las ediciones.');
-    expect(txt).toContain('Edición Scaloneta: Elijo creer.');
+    expect(txt.startsWith('# UNICUM\n\n> Prendas y objetos estampados a medida.')).toBe(true);
+    expect(txt).toContain('- [Trabajos](https://unicum.com.ar/): Lo que hacemos.');
     expect(txt).toContain('### ¿Cuánto tarda mi pedido?\nUnos 7 días.');
     expect(txt).toContain('wa.me/5491131514981');
+  });
+  it('ya no habla de tienda, carrito ni ediciones', () => {
+    expect(txt).not.toMatch(/carrito|Tienda|## Ediciones/);
   });
 });
 
@@ -55,12 +56,6 @@ describe('datos estructurados', () => {
     expect(ld.contactPoint.telephone).toBe('+5491131514981');
   });
 
-  it('un producto: muestra el precio solo si ya está cargado', () => {
-    const base = { name: 'Edición Scaloneta N° 05', description: 'd', image: 'https://unicum.com.ar/a.webp', url: 'https://unicum.com.ar/p/scaloneta-05', brand: 'UNICUM' };
-    expect(productJsonLd({ ...base, price: 0 })).not.toHaveProperty('offers');
-    const ld = productJsonLd({ ...base, price: 30000 });
-    expect(ld.offers).toMatchObject({ '@type': 'Offer', price: 30000, priceCurrency: 'ARS' });
-  });
 });
 
 describe('site.json: datos de Google', () => {

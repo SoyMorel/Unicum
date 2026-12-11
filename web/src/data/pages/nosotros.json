@@ -50,6 +50,6 @@
   "cta": {
     "title": "¿Armamos la *tuya*?",
     "primary": { "label": "Personalizá tu prenda", "href": "/personalizado" },
-    "secondary": { "label": "Ver el Shop", "href": "/" }
+    "secondary": { "label": "Ver nuestros trabajos", "href": "/" }
   }
 }

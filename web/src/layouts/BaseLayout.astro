@@ -14,8 +14,6 @@ import Preloader from '../components/Preloader.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
-import Cart from '../components/cart/Cart';
-import { buildCartLookup } from '../lib/cartLookup';
 import { getCatalog } from '../lib/catalog';
 import { absoluteUrl } from '../lib/seo';
 
@@ -24,12 +22,11 @@ import { absoluteUrl } from '../lib/seo';
 interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[] }
 const {
   title,
-  description = 'UNICUM: remeras y buzos de edición limitada. Diseño, exclusividad e identidad. Hecho en Argentina.',
+  description = 'UNICUM: prendas y objetos estampados a medida para personas y empresas. Diseño, exclusividad e identidad. Hecho en Argentina.',
   image = '/og.png',
   jsonLd,
 } = Astro.props;
-const cartLookup = await buildCartLookup();
-const fullTitle = title === 'Shop' ? 'UNICUM · Shop' : `${title} · UNICUM`;
+const fullTitle = title === 'Trabajos' ? 'UNICUM · Trabajos' : `${title} · UNICUM`;
 const site = getCatalog().site;
 // Con el dominio cargado en site.json: dirección oficial de la página y links completos para compartir.
 const canonical = site.url ? absoluteUrl(site.url, Astro.url.pathname) : undefined;
@@ -87,7 +84,6 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <Preloader />
     <Background />
     <Nav />
-    <Cart client:only="react" lookup={cartLookup} />
     <slot />
     <Footer />
     <WhatsAppFloat />

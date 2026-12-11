@@ -2,17 +2,13 @@
 // Lista de pendientes para terminar el sitio. Solo existe en modo local (npm run dev): nunca se publica.
 // Los números salen de los datos reales del proyecto, así que se actualizan solos a medida que se completan.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCatalog, hasMissingPrice } from '../lib/catalog';
+import { getCatalog } from '../lib/catalog';
 import { parseFaq } from '../lib/faq';
 import faqData from '../content/faq.json';
 import { titleParts } from '../lib/ui/accent';
 import '../styles/story.css';
 
 const catalog = getCatalog();
-const drafts = catalog.products.filter((p) => p.draft).length;
-const total = catalog.products.length;
-const garmentLabel = (id: string) => catalog.options.garments.find((g) => g.id === id)?.label ?? id;
-const unpriced = catalog.options.garments.filter((g) => hasMissingPrice(catalog, g.id)).map((g) => g.label);
 const faq = parseFaq(faqData);
 const pendingFaq = faq.items.filter((i) => i.pending);
 const site = catalog.site;
@@ -25,16 +21,9 @@ const groups: { title: string; lead: string; items: Item[] }[] = [
     lead: 'Sin estos datos conviene no publicar. Mandámelos por el chat como te salgan y yo los cargo.',
     items: [
       {
-        id: 'precios', title: 'Precios de cada prenda',
-        detail: 'El precio de cada versión de cada prenda (clásica, premium, niño…) y de los talles especiales.',
-        status: unpriced.length ? `Sin precio: ${unpriced.join(', ')}` : 'Cargados',
-        done: !unpriced.length, where: 'src/data/pricing.json',
-      },
-      {
-        id: 'productos', title: 'Revisar los productos',
-        detail: 'La prenda y el color de cada producto los deduje mirando las fotos. Hay que confirmar que estén bien.',
-        status: drafts ? `${drafts} de ${total} por revisar` : `Los ${total} revisados`,
-        done: drafts === 0, where: 'src/content/products',
+        id: 'fotos-trabajos', title: 'Fotos y videos de los trabajos',
+        detail: 'Fotos de ustedes, de los trabajos y videos del proceso. Mientras tanto la página Trabajos usa imágenes de relleno.',
+        done: null, where: 'web/src/content/trabajos',
       },
       {
         id: 'talles-nino', title: 'Talles de niño',
@@ -87,13 +76,13 @@ const groups: { title: string; lead: string; items: Item[] }[] = [
     lead: 'Lo puedo ir haciendo mientras juntás los datos.',
     items: [
       { id: 'sus-ideas', title: 'Sección "Sus ideas"', detail: 'Testimonios: la foto de la persona con la prenda, al lado del mockup.', done: null },
-      { id: '404', title: 'Página de error con estilo UNICUM', detail: 'Para cuando alguien entra a una dirección que no existe, con botones para volver al Shop o a Personalizá.', status: 'Hecho', done: true },
+      { id: '404', title: 'Página de error con estilo UNICUM', detail: 'Para cuando alguien entra a una dirección que no existe, con botones para ir a Trabajos o a Personalizá.', status: 'Hecho', done: true },
       {
         id: 'compartir', title: 'Compartir, Google, Analytics e IA',
         detail: 'Vista previa al compartir links, mapa del sitio, datos para Google, robots.txt y llms.txt para las IA, y Google Analytics (se prende con el código).',
         status: 'Hecho', done: true,
       },
-      { id: 'detalles', title: 'Detalles chicos', detail: 'Que el carrito abierto no deje "escapar" con el teclado, limpiar filtros inexistentes de la dirección, juntar productos repetidos del carrito y una ayuda para lectores de pantalla en el armador.', done: null },
+      { id: 'detalles', title: 'Detalles chicos', detail: 'Una ayuda para lectores de pantalla en el armador de Personalizá.', done: null },
       { id: 'revision', title: 'Revisión final y unir todo', detail: 'Una revisión general del código con ojos nuevos y juntar todos los cambios en la versión principal.', done: null },
     ],
   },

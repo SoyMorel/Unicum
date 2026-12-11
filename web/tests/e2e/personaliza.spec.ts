@@ -34,9 +34,8 @@ async function scriptBodies(page: Page, path: string) {
   return (await Promise.all(bodies)).join('\n');
 }
 
-test('el Shop no carga GSAP ni Lenis; Personalizá sí', async ({ page }) => {
+test('Personalizá carga GSAP, Lenis y las partículas', async ({ page }) => {
   await prepare(page);
-  expect(await scriptBodies(page, '/')).not.toMatch(/ScrollTrigger|lenis-smooth|gl_PointSize/);
   const custom = await scriptBodies(page, '/personalizado');
   expect(custom).toMatch(/ScrollTrigger/);
   expect(custom).toMatch(/lenis-smooth/);
@@ -97,20 +96,6 @@ test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page })
   await option(b, 'Buzo cuello redondo').click(); // no tiene gris, y arranca en la versión niño
   await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
   await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeEnabled();
-});
-
-test('con el carrito abierto, la página de atrás no scrollea', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'la ruedita del mouse es de escritorio');
-  await prepare(page);
-  await page.goto('/personalizado');
-  await page.waitForTimeout(800);
-  await page.locator('[data-cart-button]').click();
-  await expect(page.locator('#cart-drawer')).toBeInViewport();
-  const before = await page.evaluate(() => scrollY);
-  await page.mouse.move(200, 400); // sobre el fondo oscuro, fuera del panel
-  await page.mouse.wheel(0, 900);
-  await page.waitForTimeout(700);
-  expect(await page.evaluate(() => scrollY)).toBe(before);
 });
 
 test('si el script de animación no carga, los textos igual se ven', async ({ page }) => {
