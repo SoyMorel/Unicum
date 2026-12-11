@@ -307,3 +307,21 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - **Cielo de partículas de fondo** en toda la página: el mismo componente `Particles` de Personalizá, con sus colores, al 70 % de opacidad.
 - Probado en compu (1024 × 768) y celular (375 × 812): se forman los 6 rubros, sin scroll horizontal y `astro check` sin errores.
 - Pendiente: con las fotos reales conviene que tengan fondo liso (mejor efecto). Hay que decidir si el efecto pasa a la página final.
+
+## 11. Fotos de partículas más nítidas (2026-12-11)
+
+**Pedido del dueño:** "está genial la idea pero las imágenes no se distinguen".
+
+**Causa:** pocos puntos (96 × 120), puntos chicos que no se tocaban, los oscuros casi invisibles (la foto quedaba como "manchas de luz") y un borde de nube que se comía un tercio de la foto.
+
+**Cambios en `web/src/lib/motion/photoParticles.ts`:**
+- Más puntos: compu 140 × 175 (antes 96 × 120), celular 90 × 113 (antes 64 × 80).
+- Tamaño del punto formado: 1,05 a 1,45 veces la celda (antes 0,45 a 1,1): los puntos se tocan y la foto queda densa, como un mosaico.
+- Los puntos oscuros ya no desaparecen: opacidad mínima 0,6 (antes casi 0). Así se ven las formas de las prendas oscuras.
+- Color: aclarado más suave (`pow 0.85 × 1.08`, antes `pow 0.75 × 1.15`) y saturación ×1,15, para no lavar el contraste.
+- Borde de nube más chico: el desvanecido empieza en 0,8 del radio (antes 0,62).
+- Formada, la foto casi no tiembla (0,2 px, antes 0,6 px) y los puntos tienen borde más definido; volando siguen suaves como chispas.
+
+**Cambio en `web/src/dev/maquetas/prototipo.astro`:** las fotos chicas que leen los puntos pasan de 160 px a 320 px de ancho (calidad 85), para que alcancen para la grilla nueva.
+
+**Probado:** compu y celular (375 × 812, sin scroll de costado). Los seis rubros se reconocen: remera en percha, gorra, chombas, equipo de fútbol, almohadones, banderas.

@@ -1,4 +1,4 @@
-// Fotos hechas de partículas: cada foto se lee en una grilla chica (ej. 96 × 120) y cada celda pasa a ser un
+// Fotos hechas de partículas: cada foto se lee en una grilla chica (ej. 140 × 175) y cada celda pasa a ser un
 // punto de luz con el color de ese pedacito de la foto. Al cambiar de foto, cada punto sale volando, cambia de
 // color y vuelve a su lugar (cada uno a su tiempo, como una ola). El mouse los aparta.
 // Se dibuja con WebGL (ogl): miles de puntos cuestan lo mismo que uno. Se pausa cuando no se ve.
@@ -35,6 +35,7 @@ const vertex = /* glsl */ `
   uniform float uDpr;
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vFly;
 
   void main() {
     // Cada punto cambia de foto a su tiempo (ola de izquierda a derecha con algo de azar).
@@ -49,7 +50,7 @@ const vertex = /* glsl */ `
     float dist = (0.25 + random.w) * max(uRes.x, uRes.y) * 0.42;
     vec2 away = home + vec2(cos(ang), sin(ang)) * dist * fly;
     // Respira apenas cuando está formada; ondula más cuando vuela.
-    away += vec2(sin(uTime * 1.3 + random.x * 40.0), cos(uTime * 1.1 + random.y * 40.0)) * mix(0.6, 14.0, fly);
+    away += vec2(sin(uTime * 1.3 + random.x * 40.0), cos(uTime * 1.1 + random.y * 40.0)) * mix(0.2, 14.0, fly);
 
     // El mouse aparta los puntos.
     vec2 d = away - uMouse;
@@ -59,18 +60,22 @@ const vertex = /* glsl */ `
 
     // Se aclara la foto (las fotos de prendas suelen ser oscuras y sobre el fondo negro se pierden).
     vec4 src = mix(colA, colB, m);
-    vec3 col = pow(src.rgb, vec3(0.75)) * 1.15;
+    // Se aclara apenas y se le da un poco más de color, sin lavar el contraste (si no, la foto no se reconoce).
+    vec3 col = pow(src.rgb, vec3(0.85)) * 1.08;
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    col = clamp(mix(vec3(lum), col, 1.15), 0.0, 1.0);
     // Mientras vuela toma los colores de la marca (violeta, azul, magenta).
     vColor = mix(col, brand, fly * 0.75);
     // Los puntos oscuros casi no se ven: la foto parece hecha de luz y no queda un recuadro marcado.
     // src.a: cuánto es "prenda" y no fondo liso (se calcula al leer la foto): el fondo no se dibuja.
     // Bordes desparejos y suaves (como una nube): la foto nunca se ve como un recuadro.
     vec2 q = (grid - 0.5) * 2.0;
-    float edge = 1.0 - smoothstep(0.62, 1.0, length(q * vec2(1.0, 0.92)) + (random.x - 0.5) * 0.3);
-    vAlpha = mix(src.a * edge * smoothstep(0.02, 0.12, lum), 0.75, fly);
-    // Efecto "trama": los puntos claros más grandes, los oscuros más chicos.
-    float size = uCell * mix(0.45, 1.1, pow(min(lum, 1.0), 0.7));
+    float edge = 1.0 - smoothstep(0.8, 1.06, length(q * vec2(1.0, 0.92)) + (random.x - 0.5) * 0.18);
+    // Formada, cada punto se ve casi entero (también los oscuros): así se distinguen las formas de la prenda.
+    vAlpha = mix(src.a * edge * mix(0.6, 1.0, smoothstep(0.0, 0.3, lum)), 0.75, fly);
+    vFly = fly;
+    // Puntos que se tocan entre sí (foto densa); los claros apenas más grandes, como una trama.
+    float size = uCell * mix(1.05, 1.45, pow(min(lum, 1.0), 0.8));
     gl_PointSize = mix(size, uCell * (0.5 + random.x * 0.7), fly) * uDpr;
     gl_Position = vec4(away.x / uRes.x * 2.0 - 1.0, 1.0 - away.y / uRes.y * 2.0, 0.0, 1.0);
   }
@@ -80,11 +85,13 @@ const fragment = /* glsl */ `
   precision mediump float;
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vFly;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.32, d);
+    // Formada: puntos más definidos. Volando: más suaves, como chispas.
+    float a = smoothstep(0.5, mix(0.44, 0.3, vFly), d);
     if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor * 1.08, a * vAlpha);
+    gl_FragColor = vec4(vColor, a * vAlpha);
   }
 `;
 
@@ -147,7 +154,7 @@ const load = (src: string) =>
 
 // Devuelve null si el navegador no tiene WebGL (queda la foto común).
 export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<PhotoParticles | null> {
-  const cols = o.small ? 64 : 96;
+  const cols = o.small ? 90 : 140; // más puntos = foto más nítida
   const rows = Math.round(cols * 1.25); // fotos 4:5
   const n = cols * rows;
 
