@@ -48,3 +48,28 @@ diseño): relleno con videos de stock libres para las secuencias, versiones de P
 no llega. Queda una pregunta para el dueño: qué pasa con el Preloader y el fondo animado (WebGL) en la página Trabajos.
 → **Respuesta del dueño:** en Trabajos la Apertura reemplaza al Preloader. El fondo WebGL queda (se mide; si baja
 el puntaje se consulta antes de tocarlo). Ver sección 9c del diseño.
+
+---
+
+## 2026-12-11 · Entrada 1 — Diseño aprobado y plan de trabajo (sin código)
+
+**Qué:** el dueño aprobó el documento de diseño. Se escribió el plan paso a paso:
+`docs/superpowers/plans/2026-12-11-trabajos.md` (11 tareas).
+
+**Orden de las tareas:**
+1. Personalizá sin carrito ni precios (las versiones pasan de `pricing.json` a `options.json`, sin precio).
+2. Sacar tienda, carrito y productos de todo el sitio (+ redirección `/p/*` → `/` en `public/_redirects`).
+3. Datos de Trabajos (rubros, destacados, galería) y mensajes de WhatsApp.
+4. Motor de secuencias de cuadros y videos que se reproducen en pantalla.
+5. a 10. Un capítulo por tarea (Apertura, Proceso, Qué hacemos, Destacados, Galería, Cierre). **Cada uno empieza con
+   maquetas y espera la elección del dueño.**
+11. Medición final de Lighthouse y ajustes; `docs/trabajos/PUBLICAR.md` con los encabezados de seguridad para cuando
+    se publique.
+
+**Decisiones del plan:**
+- La página Trabajos no usa React (menos JS); React queda solo en Personalizá.
+- Se desinstalan `nanostores`, `@nanostores/persistent` y `@nanostores/react` (solo los usaba el carrito).
+- Cuadros de las secuencias en `public/media/seq/{nombre}/{mobile|desktop}/`; se generan con `ffmpeg` desde el video.
+- Origen de cada foto/video de relleno anotado en `web/src/content/trabajos/CREDITOS.md`.
+
+**Archivos:** `docs/superpowers/plans/2026-12-11-trabajos.md`, `docs/trabajos/BITACORA.md`.
