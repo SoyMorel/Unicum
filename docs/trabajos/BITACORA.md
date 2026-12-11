@@ -225,3 +225,14 @@ link de WhatsApp con "Ñandú & Cía #1?" bien codificado).
 
 **Verificación:** `npm run check` 0 errores · `npm test` 50/50 (nuevo: `frame-sequence.test.ts`, 8 pruebas: límites,
 red lenta, orden de descarga, cover al girar, celular/compu).
+
+---
+
+## 2026-12-11 · Entrada 6 — Tarea 5, paso 0: maquetas (ESPERANDO ELECCIÓN DEL DUEÑO)
+
+- Skill impeccable: se escribió `PRODUCT.md` (raíz) con las respuestas del dueño: clientes principales = empresas y
+  marcas + personas con su idea; se nombrarán clientes reales (el dueño pasa los nombres); solo trabajos a medida.
+- 3 maquetas de primera pantalla en `.impeccable/mocks/decision/`: `assigned.html` (El film que se despega),
+  `chat.html` (El chat que se arma), `mesa.html` (La mesa del taller). Semilla: `seed:fdbbc4249d8d45ff`.
+- Página de decisión de impeccable abierta en el navegador integrado; el dueño todavía no eligió.
+- **Próximo paso:** el dueño elige una idea → se escribe el contrato de dirección y se construye la Apertura.
