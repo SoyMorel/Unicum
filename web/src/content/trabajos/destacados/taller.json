@@ -1,0 +1,19 @@
+{
+  "slug": "taller",
+  "nombre": "Del archivo a la prenda",
+  "cliente": "Hecho en nuestro taller",
+  "queHicimos": "Cada pedido pasa por nuestras manos: revisamos tu diseño, lo probamos y lo estampamos uno por uno.",
+  "media": [
+    {
+      "type": "image",
+      "src": "relleno/taller-1.jpg",
+      "alt": "Persona sosteniendo una pantalla de estampado"
+    },
+    {
+      "type": "image",
+      "src": "relleno/taller-2.jpg",
+      "alt": "Máquina de estampado con tinta amarilla"
+    }
+  ],
+  "orden": 3
+}

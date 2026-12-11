@@ -1,0 +1,19 @@
+{
+  "slug": "show",
+  "nombre": "Merch para un show",
+  "cliente": "Una banda en gira",
+  "queHicimos": "Remeras y buzos de edición limitada para la noche del recital: diseño, prueba de color y estampa en tiempo récord.",
+  "media": [
+    {
+      "type": "image",
+      "src": "relleno/show-1.jpg",
+      "alt": "Público de un show bajo papelitos violetas"
+    },
+    {
+      "type": "image",
+      "src": "relleno/show-2.jpg",
+      "alt": "Siluetas con las manos arriba frente al escenario"
+    }
+  ],
+  "orden": 1
+}

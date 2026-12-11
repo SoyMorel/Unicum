@@ -153,3 +153,41 @@ como página **Trabajos provisoria** (solo título UNICUM y lema) hasta construi
 build: 5 páginas, 1,2 MB; búsqueda en `dist/` sin "carrito", sin precios `$xx.xxx` y sin links `/p/`.
 Prueba nueva: `robustness.spec.ts` revisa en `/`, `/personalizado`, `/nosotros` y `/preguntas-frecuentes` que no haya
 carrito, precios ni links a productos.
+
+---
+
+## 2026-12-11 · Entrada 4 — Tarea 3: datos de Trabajos y mensajes de WhatsApp
+
+**Qué:** todo el contenido de la página Trabajos vive en archivos JSON validados (sin base de datos). Sumar un rubro,
+un destacado o una foto = agregar un archivo/línea, sin tocar código.
+
+**Archivos nuevos:**
+- `web/src/lib/trabajos/schema.ts`: esquemas zod. `Media` = foto `{type:'image', src, alt}` (ruta dentro de
+  `src/assets/trabajos/`) o video `{type:'video', src, poster, alt}` (video en `public/media/`, póster en
+  `src/assets/trabajos/`). `Rubro {slug, nombre, texto, media, orden, mensaje?}`,
+  `Destacado {slug, nombre, cliente?, queHicimos, media[], orden}`, galería = lista de `Media`, y `TrabajosPage`
+  (textos fijos de los 6 capítulos; el proceso tiene exactamente 3 pasos).
+- `web/src/lib/trabajos/load.ts`: `getTrabajos()` → `{ page, rubros, destacados, galeria }` ordenados por `orden`.
+  Si algo está mal (campo faltante, slug repetido, foto que no existe, video sin póster) el build se frena con
+  "Datos de Trabajos con errores" y el nombre del archivo.
+- `web/src/lib/trabajos/whatsapp.ts`: `consultaRubro(nombre, mensaje?)` → "Hola Unicum! Quiero consultar por {rubro}";
+  `consultaDestacado(nombre)` → "Hola Unicum! Vi el trabajo {nombre} y quiero algo así"; `consultaCierre('persona')` →
+  "Hola Unicum! Quiero armar mi prenda"; `consultaCierre('empresa')` → "Hola Unicum! Somos una empresa y queremos
+  consultar por prendas u objetos con nuestra marca". El saludo sale de `site.json`.
+- Datos: `web/src/content/trabajos/rubros/` (remeras, gorras, chombas, empresas, almohadones, banderas, en ese orden;
+  empresas tiene mensaje propio), `destacados/` (show, club, taller — **inventados como relleno**), `galeria.json`
+  (8 fotos), `web/src/data/pages/trabajos.json` (textos de los capítulos; las palabras entre `*asteriscos*` se
+  destacan con el degradé, igual que en Nosotros/Personalizá).
+- Fotos de relleno: 20 fotos de Unsplash en `web/src/assets/trabajos/relleno/` (1600 px de ancho, 11 MB en total;
+  Astro las achica al construir). Origen de cada una en `web/src/content/trabajos/CREDITOS.md`. Se bajan con
+  `node scripts/fetch-placeholders.mjs` (desde `web/`).
+
+**Decisiones (rulings):**
+- `consultaRubro` recibe `(nombre, mensaje?)` en vez de solo `nombre`, para respetar el mensaje propio de un rubro.
+- La búsqueda automática de fotos fue bloqueada por permisos; las fotos se eligieron navegando unsplash.com con el
+  navegador integrado y se bajaron con su id fijo.
+- Textos de la página y de los destacados escritos por Claude como borrador (el dueño los corrige).
+- Algunas fotos de relleno muestran marcas ajenas (camisetas/banderas de clubes): se aceptan solo como relleno local.
+
+**Verificación:** `npm run check` 0 errores · `npm test` 42/42 (nuevo: `trabajos.test.ts`, 8 pruebas, incluye el
+link de WhatsApp con "Ñandú & Cía #1?" bien codificado).

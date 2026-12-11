@@ -1,0 +1,19 @@
+{
+  "slug": "club",
+  "nombre": "La hinchada del club",
+  "cliente": "Un club de barrio",
+  "queHicimos": "Banderas, camisetas y gorras para toda la hinchada, con el escudo y los colores de siempre.",
+  "media": [
+    {
+      "type": "image",
+      "src": "relleno/club-1.jpg",
+      "alt": "Hinchas levantando una bandera"
+    },
+    {
+      "type": "image",
+      "src": "relleno/club-2.jpg",
+      "alt": "Camisetas de fútbol en maniquíes"
+    }
+  ],
+  "orden": 2
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "banderas",
+  "nombre": "Banderas",
+  "texto": "Para la cancha, el recital o la vidriera. Grandes, con colores que se ven de lejos.",
+  "media": {
+    "type": "image",
+    "src": "relleno/banderas.jpg",
+    "alt": "Hinchada con banderas y humo de colores"
+  },
+  "orden": 6
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "type": "image",
+    "src": "relleno/galeria-1.jpg",
+    "alt": "Remera negra lisa"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-2.jpg",
+    "alt": "Remera con un diseño colorido"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-3.jpg",
+    "alt": "Gorra bordada sobre el asfalto"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-4.jpg",
+    "alt": "Chomba negra"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-5.jpg",
+    "alt": "Estantes con tintas de colores"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-6.jpg",
+    "alt": "Dos almohadones sobre un banco"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-7.jpg",
+    "alt": "Público frente al escenario"
+  },
+  {
+    "type": "image",
+    "src": "relleno/galeria-8.jpg",
+    "alt": "Remera negra con logo azul"
+  }
+]

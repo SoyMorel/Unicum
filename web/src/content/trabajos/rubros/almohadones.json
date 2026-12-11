@@ -1,0 +1,11 @@
+{
+  "slug": "almohadones",
+  "nombre": "Almohadones",
+  "texto": "Una foto, una frase o un diseño propio, estampado en un almohadón que dura.",
+  "media": {
+    "type": "image",
+    "src": "relleno/almohadones.jpg",
+    "alt": "Almohadones estampados sobre un sillón"
+  },
+  "orden": 5
+}

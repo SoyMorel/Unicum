@@ -1,0 +1,52 @@
+{
+  "apertura": {
+    "kicker": "Trabajos",
+    "title": "UNICUM",
+    "lead": "Diseño. Exclusividad. Identidad. Todo lo que estampamos, en un solo lugar."
+  },
+  "proceso": {
+    "kicker": "El proceso",
+    "title": "De tu idea a tu *prenda*",
+    "pasos": [
+      {
+        "title": "Diseño",
+        "text": "Nos mandás tu idea o tu archivo. Lo revisamos y lo dejamos listo para estampar."
+      },
+      {
+        "title": "Prensa",
+        "text": "Estampamos en DTF con calor y presión: colores vivos que no se cuartean."
+      },
+      {
+        "title": "Lista",
+        "text": "Revisamos cada prenda a mano y te avisamos por WhatsApp para coordinar la entrega."
+      }
+    ]
+  },
+  "rubros": {
+    "kicker": "Qué hacemos",
+    "title": "Lo que *estampamos*",
+    "lead": "Si se puede estampar, lo hacemos. Elegí por dónde empezar."
+  },
+  "destacados": {
+    "kicker": "Destacados",
+    "title": "Trabajos que nos *encantan*"
+  },
+  "galeria": {
+    "kicker": "Galería",
+    "title": "Todo lo *demás*"
+  },
+  "cierre": {
+    "kicker": "Tu turno",
+    "title": "¿Lo *armamos*?",
+    "persona": {
+      "title": "Armá la tuya",
+      "text": "Contanos tu idea y te ayudamos a llevarla a la prenda.",
+      "cta": "Escribinos por WhatsApp"
+    },
+    "empresa": {
+      "title": "¿Sos empresa?",
+      "text": "Prendas y objetos con tu marca para tu equipo, tus clientes o tu evento.",
+      "cta": "Pedí tu presupuesto"
+    }
+  }
+}

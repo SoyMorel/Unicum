@@ -1,0 +1,11 @@
+{
+  "slug": "remeras",
+  "nombre": "Remeras",
+  "texto": "Tu diseño, tu banda, tu evento. Algodón premium y estampa que aguanta lavado tras lavado.",
+  "media": {
+    "type": "image",
+    "src": "relleno/remeras.jpg",
+    "alt": "Remeras negras colgadas, listas para estampar"
+  },
+  "orden": 1
+}

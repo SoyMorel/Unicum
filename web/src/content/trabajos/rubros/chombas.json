@@ -1,0 +1,11 @@
+{
+  "slug": "chombas",
+  "nombre": "Chombas",
+  "texto": "Para el equipo, el local o el uniforme del día a día. Prolijas, con tu marca en el pecho.",
+  "media": {
+    "type": "image",
+    "src": "relleno/chombas.jpg",
+    "alt": "Tres chombas dobladas una al lado de la otra"
+  },
+  "orden": 3
+}
