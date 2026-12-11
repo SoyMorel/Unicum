@@ -236,3 +236,25 @@ red lenta, orden de descarga, cover al girar, celular/compu).
   `chat.html` (El chat que se arma), `mesa.html` (La mesa del taller). Semilla: `seed:fdbbc4249d8d45ff`.
 - Página de decisión de impeccable abierta en el navegador integrado; el dueño todavía no eligió.
 - **Próximo paso:** el dueño elige una idea → se escribe el contrato de dirección y se construye la Apertura.
+
+---
+
+## 2026-12-11 · Entrada 7 — Maquetas nuevas, dentro del estilo real del sitio
+
+**Por qué:** al dueño no le gustó ninguna de las 3 primeras maquetas (film, chat, mesa) y pidió mantener **la misma
+paleta, tipografías y estilos** del sitio. Además la página de decisión de impeccable no terminaba de mostrarlas.
+Error detectado: esas maquetas tenían menú arriba; el sitio usa el **menú lateral de vidrio** a la izquierda.
+
+**Qué se hizo:** 3 maquetas nuevas como **páginas reales del sitio** (mismo layout, menú, fondo de luces, fuentes y
+clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
+- `/maquetas/a` · **El telón** (`web/src/dev/maquetas/a.astro`): título centrado como Nosotros ("Todo lo que
+  *estampamos*") y debajo una ventana redondeada con el video que al bajar crece hasta pantalla completa (efecto
+  Apple, CSS `animation-timeline: scroll()`).
+- `/maquetas/b` · **El escenario** (`b.astro`): reflectores como el final de Nosotros, la prenda iluminada al
+  centro, el rubro gigante con contorno detrás ("CHOMBAS") y la lista de rubros; al bajar cambiaría de rubro.
+- `/maquetas/c` · **Capítulos numerados** (`c.astro`): el lenguaje de Personalizá (número "02" con contorno,
+  kicker, título con palabra en degradé, pasos y puntos a la derecha) sobre el video del proceso a pantalla completa.
+- `web/astro.config.mjs`: las 3 rutas se inyectan solo con `npm run dev` (como `/pendientes`).
+- `.claude/launch.json`: arranca el sitio local (`npm --prefix web run dev`, puerto 4321).
+
+**Estado:** esperando que el dueño elija (o combine) una de las tres.
