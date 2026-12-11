@@ -51,7 +51,9 @@ export default defineConfig({
     // Mapa del sitio para Google (sitemap-index.xml): todas las páginas, menos la imagen para compartir.
     ...(siteUrl ? [sitemap({ filter: (page) => !page.endsWith('/og.png') })] : []),
   ],
-  server: { port: 4321 },
+  // 127.0.0.1 fijo: en Windows "localhost" a veces queda solo en IPv6 (::1) y el navegador no lo encuentra.
+  // Sigue siendo solo de esta compu (no se expone a la red).
+  server: { port: 4321, host: '127.0.0.1' },
   // El CSS es chico: va dentro del HTML y no bloquea el primer pintado.
   build: { inlineStylesheets: 'always' },
 });

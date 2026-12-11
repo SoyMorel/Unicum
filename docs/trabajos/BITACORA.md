@@ -280,3 +280,9 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - `web/astro.config.mjs`: ruta `/maquetas/prototipo` (solo `npm run dev`).
 
 **Estado:** esperando la opinión del dueño. No se tocó la página real `/`.
+
+## 9 · 2026-12-11 — El sitio local no abría
+
+- **Problema:** el dueño no podía abrir `localhost:4321`. Había dos causas: el servidor de prueba se había apagado, y Astro escuchaba solo en IPv6 (`::1`), así que los navegadores que van a `127.0.0.1` no lo encontraban.
+- **Cambio:** en `web/astro.config.mjs`, `server: { port: 4321, host: '127.0.0.1' }`. Sigue siendo accesible solo desde esta compu (no se expone a la red).
+- **Cómo levantarlo:** `npm --prefix web run dev` (queda en la pestaña "sitio local" de la terminal) y abrir http://127.0.0.1:4321/maquetas/prototipo.
