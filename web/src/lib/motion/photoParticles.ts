@@ -10,6 +10,8 @@ export type PhotoParticlesOptions = {
   sources: string[]; // fotos chicas (una por rubro)
   palette: string[]; // colores de la marca para los puntos que vuelan
   small: boolean; // celular: menos puntos y 30 cuadros por segundo
+  // Se llama en cada cuadro con lo que se está mostrando (para sincronizar la foto real que aparece debajo).
+  onFrame?: (f: number, intro: number) => void;
 };
 
 export type PhotoParticles = {
@@ -17,6 +19,9 @@ export type PhotoParticles = {
   // intro: 0 = nube desarmada, 1 = foto formada.
   set: (f: number, intro: number) => void;
   destroy: () => void;
+  // Una máscara por foto (imagen PNG): sin el fondo liso y con el mismo borde de nube que los puntos.
+  // Sirve para que la foto real que aparece debajo tenga exactamente la misma forma.
+  masks: string[];
 };
 
 const vertex = /* glsl */ `
@@ -143,6 +148,26 @@ const sample = (img: HTMLImageElement, cols: number, rows: number): Float32Array
   return out;
 };
 
+// Máscara de una foto: blanco donde hay prenda, transparente en el fondo liso y en el borde de nube.
+const makeMask = (photo: Float32Array, cols: number, rows: number): string => {
+  const c = document.createElement('canvas');
+  c.width = cols;
+  c.height = rows;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(cols, rows);
+  for (let y = 0, i = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++, i++) {
+      const qx = ((x + 0.5) / cols - 0.5) * 2;
+      const qy = ((y + 0.5) / rows - 0.5) * 2 * 0.92;
+      const t = Math.min(1, Math.max(0, (Math.hypot(qx, qy) - 0.8) / 0.26));
+      const edge = 1 - t * t * (3 - 2 * t);
+      img.data.set([255, 255, 255, Math.round(photo[i * 4 + 3] * edge * 255)], i * 4);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL('image/png');
+};
+
 const load = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
@@ -154,7 +179,7 @@ const load = (src: string) =>
 
 // Devuelve null si el navegador no tiene WebGL (queda la foto común).
 export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<PhotoParticles | null> {
-  const cols = o.small ? 90 : 140; // más puntos = foto más nítida
+  const cols = o.small ? 110 : 170; // más puntos = foto más nítida
   const rows = Math.round(cols * 1.25); // fotos 4:5
   const n = cols * rows;
 
@@ -279,6 +304,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
     pointer.y += (mouse.y - pointer.y) * 0.2;
     program.uniforms.uMouse.value = [pointer.x, pointer.y];
     renderer.render({ scene: mesh });
+    o.onFrame?.(cur.f, cur.intro);
     // Estado actual (lo leen las pruebas automáticas).
     (window as unknown as { __photoDots?: object }).__photoDots = { f: cur.f, intro: cur.intro, pair };
   };
@@ -295,6 +321,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
   o.canvasHost.dataset.gl = 'ok';
 
   return {
+    masks: photos.map((p) => makeMask(p, cols, rows)),
     set(f, intro) {
       if (lost) return;
       target.f = f;

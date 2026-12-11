@@ -325,3 +325,24 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 **Cambio en `web/src/dev/maquetas/prototipo.astro`:** las fotos chicas que leen los puntos pasan de 160 px a 320 px de ancho (calidad 85), para que alcancen para la grilla nueva.
 
 **Probado:** compu y celular (375 × 812, sin scroll de costado). Los seis rubros se reconocen: remera en percha, gorra, chombas, equipo de fútbol, almohadones, banderas.
+
+## 12. La foto real aparece cuando los puntos terminan de formarla (2026-12-11)
+
+**Pedido del dueño:** "se ve pero necesito que se vea todavía más".
+
+**Idea:** los puntos siguen armando y desarmando cada foto. Cuando la foto ya está formada y quieta, aparece debajo la foto real con la misma forma de nube. Así se ve nítida (hasta se lee el estampado de la remera). Apenas se empieza a bajar, la foto real se apaga y los puntos vuelan hacia la siguiente.
+
+**Cambios en `web/src/lib/motion/photoParticles.ts`:**
+- Más puntos todavía: compu 170 × 213 (antes 140 × 175), celular 110 × 138 (antes 90 × 113).
+- Opción nueva `onFrame(f, intro)`: avisa en cada cuadro qué se está mostrando (ya suavizado), para sincronizar la foto real.
+- Devuelve `masks`: una imagen PNG por foto (del tamaño de la grilla) con la forma exacta de la nube de puntos: sin el fondo liso de la foto y con el mismo borde difuminado (empieza a desvanecerse en 0,8 del radio, termina en 1,06).
+
+**Cambios en `web/src/dev/maquetas/prototipo.astro`:**
+- Dentro del recuadro de la foto hay una `<img>` por rubro (760 px de ancho, webp, carga diferida), invisibles al principio.
+- El script les pone la máscara de `masks` (así una gorra sobre fondo blanco aparece recortada y no como un óvalo blanco).
+- Opacidad de la foto real: `(intro − 0,85) / 0,15` al cuadrado (solo aparece al final de la formación) × `1 − |f − i| × 4` (se apaga al empezar el cambio).
+- Orden de capas: foto real abajo (z 0), puntos encima (z 1), texto arriba de todo (z 2).
+
+**Probado:** compu y celular (375 × 812, sin scroll de costado).
+
+**Nota para las fotos reales:** la prenda tiene que contrastar con el fondo. Si una gorra blanca está sobre fondo blanco, parte de la gorra se recorta junto con el fondo.

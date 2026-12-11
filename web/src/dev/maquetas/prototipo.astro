@@ -26,6 +26,8 @@ const wa = (text: string) => whatsappUrl(site.whatsapp, text);
 // Foto de cada rubro (y una versión chiquita que las partículas leen para armar la foto con puntos).
 const rubroSrc = rubros.map((r) => img(r.media.type === 'image' ? r.media.src : r.media.poster));
 const rubroDots = await Promise.all(rubroSrc.map(async (s) => (await getImage({ src: s, width: 320, format: 'webp', quality: 85 })).src));
+// Foto real de cada rubro: aparece debajo de los puntos cuando la foto ya se formó (así se distingue bien).
+const rubroReal = await Promise.all(rubroSrc.map(async (s) => (await getImage({ src: s, width: 760, format: 'webp', quality: 80 })).src));
 const colors = personalizado.particles.colors;
 ---
 <BaseLayout title="Prototipo · Trabajos">
@@ -74,7 +76,9 @@ const colors = personalizado.particles.colors;
           {rubros.map((r, i) => <li class={i === 0 ? 'is-on' : ''} data-rubro-step>{r.nombre}</li>)}
         </ol>
       </div>
-      <div class="pt-rubros__frame" data-dots-frame aria-hidden="true"></div>
+      <div class="pt-rubros__frame" data-dots-frame aria-hidden="true">
+        {rubroReal.map((src) => <img class="pt-rubros__real" src={src} alt="" loading="lazy" decoding="async" data-dots-real />)}
+      </div>
     </section>
 
     <!-- 3. Galería en columnas -->
@@ -144,9 +148,9 @@ const colors = personalizado.particles.colors;
 
   /* 2 · Con partículas: la sección queda fija, texto a la izquierda y la foto de puntos a la derecha */
   .pt-rubros.is-dots { height: 100vh; padding: 0 var(--gutter) 0 calc(var(--nav-w) + 48px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5vw; }
-  .is-dots .pt-rubros__canvas { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .is-dots .pt-rubros__canvas { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .is-dots .pt-rubros__canvas :global(canvas) { display: block; width: 100% !important; height: 100% !important; }
-  .is-dots .pt-rubros__copy { position: relative; z-index: 1; display: grid; gap: 4vh; max-width: 520px; }
+  .is-dots .pt-rubros__copy { position: relative; z-index: 2; display: grid; gap: 4vh; max-width: 520px; }
   .is-dots .pt-rubros__head { margin: 0; }
   .is-dots .pt-rubros__list { display: grid; grid-template-columns: minmax(0, 1fr); }
   .is-dots .pt-rubro { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); filter: blur(6px); visibility: hidden;
@@ -158,7 +162,11 @@ const colors = personalizado.particles.colors;
   .is-dots .pt-rubros__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; font-family: var(--font-display); letter-spacing: .22em; font-size: 1rem; color: rgba(255,255,255,.38); }
   .pt-rubros__steps li { transition: color .3s ease; border-bottom: 2px solid transparent; padding-bottom: 2px; }
   .pt-rubros__steps li.is-on { color: #fff; border-color: #ff0066; }
-  .is-dots .pt-rubros__frame { display: block; position: relative; z-index: 1; height: min(76vh, 680px); aspect-ratio: 4 / 5; }
+  .is-dots .pt-rubros__frame { display: block; position: relative; z-index: 0; height: min(76vh, 680px); aspect-ratio: 4 / 5; }
+  /* Foto real debajo de los puntos: el script le pone la misma máscara que la nube de puntos (sin fondo liso,
+     borde de nube) y maneja su opacidad. */
+  .pt-rubros__real { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
   /* 3 */
   .pt-gal { padding: 18vh 0 10vh; display: grid; gap: 7vh; }
@@ -236,13 +244,27 @@ const colors = personalizado.particles.colors;
       let active = 0;
       let dots: PhotoParticles | null = null;
       let last = { f: 0, intro: 0 };
+      // Foto real: se ve entera cuando la foto de puntos está quieta y formada; se apaga apenas empieza a desarmarse.
+      const reals = [...sec.querySelectorAll<HTMLElement>('[data-dots-real]')];
+      const onFrame = (f: number, intro: number) => {
+        const shown = Math.pow(Math.max(0, (intro - 0.85) / 0.15), 2);
+        reals.forEach((el, i) => {
+          const o = (shown * Math.max(0, 1 - Math.abs(f - i) * 4)).toFixed(3);
+          if (el.style.opacity !== o) el.style.opacity = o;
+        });
+      };
       createPhotoParticles({
+        onFrame,
         canvasHost: sec.querySelector('[data-dots-canvas]')!,
         frame: sec.querySelector('[data-dots-frame]')!,
         sources: JSON.parse(sec.dataset.dots!),
         palette: JSON.parse(sec.dataset.colors!),
         small: matchMedia('(max-width: 900px)').matches,
-      }).then((d) => { dots = d; dots?.set(last.f, last.intro); });
+      }).then((d) => {
+        dots = d;
+        dots?.set(last.f, last.intro);
+        d?.masks.forEach((m, i) => { if (reals[i]) { reals[i].style.maskImage = `url(${m})`; reals[i].style.webkitMaskImage = `url(${m})`; } });
+      });
       ScrollTrigger.create({
         trigger: sec, start: 'top top', end: () => '+=' + innerHeight * (n * 0.9), pin: true, invalidateOnRefresh: true,
         onUpdate: ({ progress }) => {
