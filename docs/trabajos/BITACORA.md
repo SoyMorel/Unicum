@@ -346,3 +346,17 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 **Probado:** compu y celular (375 × 812, sin scroll de costado).
 
 **Nota para las fotos reales:** la prenda tiene que contrastar con el fondo. Si una gorra blanca está sobre fondo blanco, parte de la gorra se recorta junto con el fondo.
+
+## 13. Lupa más grande y nube con la misma densidad que el cielo (2026-12-11)
+
+**Pedido del dueño:** "la lupa debe ser un poco más grande" y "entre la sección pt-hero y pt-rubros hay una diferencia muy notoria de partículas, hay que reducir la cantidad".
+
+**Lupa (el mouse aparta los puntos):**
+- `photoParticles.ts`: radio 150 px (antes 90) y empuje 70 px (antes 46).
+- `prototipo.astro`: la foto real ahora también tiene el agujero de la lupa. Si no, la tapaba cuando aparecía. Su máscara son dos capas que se cruzan (`mask-composite: intersect`): la forma de la nube y un círculo de 150 px transparente en el centro (de 40 % a 85 %), ubicado en `--mx/--my`. Esas dos variables las actualiza un `pointermove` relativo al recuadro de la foto y se borran al salir el mouse de la ventana.
+
+**Menos puntos sueltos:**
+- `photoParticles.ts`: mientras los puntos vuelan (al llegar a la sección y en cada cambio de rubro) solo se ve 1 de cada 6 (16 %). El resto se apaga y vuelve a aparecer al formarse la foto, así la foto sigue igual de nítida.
+- Qué puntos se ven sale de `fract(random.x × 7,13 + random.z × 3,7)`, que no depende de qué tan lejos vuela cada punto, así que la nube queda pareja en toda la pantalla.
+
+**Probado:** en compu, la nube del comienzo de la sección se ve con la misma densidad que el cielo de la apertura, y la lupa abre un hueco tanto en los puntos como en la foto real.
