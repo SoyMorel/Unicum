@@ -55,7 +55,15 @@ export const optionsSchema = z.object({
     // Se puede elegir en el armador de "Personalizá".
     customizable: z.boolean().default(false),
   })).min(1),
-  // Grupos de talles que usan las versiones de pricing.json (adulto, especial, niño…).
+  // Versiones de cada prenda (línea clásica, premium, niño…), sin precio: el precio se habla por WhatsApp.
+  // sizes / specialSizes: el nombre de un grupo de "sizeSets".
+  versions: z.record(z.string(), z.array(z.object({
+    id: slug,
+    label: z.string().min(1),
+    sizes: z.string().min(1),
+    specialSizes: z.string().min(1).optional(),
+  })).min(1)),
+  // Grupos de talles que usan las versiones (adulto, especial, niño…).
   sizeSets: z.record(z.string(), z.array(z.string()).min(1)),
   colors: z.array(z.object({
     id: slug,

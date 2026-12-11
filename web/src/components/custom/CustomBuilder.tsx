@@ -1,25 +1,27 @@
 import { useState, type CSSProperties } from 'react';
-import { addToCart } from '../../lib/cart/store';
-import { buildCustomLine, customizableGarments, MAX_NOTES } from '../../lib/custom';
-import { formatPrice, resolveVersions, versionPrice, versionSizes } from '../../lib/pricing';
-import type { Options, Pricing } from '../../lib/schema';
+import site from '../../data/site.json';
+import { buildCustomDesign, customizableGarments, MAX_NOTES } from '../../lib/custom';
+import { buildCustomMessage } from '../../lib/order/customMessage';
+import { whatsappUrl } from '../../lib/order/whatsapp';
+import { resolveVersions, versionSizes } from '../../lib/versions';
+import type { Options } from '../../lib/schema';
 import { glowHandlers } from '../../lib/ui/glow';
 import GarmentPreview from './GarmentPreview';
 import '../../styles/glow-button.css';
 import '../../styles/options.css';
 import './CustomBuilder.css';
 
-type Props = { options: Options; pricing: Pricing };
+type Props = { options: Options };
 type View = 'front' | 'back';
 
 const preferredSize = (sizes: string[]) => (sizes.includes('M') ? 'M' : sizes[0] ?? '');
 
-export default function CustomBuilder({ options, pricing }: Props) {
+export default function CustomBuilder({ options }: Props) {
   const garments = customizableGarments(options);
   const colorById = new Map(options.colors.map((c) => [c.id, c]));
   const zoneLabels = Object.fromEntries(options.printZones.map((z) => [z.id, z.label]));
 
-  const versionsOf = (id: string) => resolveVersions(pricing, options, id);
+  const versionsOf = (id: string) => resolveVersions(options, id);
   const [garmentId, setGarmentId] = useState(garments[0]?.id ?? '');
   const garment = garments.find((g) => g.id === garmentId) ?? garments[0];
   const versions = garment ? versionsOf(garment.id) : [];
@@ -61,15 +63,13 @@ export default function CustomBuilder({ options, pricing }: Props) {
     if (adding) setView(id === 'espalda' ? 'back' : 'front');
   }
 
-  const line = buildCustomLine({ garment: garment.id, version: version.id, color, size, zones, notes }, options, pricing);
-  const price = sizes.includes(size) ? versionPrice(version, size) : version.price;
+  const design = buildCustomDesign({ garment: garment.id, version: version.id, color, size, zones, notes }, options);
   const colorOption = colorById.get(color) ?? { hex: '#0b0b0b', label: color };
 
-  // El diseño se suma al carrito y viaja en el mismo WhatsApp que los productos del Shop.
-  function add() {
-    if (!line) return;
-    addToCart(line, `Diseño personalizado (${garment.label.toLowerCase()} ${version.label.toLowerCase()})`);
-    setNotes('');
+  // El diseño viaja directo a WhatsApp como texto. Se abre sin await previo: si no, el navegador bloquea la ventana.
+  function send() {
+    if (!design) return;
+    window.open(whatsappUrl(site.whatsapp, buildCustomMessage(design, options, site.whatsappGreeting)), '_blank', 'noopener');
   }
 
   return (
@@ -82,7 +82,7 @@ export default function CustomBuilder({ options, pricing }: Props) {
         </div>
       </div>
 
-      <form className="builder__form" onSubmit={(e) => { e.preventDefault(); add(); }}>
+      <form className="builder__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <fieldset className="builder__group">
           <legend>1. Prenda</legend>
           <div className="builder__options">
@@ -99,7 +99,7 @@ export default function CustomBuilder({ options, pricing }: Props) {
           <div className="builder__group">
             <label className="builder__label" htmlFor="custom-version">2. Versión</label>
             <select id="custom-version" className="builder__select" value={version.id} onChange={(e) => pickVersion(e.target.value)} data-version>
-              {versions.map((v) => <option key={v.id} value={v.id}>{`${v.label} · desde ${formatPrice(v.price)}`}</option>)}
+              {versions.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
             </select>
           </div>
         )}
@@ -131,11 +131,11 @@ export default function CustomBuilder({ options, pricing }: Props) {
               </label>
             ))}
           </div>
-          {version.special && (
+          {version.specialSizes.length > 0 && (
             <>
-              <p className="builder__special">Talles especiales · desde {formatPrice(version.special.price)}</p>
+              <p className="builder__special">Talles especiales</p>
               <div className="builder__options">
-                {version.special.sizes.map((s) => (
+                {version.specialSizes.map((s) => (
                   <label key={s} className="chip">
                     <input type="radio" name="custom-size" value={s} checked={size === s} onChange={() => setSize(s)} />
                     <span>{s}</span>
@@ -165,12 +165,11 @@ export default function CustomBuilder({ options, pricing }: Props) {
         </label>
 
         <div className="builder__footer">
-          <p className="builder__price">{price > 0 ? `Desde ${formatPrice(price)}` : 'Precio a consultar'}</p>
-          <button type="submit" className="glow-btn builder__send" disabled={!line} {...glowHandlers}>
-            <span>Agregar al carrito</span>
+          <button type="submit" className="glow-btn builder__send" disabled={!design} {...glowHandlers}>
+            <span>Quiero mi diseño</span>
           </button>
         </div>
-        <p className="builder__note">El precio final depende de lo que quieras armar: te lo confirmamos por WhatsApp. Podés sumar varios diseños y productos del Shop, todo viaja junto en un solo mensaje. Después mandanos tu diseño en PNG por ahí.</p>
+        <p className="builder__note">Te confirmamos el precio por WhatsApp. Después mandanos tu diseño en PNG por ahí.</p>
       </form>
     </div>
   );

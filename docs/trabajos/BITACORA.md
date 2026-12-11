@@ -73,3 +73,38 @@ el puntaje se consulta antes de tocarlo). Ver sección 9c del diseño.
 - Origen de cada foto/video de relleno anotado en `web/src/content/trabajos/CREDITOS.md`.
 
 **Archivos:** `docs/superpowers/plans/2026-12-11-trabajos.md`, `docs/trabajos/BITACORA.md`.
+
+---
+
+## 2026-12-11 · Entrada 2 — Tarea 1: Personalizá sin carrito ni precios
+
+**Qué:** el armador de Personalizá ya no suma al carrito: el botón **"Quiero mi diseño"** abre WhatsApp con el diseño
+descrito en texto. No se muestra ningún precio (ni en las versiones ni en los talles especiales).
+
+**Por qué:** el sitio deja de ser tienda (diseño §6.2). El carrito se borra en la Tarea 2.
+
+**Cambios:**
+- `web/src/data/options.json`: nueva clave `versions` (por prenda: `id`, `label`, `sizes`, `specialSizes`), copiada
+  de `pricing.json` **sin precios**. `special.sizes` pasó a llamarse `specialSizes`.
+- `web/src/lib/schema.ts`: `optionsSchema` valida `versions`.
+- `web/src/lib/versions.ts` (nuevo): `resolveVersions(options, garment)`, `versionSizes`, `isSpecialSize`.
+- `web/src/lib/custom.ts`: `buildCustomLine` → `buildCustomDesign(sel, options)` (sin `kind`/`qty`); `MAX_NOTES = 300`
+  vive acá ahora.
+- `web/src/lib/order/customMessage.ts` (nuevo): `buildCustomMessage(design, options, greeting)`. Formato:
+  `Hola Unicum! Quiero mi diseño personalizado:` / `• {Prenda} {versión}, color {c}, talle {t}[ (especial)], estampa: {zonas}` /
+  `  Notas: …` (si hay) / `Te paso mi diseño en PNG por acá.`
+- `web/src/lib/validate.ts`: frena el build si una versión usa un grupo de talles inexistente.
+- `web/src/components/custom/CustomBuilder.tsx` + `.css`: sin `pricing`, `formatPrice`, `addToCart`; botón
+  "Quiero mi diseño" → `window.open(wa.me…)`; nota: "Te confirmamos el precio por WhatsApp. Después mandanos tu diseño
+  en PNG por ahí."; se borró el estilo `.builder__price`.
+- `web/src/pages/personalizado.astro`: ya no pasa `pricing`. `web/src/data/pages/personalizado.json`: el texto del
+  armador ya no menciona el carrito ni el Shop.
+
+**Decisiones (rulings):**
+- `pricing.json`, `pricing.ts` y `pricingSchema` siguen existiendo hasta la Tarea 2 (todavía los usan carrito y
+  productos). Personalizá ya no los usa.
+- El chequeo "no hay carrito en la página" se hace en la Tarea 2, cuando se saca el carrito del layout.
+
+**Verificación:** `npm run check` 0 errores · `npm test` 93/93 · `npx playwright test` 129 pasan, 23 salteadas
+(desktop + celular). Tests nuevos: `versions.test.ts`, `custom-message.test.ts`; reescritos: `custom.test.ts`,
+`personaliza.spec.ts` (mensaje exacto de WhatsApp, sin `$`).

@@ -8,6 +8,7 @@ function base(): RawCatalog {
     pricing: { remera: { versions: [{ id: 'premium', label: 'Premium adulto', price: 22000, sizes: 'adulto' }] } },
     options: {
       garments: [{ id: 'remera', label: 'Remera', plural: 'Remeras', defaultColors: ['negro'] }],
+      versions: { remera: [{ id: 'premium', label: 'Premium adulto', sizes: 'adulto' }] },
       sizeSets: { adulto: ['M'] },
       colors: [{ id: 'negro', label: 'Negro', hex: '#0b0b0b' }],
       printZones: [{ id: 'frente', label: 'Frente' }],
@@ -84,5 +85,11 @@ describe('validateCatalog', () => {
     const raw = base();
     raw.pricing = {};
     expect(() => validateCatalog(raw)).toThrow(/sin precio en pricing.json/);
+  });
+
+  it('frena si una versión de options.json usa un grupo de talles que no existe', () => {
+    const raw = base();
+    (raw.options as { versions: unknown }).versions = { remera: [{ id: 'premium', label: 'Premium adulto', sizes: 'adulto', specialSizes: 'gigante' }] };
+    expect(errorOf(() => validateCatalog(raw))).toContain('options.json: remera / premium usa el grupo de talles "gigante"');
   });
 });

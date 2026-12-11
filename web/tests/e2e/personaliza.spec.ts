@@ -56,50 +56,37 @@ const option = (b: import('@playwright/test').Locator, text: string) =>
   b.locator('label').filter({ hasText: new RegExp(`^${text}$`) });
 
 const sentMessage = async (page: Page) => {
-  await page.locator('[data-cart-button]').click();
-  await page.locator('[data-cart-send]').click();
   const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
   expect(opened).toHaveLength(1);
+  expect(opened[0]).toMatch(/^https:\/\/wa\.me\/5491131514981\?text=/);
   return decodeURIComponent(opened[0].split('?text=')[1]);
 };
 
-test('el diseño va al carrito y sale en el mensaje de WhatsApp', async ({ page }) => {
+test('el diseño viaja directo a WhatsApp, sin carrito ni precios', async ({ page }) => {
   const b = await openBuilder(page);
   await option(b, 'Canguro').click();
-  await b.locator('[data-version]').selectOption({ label: 'Premium adulto · desde $40.000' });
-  await option(b, 'L').click();
+  await b.locator('[data-version]').selectOption({ label: 'Con cierre niño' });
+  await option(b, '10').click();
   await option(b, 'Espalda').click(); // "Frente" viene marcado
   await b.getByLabel(/Contanos tu idea/).fill('Letras doradas');
-  await b.getByRole('button', { name: 'Agregar al carrito' }).click();
-  await expect(page.locator('[data-cart-count]')).toHaveText('1');
-  await page.locator('[data-cart-button]').click();
-  await expect(page.locator('[data-cart-line]')).toContainText('Diseño personalizado');
-  await expect(page.locator('[data-cart-line]')).toContainText('Letras doradas');
-  await page.keyboard.press('Escape');
-  expect(await sentMessage(page)).toBe(
-    'Hola Unicum! Quiero consultar por:\nDiseños personalizados:\n• Canguro premium adulto, color negro, talle L ×1, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi diseño en PNG por acá.',
+  await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+  const text = await sentMessage(page);
+  expect(text).toBe(
+    'Hola Unicum! Quiero mi diseño personalizado:\n• Canguro con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi diseño en PNG por acá.',
   );
+  expect(text).not.toContain('$');
 });
 
-test('un producto del Shop y un diseño viajan en el mismo mensaje', async ({ page }) => {
-  await prepare(page);
-  await page.goto('/');
-  const card = page.locator('.pcard').first();
-  await waitHydrated(card);
-  await card.hover();
-  await card.getByRole('button', { name: 'Agregar al carrito' }).click();
+test('el armador no muestra precios', async ({ page }) => {
   const b = await openBuilder(page);
-  await b.getByRole('button', { name: 'Agregar al carrito' }).click();
-  await expect(page.locator('[data-cart-count]')).toHaveText('2');
-  const text = await sentMessage(page);
-  expect(text).toContain('• Remera premium adulto · Edición Scaloneta N° 03');
-  expect(text).toContain('Diseños personalizados:\n• Remera premium adulto, color negro, talle M ×1, estampa: frente');
+  await expect(b).not.toContainText('$');
+  await expect(b.locator('[data-version] option').first()).not.toContainText('desde');
 });
 
 test('sin zona de estampa no se puede agregar', async ({ page }) => {
   const b = await openBuilder(page);
   await option(b, 'Frente').click(); // desmarca la única zona
-  await expect(b.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
+  await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeDisabled();
   await expect(b.getByText('Elegí al menos una zona de estampa.')).toBeVisible();
 });
 
@@ -109,7 +96,7 @@ test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page })
   await option(b, 'Gris').click();
   await option(b, 'Buzo cuello redondo').click(); // no tiene gris, y arranca en la versión niño
   await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
-  await expect(b.getByRole('button', { name: 'Agregar al carrito' })).toBeEnabled();
+  await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeEnabled();
 });
 
 test('con el carrito abierto, la página de atrás no scrollea', async ({ page }, info) => {

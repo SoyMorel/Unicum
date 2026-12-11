@@ -49,6 +49,90 @@
       "customizable": true
     }
   ],
+  "versions": {
+    "canguro": [
+      {
+        "id": "clasico",
+        "label": "Línea clásica",
+        "sizes": "adulto"
+      },
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "sizes": "adulto",
+        "specialSizes": "especial"
+      },
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "sizes": "nino"
+      },
+      {
+        "id": "cierre",
+        "label": "Con cierre adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "cierre-nino",
+        "label": "Con cierre niño",
+        "sizes": "nino"
+      }
+    ],
+    "remera": [
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "sizes": "adulto",
+        "specialSizes": "especial"
+      },
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "sizes": "nino"
+      },
+      {
+        "id": "oversize",
+        "label": "Oversize",
+        "sizes": "adulto"
+      }
+    ],
+    "jogging": [
+      {
+        "id": "adulto",
+        "label": "Adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "nino",
+        "label": "Niño",
+        "sizes": "nino"
+      }
+    ],
+    "buzo-cuello": [
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "sizes": "nino"
+      },
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "sizes": "adulto"
+      }
+    ],
+    "musculosa": [
+      {
+        "id": "adulto",
+        "label": "Adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "nino",
+        "label": "Niño",
+        "sizes": "nino"
+      }
+    ]
+  },
   "sizeSets": {
     "adulto": [
       "S",

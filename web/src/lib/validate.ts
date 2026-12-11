@@ -87,6 +87,17 @@ export function validateCatalog(raw: RawCatalog, imageExists: (path: string) => 
     }
   }
 
+  // Lo mismo para las versiones de options.json (las que usa el armador de Personalizá).
+  if (options) {
+    for (const [garment, versions] of Object.entries(options.versions)) {
+      for (const v of versions) {
+        for (const set of [v.sizes, v.specialSizes].filter((s): s is string => !!s)) {
+          if (!options.sizeSets[set]) issues.push(`options.json: ${garment} / ${v.id} usa el grupo de talles "${set}", que no está en options.json`);
+        }
+      }
+    }
+  }
+
   if (issues.length || !options || !pricing || !site) {
     throw new Error('Datos del catálogo con errores:\n- ' + issues.join('\n- '));
   }
