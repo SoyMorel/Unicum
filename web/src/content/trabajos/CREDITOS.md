@@ -25,3 +25,11 @@ se reemplazan por las fotos reales de UNICUM.
 | relleno/galeria-6.jpg | https://images.unsplash.com/photo-1763694333990-aa6860e6da63 | Dos almohadones |
 | relleno/galeria-7.jpg | https://images.unsplash.com/photo-1565035010268-a3816f98589a | Público frente al escenario |
 | relleno/galeria-8.jpg | https://images.unsplash.com/photo-1654570818480-54524bf0186b | Remera negra con logo azul |
+
+## Videos de relleno
+
+Videos de [Pexels](https://www.pexels.com/license/) (licencia libre, sin atribución obligatoria). Provisorios.
+
+| Uso | Video | Tramo |
+|---|---|---|
+| Secuencia "El proceso" (`public/media/seq/proceso/`, `src/assets/trabajos/seq/proceso-first.jpg`) | https://www.pexels.com/video/professional-screen-printing-in-action-34888657/ | 0 a 12 s |

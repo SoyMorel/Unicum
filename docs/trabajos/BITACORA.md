@@ -191,3 +191,37 @@ un destacado o una foto = agregar un archivo/línea, sin tocar código.
 
 **Verificación:** `npm run check` 0 errores · `npm test` 42/42 (nuevo: `trabajos.test.ts`, 8 pruebas, incluye el
 link de WhatsApp con "Ñandú & Cía #1?" bien codificado).
+
+---
+
+## 2026-12-11 · Entrada 5 — Tarea 4: motor de secuencias de cuadros y videos en pantalla
+
+**Qué:** las piezas técnicas para el efecto "video que avanza con el scroll" (estilo Apple) y para los videos cortos.
+
+**Archivos nuevos:**
+- `web/src/lib/motion/frameSequence.ts`:
+  - `frameForProgress(progress, count)`: avance 0–1 → cuadro 0…count-1 (con límites; NaN → 0).
+  - `nearestLoaded(target, loaded)`: si el cuadro pedido no bajó, el cargado más cercano (empate → el anterior);
+    `null` si no hay ninguno → se deja dibujado el primer cuadro (la imagen HTML). **El canvas nunca queda vacío.**
+  - `loadOrder(count)`: orden de descarga primero, último, mitades sucesivas (con red lenta, cualquier posición tiene
+    pronto un cuadro cercano).
+  - `coverRect(srcW, srcH, dstW, dstH)`: dibuja "cover" sin deformar (sirve al girar el celular).
+  - `pickSet(ancho)`: `< 768` → `mobile`, si no `desktop`.
+  - `createFrameSequence(canvas, { count, url, first })` → `{ setProgress, load, destroy }`. Redibuja con
+    `ResizeObserver`, `devicePixelRatio` máx. 2, descarga de a 4 en paralelo.
+- `web/src/lib/motion/inViewVideo.ts`: `observeVideos(root)` reproduce `video[data-inview]` solo mientras se ve
+  (IntersectionObserver, margen 10 %) y pausa al salir; con "reducir movimiento" no reproduce nada.
+- `web/scripts/make-frames.mjs`: `node scripts/make-frames.mjs <video> <nombre> [inicio] [fin]` (desde `web/`).
+  Genera `public/media/seq/<nombre>/mobile/` (60 cuadros 720×1280, AVIF crf 34) y `desktop/` (120 cuadros 1280×720,
+  AVIF crf 32), cada uno con `manifest.json {count,width,height}`, y el primer cuadro en
+  `src/assets/trabajos/seq/<nombre>-first.jpg`. Necesita `ffmpeg` (instalado en esta compu: 9.0.2 vía winget).
+- Secuencia de relleno generada: `proceso` (video de Pexels "Professional Screen Printing in Action", 0–12 s):
+  celular 60 cuadros = 1,3 MB; compu 120 cuadros = 4,3 MB. Créditos en `CREDITOS.md`.
+
+**Decisiones (rulings):**
+- La secuencia de la **Apertura** no se genera todavía: su contenido (¿video?, ¿logo que se imprime?) se decide con
+  la maqueta de la Tarea 5. El video de remeras bajado de Pexels (7325836) quedó solo en la carpeta temporal.
+- ffmpeg arma un único AVIF animado si no se le pide `-f image2`: el script lo fuerza (bug encontrado y corregido).
+
+**Verificación:** `npm run check` 0 errores · `npm test` 50/50 (nuevo: `frame-sequence.test.ts`, 8 pruebas: límites,
+red lenta, orden de descarga, cover al girar, celular/compu).
