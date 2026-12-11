@@ -77,8 +77,8 @@ const vertex = /* glsl */ `
     vec2 q = (grid - 0.5) * 2.0;
     float edge = 1.0 - smoothstep(0.8, 1.06, length(q * vec2(1.0, 0.92)) + (random.x - 0.5) * 0.18);
     // Formada, cada punto se ve casi entero (también los oscuros): así se distinguen las formas de la prenda.
-    // Volando solo se ve 1 de cada 6 puntos: así la nube tiene la misma densidad que el cielo de la apertura.
-    float keep = step(fract(random.x * 7.13 + random.z * 3.7), 0.16);
+    // Volando solo se ve 1 de cada 14 puntos: así la nube tiene la misma densidad que el cielo de la apertura.
+    float keep = step(fract(random.x * 7.13 + random.z * 3.7), 0.07);
     vAlpha = mix(src.a * edge * mix(0.6, 1.0, smoothstep(0.0, 0.3, lum)), 0.75 * keep, fly);
     vFly = fly;
     // Puntos que se tocan entre sí (foto densa); los claros apenas más grandes, como una trama.

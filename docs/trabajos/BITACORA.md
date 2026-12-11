@@ -360,3 +360,20 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - Qué puntos se ven sale de `fract(random.x × 7,13 + random.z × 3,7)`, que no depende de qué tan lejos vuela cada punto, así que la nube queda pareja en toda la pantalla.
 
 **Probado:** en compu, la nube del comienzo de la sección se ve con la misma densidad que el cielo de la apertura, y la lupa abre un hueco tanto en los puntos como en la foto real.
+
+## 14. La lupa vuelve a mostrar la foto original y hay todavía menos partículas sueltas (2026-12-11)
+
+**Pedido del dueño:** "la lupa antes mostraba de fondo la imagen original, ahora solamente me muestra el fondo de colores, quiero que la lupa muestre la imagen original al pasarla sobre las partículas; además reducí aún más las partículas de la sección pt-rubros".
+
+**Qué estaba mal (entrada 13):** al agujerear también la foto real, debajo de la lupa no quedaba nada y se veía el fondo de colores. Era al revés de lo que se quería.
+
+**Lupa (`prototipo.astro`):**
+- La máscara de la foto real tiene ahora tres capas: forma de la nube ∩ (círculo de la lupa ∪ foto entera). Con `mask-composite: intersect, add` (`-webkit-mask-composite: source-in, source-over` en Safari).
+  - Círculo de la lupa: `radial-gradient(circle 150px …)`, opaco hasta el 45 % y transparente desde el 90 %, centrado en `--mx/--my`.
+  - Foto entera: un `linear-gradient` de un solo color con opacidad `--rv`, que es la revelación final de antes (`(intro − 0,85) / 0,15` al cuadrado).
+- La opacidad de la `<img>` pasa a ser `formed` (`(intro − 0,5) / 0,3`) × `1 − |f − i| × 4`. La lupa muestra la foto original apenas los puntos la arman, sin esperar al final, y nunca a mitad de un cambio de rubro.
+- Resultado: los puntos se apartan por la lupa y en el hueco se ve la foto original.
+
+**Partículas (`photoParticles.ts`):** mientras vuelan, se ve 1 de cada 14 puntos (7 %; antes 16 %). Formada, la foto usa todos los puntos, como siempre.
+
+**Probado en compu:** la lupa sobre la gorra muestra la foto original en el hueco, y la nube es más liviana que el cielo de la apertura.
