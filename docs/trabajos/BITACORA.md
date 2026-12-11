@@ -286,3 +286,24 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - **Problema:** el dueño no podía abrir `localhost:4321`. Había dos causas: el servidor de prueba se había apagado, y Astro escuchaba solo en IPv6 (`::1`), así que los navegadores que van a `127.0.0.1` no lo encontraban.
 - **Cambio:** en `web/astro.config.mjs`, `server: { port: 4321, host: '127.0.0.1' }`. Sigue siendo accesible solo desde esta compu (no se expone a la red).
 - **Cómo levantarlo:** `npm --prefix web run dev` (queda en la pestaña "sitio local" de la terminal) y abrir http://127.0.0.1:4321/maquetas/prototipo.
+
+## 10 · 2026-12-11 — Rubros con fotos hechas de partículas
+
+- **Pedido del dueño:** sumar partículas como en Personalizá. El estilo de "Si se puede estampar, lo hacemos" no le gustaba (tarjetas que pasaban de costado). Idea suya: que las imágenes se formen con las partículas.
+- **Nuevo `web/src/lib/motion/photoParticles.ts`** (`createPhotoParticles`, WebGL con ogl):
+  - Cada foto se lee en una grilla de 96 × 120 en compu y 64 × 80 en celular. Cada celda es un punto con el color de la foto: los claros son más grandes y los oscuros más chicos (efecto trama).
+  - Fondo liso: se promedia el borde de la foto. Si es parejo (diferencia < 55), los puntos parecidos al fondo no se dibujan y la prenda queda flotando sola (ej. la gorra sobre blanco).
+  - Bordes: todas las fotos se desvanecen en un óvalo desparejo, como una nube, así nunca se ve un recuadro.
+  - Cambio de foto: cada punto sale volando con los colores de la marca, cambia de color y vuelve a su lugar en ola, de izquierda a derecha y con azar. El mouse aparta los puntos.
+  - Rendimiento: se pausa cuando no se ve o la pestaña está oculta; en celular va a 30 cuadros por segundo, con menos puntos y dpr ≤ 1,5. Sin WebGL devuelve null.
+  - `window.__photoDots` expone `{f, intro, pair}` para pruebas.
+- **Prototipo (`web/src/dev/maquetas/prototipo.astro`), sección 2:**
+  - La sección queda fija durante `n × 0,9` pantallas.
+  - El primer 10 % del recorrido la nube se junta y forma la primera foto. Después, cada foto se queda quieta un rato (30 % antes y 30 % después) y cambia en el 40 % del medio.
+  - Texto a la izquierda: número con contorno, nombre, texto y "Consultá por …" a WhatsApp; cambia con un fundido y desenfoque. Debajo, la lista de rubros con el actual subrayado en magenta.
+  - Foto de puntos a la derecha (76vh, 4:5). En celular, la foto arriba (42vh) y el texto abajo, sin el título.
+  - Fotos chicas para las partículas: `getImage({ width: 160, format: 'webp' })`.
+  - Con "reducir movimiento" o sin WebGL: lista común con las fotos reales, sin fijar la sección.
+- **Cielo de partículas de fondo** en toda la página: el mismo componente `Particles` de Personalizá, con sus colores, al 70 % de opacidad.
+- Probado en compu (1024 × 768) y celular (375 × 812): se forman los 6 rubros, sin scroll horizontal y `astro check` sin errores.
+- Pendiente: con las fotos reales conviene que tengan fondo liso (mejor efecto). Hay que decidir si el efecto pasa a la página final.

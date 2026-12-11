@@ -5,9 +5,11 @@
 // 3) Galería en columnas que se mueven a distinta velocidad.
 // 4) Cierre con WhatsApp.
 // Las fotos nunca ocupan toda la pantalla (pedido del dueño).
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Particles from '../../components/story/Particles';
+import personalizado from '../../data/pages/personalizado.json';
 import { getTrabajos } from '../../lib/trabajos/load';
 import { consultaCierre, consultaRubro } from '../../lib/trabajos/whatsapp';
 import { whatsappUrl } from '../../lib/order/whatsapp';
@@ -21,9 +23,15 @@ const fotos = galeria.filter((m) => m.type === 'image');
 const columnas = [...destacados.flatMap((d) => d.media), ...fotos].filter((m) => m.type === 'image');
 const cols = [0, 1, 2].map((c) => columnas.filter((_, i) => i % 3 === c));
 const wa = (text: string) => whatsappUrl(site.whatsapp, text);
+// Foto de cada rubro (y una versión chiquita que las partículas leen para armar la foto con puntos).
+const rubroSrc = rubros.map((r) => img(r.media.type === 'image' ? r.media.src : r.media.poster));
+const rubroDots = await Promise.all(rubroSrc.map(async (s) => (await getImage({ src: s, width: 160, format: 'webp', quality: 80 })).src));
+const colors = personalizado.particles.colors;
 ---
 <BaseLayout title="Prototipo · Trabajos">
   <meta slot="head" name="robots" content="noindex" />
+  <!-- Cielo de partículas de fondo (el mismo de Personalizá). -->
+  <div class="pt-sky" aria-hidden="true"><Particles client:only="react" colors={colors} /></div>
   <main class="pt">
     <!-- 1. Apertura: fotos que se ordenan -->
     <section class="pt-hero" data-hero>
@@ -42,23 +50,31 @@ const wa = (text: string) => whatsappUrl(site.whatsapp, text);
       <p class="pt-hero__after story__kicker" data-hero-after>NUESTROS TRABAJOS</p>
     </section>
 
-    <!-- 2. Rubros que pasan de costado -->
-    <section class="pt-rubros" data-rubros>
-      <header class="pt-head">
-        <p class="story__kicker">QUÉ HACEMOS</p>
-        <h2 class="pt-h2">Si se puede estampar, <span class="story__accent">lo hacemos</span></h2>
-      </header>
-      <div class="pt-track" data-track>
-        {rubros.map((r, i) => (
-          <article class="pt-rubro">
-            <div class="pt-rubro__media"><Image src={img(r.media.type === 'image' ? r.media.src : r.media.poster)} alt={r.media.alt} widths={[360, 720]} sizes="(max-width: 700px) 70vw, 340px" data-parallax /></div>
-            <span class="pt-rubro__num">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="pt-rubro__name">{r.nombre}</h3>
-            <p class="pt-rubro__text">{r.texto}</p>
-            <a class="pt-rubro__cta" href={wa(consultaRubro(r.nombre, r.mensaje))} target="_blank" rel="noopener noreferrer">Consultá</a>
-          </article>
-        ))}
+    <!-- 2. Rubros: la foto de cada rubro está hecha de partículas; al bajar se desarma y forma la siguiente.
+         Sin movimiento (o sin 3D) queda una lista común con sus fotos. -->
+    <section class="pt-rubros" data-rubros data-dots={JSON.stringify(rubroDots)} data-colors={JSON.stringify(colors)}>
+      <div class="pt-rubros__canvas" data-dots-canvas aria-hidden="true"></div>
+      <div class="pt-rubros__copy">
+        <header class="pt-rubros__head">
+          <p class="story__kicker">QUÉ HACEMOS</p>
+          <h2 class="pt-h2">Si se puede estampar, <span class="story__accent">lo hacemos</span></h2>
+        </header>
+        <div class="pt-rubros__list" data-rubro-list>
+          {rubros.map((r, i) => (
+            <article class={`pt-rubro${i === 0 ? ' is-on' : ''}`} data-rubro>
+              <div class="pt-rubro__media"><Image src={rubroSrc[i]} alt={r.media.alt} widths={[360, 720]} sizes="(max-width: 700px) 80vw, 360px" /></div>
+              <span class="pt-rubro__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="pt-rubro__name">{r.nombre}</h3>
+              <p class="pt-rubro__text">{r.texto}</p>
+              <a class="pt-rubro__cta" href={wa(consultaRubro(r.nombre, r.mensaje))} target="_blank" rel="noopener noreferrer">Consultá por {r.nombre.toLowerCase()}</a>
+            </article>
+          ))}
+        </div>
+        <ol class="pt-rubros__steps" aria-hidden="true">
+          {rubros.map((r, i) => <li class={i === 0 ? 'is-on' : ''} data-rubro-step>{r.nombre}</li>)}
+        </ol>
       </div>
+      <div class="pt-rubros__frame" data-dots-frame aria-hidden="true"></div>
     </section>
 
     <!-- 3. Galería en columnas -->
@@ -107,16 +123,42 @@ const wa = (text: string) => whatsappUrl(site.whatsapp, text);
   .pt-hero__after { position: absolute; top: 9vh; opacity: 0; }
   @keyframes float { 50% { transform: translateY(-10px) rotate(.6deg); } }
 
-  /* 2 */
-  .pt-rubros { --card: clamp(210px, min(24vw, 34vh), 320px); height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4vh; overflow: hidden; }
-  .pt-track { display: flex; gap: clamp(16px, 2.4vw, 36px); padding: 0 calc(50vw - var(--card) / 2); width: max-content; will-change: transform; }
-  .pt-rubro { width: var(--card); display: grid; gap: 8px; padding: 14px 14px 20px; border-radius: var(--radius-lg); background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(6px); }
-  .pt-rubro__media { aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; }
-  .pt-rubro__media :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); }
-  .pt-rubro__num { font-family: var(--font-display); color: transparent; -webkit-text-stroke: 1px rgba(201,164,255,.7); font-size: 2.6rem; line-height: 1; margin-top: 6px; }
-  .pt-rubro__name { font-size: 1.9rem; letter-spacing: .14em; line-height: 1; }
-  .pt-rubro__text { font-family: var(--font-serif); font-size: .98rem; color: rgba(255,255,255,.8); }
-  .pt-rubro__cta { justify-self: start; margin-top: 6px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 999px; }
+  /* Cielo de partículas de fondo */
+  .pt-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .pt-sky :global(.particles), .pt-sky :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .pt-sky :global(canvas) { opacity: 0; transition: opacity 0.8s ease; }
+  .pt-sky :global(.particles.is-ready canvas) { opacity: .7; }
+
+  /* 2 · Sin movimiento: lista común con fotos */
+  .pt-rubros { position: relative; padding: 14vh calc(var(--nav-w) + 40px); }
+  .pt-rubros__canvas, .pt-rubros__frame, .pt-rubros__steps { display: none; }
+  .pt-rubros__head { display: grid; gap: 10px; margin-bottom: 6vh; }
+  .pt-rubros__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px; }
+  .pt-rubro { display: grid; gap: 8px; align-content: start; }
+  .pt-rubro__media { aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); }
+  .pt-rubro__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pt-rubro__num { font-family: var(--font-display); color: transparent; -webkit-text-stroke: 1.5px rgba(201,164,255,.75); font-size: 2.6rem; line-height: 1; margin-top: 6px; }
+  .pt-rubro__name { font-size: 1.9rem; letter-spacing: .14em; line-height: 1; text-transform: uppercase; }
+  .pt-rubro__text { font-family: var(--font-serif); font-size: 1rem; color: rgba(255,255,255,.82); max-width: 34ch; }
+  .pt-rubro__cta { justify-self: start; margin-top: 8px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 999px; }
+
+  /* 2 · Con partículas: la sección queda fija, texto a la izquierda y la foto de puntos a la derecha */
+  .pt-rubros.is-dots { height: 100vh; padding: 0 var(--gutter) 0 calc(var(--nav-w) + 48px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5vw; }
+  .is-dots .pt-rubros__canvas { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .is-dots .pt-rubros__canvas :global(canvas) { display: block; width: 100% !important; height: 100% !important; }
+  .is-dots .pt-rubros__copy { position: relative; z-index: 1; display: grid; gap: 4vh; max-width: 520px; }
+  .is-dots .pt-rubros__head { margin: 0; }
+  .is-dots .pt-rubros__list { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .is-dots .pt-rubro { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); filter: blur(6px); visibility: hidden;
+    transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1), filter .5s ease, visibility 0s .6s; }
+  .is-dots .pt-rubro.is-on { opacity: 1; transform: none; filter: none; visibility: visible; transition-delay: .12s, .12s, .12s, 0s; }
+  .is-dots .pt-rubro__media { display: none; }
+  .is-dots .pt-rubro__num { font-size: clamp(4rem, 8vw, 7rem); margin: 0; }
+  .is-dots .pt-rubro__name { font-size: clamp(2.2rem, 4vw, 3.6rem); }
+  .is-dots .pt-rubros__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; font-family: var(--font-display); letter-spacing: .22em; font-size: 1rem; color: rgba(255,255,255,.38); }
+  .pt-rubros__steps li { transition: color .3s ease; border-bottom: 2px solid transparent; padding-bottom: 2px; }
+  .pt-rubros__steps li.is-on { color: #fff; border-color: #ff0066; }
+  .is-dots .pt-rubros__frame { display: block; position: relative; z-index: 1; height: min(76vh, 680px); aspect-ratio: 4 / 5; }
 
   /* 3 */
   .pt-gal { padding: 18vh 0 10vh; display: grid; gap: 7vh; }
@@ -136,6 +178,18 @@ const wa = (text: string) => whatsappUrl(site.whatsapp, text);
     .pt-hero__grid { grid-template-columns: repeat(2, auto); }
     .pt-card { width: 25vw; }
   }
+  /* Celular: la foto de puntos arriba y el texto abajo */
+  @media (max-width: 900px) {
+    .pt-rubros { padding: 12vh var(--gutter); }
+    .pt-rubros.is-dots { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 2vh; padding: 9vh var(--gutter) 3vh; }
+    .is-dots .pt-rubros__frame { grid-row: 1; justify-self: center; height: 42vh; }
+    .is-dots .pt-rubros__copy { grid-row: 2; gap: 2vh; }
+    .is-dots .pt-rubros__head { display: none; }
+    .is-dots .pt-rubro__num { font-size: 3.2rem; }
+    .is-dots .pt-rubro__name { font-size: 2.1rem; }
+    .is-dots .pt-rubro__text { font-size: .95rem; }
+    .is-dots .pt-rubros__steps { font-size: .8rem; gap: 4px 12px; }
+  }
   @media (max-width: 900px) {
     .pt-cols { grid-template-columns: repeat(2, 1fr); padding: 0 var(--gutter); }
     .pt-col[data-col="2"] { display: none; }
@@ -145,6 +199,7 @@ const wa = (text: string) => whatsappUrl(site.whatsapp, text);
 
 <script>
   import { gsap, ScrollTrigger, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+  import { createPhotoParticles, type PhotoParticles } from '../../lib/motion/photoParticles';
 
   if (!prefersReducedMotion()) {
     initSmoothScroll();
@@ -168,16 +223,46 @@ const wa = (text: string) => whatsappUrl(site.whatsapp, text);
     tl.to('[data-hero-copy]', { opacity: 0, y: -60, scale: 0.92, ease: 'power1.in', duration: 0.5 }, 0.15)
       .to('[data-hero-after]', { opacity: 1, duration: 0.3 }, 0.75);
 
-    // 2. Los rubros pasan de costado mientras la sección queda fija; la foto se mueve un poco dentro de su marco.
-    const track = document.querySelector<HTMLElement>('[data-track]')!;
-    const distance = () => track.scrollWidth - innerWidth;
-    const slide = gsap.to(track, {
-      x: () => -distance(), ease: 'none',
-      scrollTrigger: { trigger: '[data-rubros]', start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 0.5, invalidateOnRefresh: true },
-    });
-    gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
-      gsap.fromTo(el, { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: el, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true } });
-    });
+    // 2. Rubros con partículas: la sección queda fija; al bajar, la foto de puntos se desarma y forma la siguiente,
+    // y el texto cambia con ella. Sin 3D en el navegador, queda la lista común (no se fija nada).
+    const sec = document.querySelector<HTMLElement>('[data-rubros]')!;
+    const hasGL = (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch { return false; } })();
+    if (hasGL) {
+      sec.classList.add('is-dots');
+      const items = [...sec.querySelectorAll<HTMLElement>('[data-rubro]')];
+      const steps = [...sec.querySelectorAll<HTMLElement>('[data-rubro-step]')];
+      const n = items.length;
+      const INTRO = 0.1; // primera parte del recorrido: la nube se junta y forma la primera foto
+      let active = 0;
+      let dots: PhotoParticles | null = null;
+      let last = { f: 0, intro: 0 };
+      createPhotoParticles({
+        canvasHost: sec.querySelector('[data-dots-canvas]')!,
+        frame: sec.querySelector('[data-dots-frame]')!,
+        sources: JSON.parse(sec.dataset.dots!),
+        palette: JSON.parse(sec.dataset.colors!),
+        small: matchMedia('(max-width: 900px)').matches,
+      }).then((d) => { dots = d; dots?.set(last.f, last.intro); });
+      ScrollTrigger.create({
+        trigger: sec, start: 'top top', end: () => '+=' + innerHeight * (n * 0.9), pin: true, invalidateOnRefresh: true,
+        onUpdate: ({ progress }) => {
+          const intro = Math.min(1, progress / INTRO);
+          // Cada foto se queda quieta un rato antes y después del cambio (para leer el texto tranquilo).
+          const raw = Math.max(0, (progress - INTRO) / (1 - INTRO)) * (n - 1);
+          const k = Math.min(n - 2, Math.floor(raw));
+          const frac = raw - k;
+          const f = k + Math.min(1, Math.max(0, (frac - 0.3) / 0.4));
+          last = { f, intro };
+          dots?.set(f, intro);
+          const now = Math.min(n - 1, Math.round(f));
+          if (now !== active) {
+            items[active].classList.remove('is-on'); steps[active].classList.remove('is-on');
+            items[now].classList.add('is-on'); steps[now].classList.add('is-on');
+            active = now;
+          }
+        },
+      });
+    }
 
     // 3. Columnas de la galería a distinta velocidad.
     const speeds = [-12, 10, -22];

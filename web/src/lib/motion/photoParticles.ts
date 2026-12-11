@@ -1,0 +1,309 @@
+// Fotos hechas de partículas: cada foto se lee en una grilla chica (ej. 96 × 120) y cada celda pasa a ser un
+// punto de luz con el color de ese pedacito de la foto. Al cambiar de foto, cada punto sale volando, cambia de
+// color y vuelve a su lugar (cada uno a su tiempo, como una ola). El mouse los aparta.
+// Se dibuja con WebGL (ogl): miles de puntos cuestan lo mismo que uno. Se pausa cuando no se ve.
+import { Geometry, Mesh, Program, Renderer } from 'ogl';
+
+export type PhotoParticlesOptions = {
+  canvasHost: HTMLElement; // dónde va el lienzo (ocupa todo este elemento)
+  frame: HTMLElement; // el recuadro donde se forma la foto
+  sources: string[]; // fotos chicas (una por rubro)
+  palette: string[]; // colores de la marca para los puntos que vuelan
+  small: boolean; // celular: menos puntos y 30 cuadros por segundo
+};
+
+export type PhotoParticles = {
+  // f: posición continua entre fotos (0 = primera, 1.5 = mitad de camino entre la 2ª y la 3ª…).
+  // intro: 0 = nube desarmada, 1 = foto formada.
+  set: (f: number, intro: number) => void;
+  destroy: () => void;
+};
+
+const vertex = /* glsl */ `
+  attribute vec2 grid;
+  attribute vec4 random;
+  attribute vec4 colA;
+  attribute vec4 colB;
+  attribute vec3 brand;
+  uniform vec2 uRes;
+  uniform vec4 uRect;
+  uniform float uMix;
+  uniform float uIntro;
+  uniform float uTime;
+  uniform vec2 uMouse;
+  uniform float uCell;
+  uniform float uDpr;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    // Cada punto cambia de foto a su tiempo (ola de izquierda a derecha con algo de azar).
+    float delay = random.x * 0.45 + grid.x * 0.25;
+    float m = smoothstep(0.0, 1.0, clamp(uMix * 1.7 - delay, 0.0, 1.0));
+    float intro = smoothstep(0.0, 1.0, clamp(uIntro * 1.6 - random.y * 0.6, 0.0, 1.0));
+    // Cuánto está "volando": en el medio del cambio, o antes de que la foto se forme.
+    float fly = max(sin(m * 3.14159), 1.0 - intro);
+
+    vec2 home = uRect.xy + grid * uRect.zw;
+    float ang = random.z * 6.2832 + uTime * (0.15 + random.w * 0.25);
+    float dist = (0.25 + random.w) * max(uRes.x, uRes.y) * 0.42;
+    vec2 away = home + vec2(cos(ang), sin(ang)) * dist * fly;
+    // Respira apenas cuando está formada; ondula más cuando vuela.
+    away += vec2(sin(uTime * 1.3 + random.x * 40.0), cos(uTime * 1.1 + random.y * 40.0)) * mix(0.6, 14.0, fly);
+
+    // El mouse aparta los puntos.
+    vec2 d = away - uMouse;
+    float r = 90.0;
+    float push = pow(max(0.0, 1.0 - length(d) / r), 2.0) * 46.0;
+    away += normalize(d + 0.0001) * push;
+
+    // Se aclara la foto (las fotos de prendas suelen ser oscuras y sobre el fondo negro se pierden).
+    vec4 src = mix(colA, colB, m);
+    vec3 col = pow(src.rgb, vec3(0.75)) * 1.15;
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    // Mientras vuela toma los colores de la marca (violeta, azul, magenta).
+    vColor = mix(col, brand, fly * 0.75);
+    // Los puntos oscuros casi no se ven: la foto parece hecha de luz y no queda un recuadro marcado.
+    // src.a: cuánto es "prenda" y no fondo liso (se calcula al leer la foto): el fondo no se dibuja.
+    // Bordes desparejos y suaves (como una nube): la foto nunca se ve como un recuadro.
+    vec2 q = (grid - 0.5) * 2.0;
+    float edge = 1.0 - smoothstep(0.62, 1.0, length(q * vec2(1.0, 0.92)) + (random.x - 0.5) * 0.3);
+    vAlpha = mix(src.a * edge * smoothstep(0.02, 0.12, lum), 0.75, fly);
+    // Efecto "trama": los puntos claros más grandes, los oscuros más chicos.
+    float size = uCell * mix(0.45, 1.1, pow(min(lum, 1.0), 0.7));
+    gl_PointSize = mix(size, uCell * (0.5 + random.x * 0.7), fly) * uDpr;
+    gl_Position = vec4(away.x / uRes.x * 2.0 - 1.0, 1.0 - away.y / uRes.y * 2.0, 0.0, 1.0);
+  }
+`;
+
+const fragment = /* glsl */ `
+  precision mediump float;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.32, d);
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(vColor * 1.08, a * vAlpha);
+  }
+`;
+
+const hexToRgb = (hex: string): [number, number, number] => {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+// Lee una foto en una grilla de cols × rows (recortada como object-fit: cover) → colores 0..1.
+const sample = (img: HTMLImageElement, cols: number, rows: number): Float32Array => {
+  const c = document.createElement('canvas');
+  c.width = cols;
+  c.height = rows;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  const s = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
+  const w = img.naturalWidth * s;
+  const h = img.naturalHeight * s;
+  ctx.drawImage(img, (cols - w) / 2, (rows - h) / 2, w, h);
+  const data = ctx.getImageData(0, 0, cols, rows).data;
+  // Color del fondo: el promedio del borde de la foto (en fotos de producto suele ser liso: blanco, negro, gris).
+  const bg = [0, 0, 0];
+  let nb = 0;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (x > 1 && y > 1 && x < cols - 2 && y < rows - 2) continue;
+      const i = (y * cols + x) * 4;
+      bg[0] += data[i]; bg[1] += data[i + 1]; bg[2] += data[i + 2]; nb++;
+    }
+  }
+  bg.forEach((_, c) => (bg[c] /= nb));
+  // Qué tan parejo es el borde: si es una foto con fondo variado (paisaje, gente), no se recorta nada.
+  let spread = 0;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (x > 1 && y > 1 && x < cols - 2 && y < rows - 2) continue;
+      const i = (y * cols + x) * 4;
+      spread += Math.hypot(data[i] - bg[0], data[i + 1] - bg[1], data[i + 2] - bg[2]);
+    }
+  }
+  const flat = spread / nb < 55;
+  const out = new Float32Array(cols * rows * 4);
+  for (let i = 0; i < cols * rows; i++) {
+    const [r, g, b] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+    const dist = Math.hypot(r - bg[0], g - bg[1], b - bg[2]) / 255;
+    // 0 = igual al fondo (no se dibuja), 1 = claramente parte de la prenda. Borde suave.
+    const t = Math.min(1, Math.max(0, (dist - 0.07) / 0.18));
+    out.set([r / 255, g / 255, b / 255, flat ? t * t * (3 - 2 * t) : 1], i * 4);
+  }
+  return out;
+};
+
+const load = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+
+// Devuelve null si el navegador no tiene WebGL (queda la foto común).
+export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<PhotoParticles | null> {
+  const cols = o.small ? 64 : 96;
+  const rows = Math.round(cols * 1.25); // fotos 4:5
+  const n = cols * rows;
+
+  let photos: Float32Array[];
+  try {
+    photos = (await Promise.all(o.sources.map(load))).map((img) => sample(img, cols, rows));
+  } catch {
+    return null;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, o.small ? 1.5 : 2);
+  let renderer: Renderer;
+  try {
+    renderer = new Renderer({ dpr, alpha: true, depth: false, antialias: false });
+  } catch {
+    return null;
+  }
+  const gl = renderer.gl;
+  gl.clearColor(0, 0, 0, 0);
+  o.canvasHost.appendChild(gl.canvas);
+
+  const grid = new Float32Array(n * 2);
+  const random = new Float32Array(n * 4);
+  const brand = new Float32Array(n * 3);
+  const pal = o.palette.map(hexToRgb);
+  for (let y = 0, i = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++, i++) {
+      grid.set([(x + 0.5) / cols, (y + 0.5) / rows], i * 2);
+      random.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4);
+      brand.set(pal[Math.floor(Math.random() * pal.length)], i * 3);
+    }
+  }
+  const geometry = new Geometry(gl, {
+    grid: { size: 2, data: grid },
+    random: { size: 4, data: random },
+    colA: { size: 4, data: photos[0].slice() },
+    colB: { size: 4, data: photos[Math.min(1, photos.length - 1)].slice() },
+    brand: { size: 3, data: brand },
+  });
+  const program = new Program(gl, {
+    vertex,
+    fragment,
+    transparent: true,
+    depthTest: false,
+    uniforms: {
+      uRes: { value: [1, 1] },
+      uRect: { value: [0, 0, 1, 1] },
+      uMix: { value: 0 },
+      uIntro: { value: 0 },
+      uTime: { value: 0 },
+      uMouse: { value: [-9999, -9999] },
+      uCell: { value: 4 },
+      uDpr: { value: dpr },
+    },
+  });
+  const mesh = new Mesh(gl, { mode: gl.POINTS, geometry, program });
+
+  const resize = () => {
+    const host = o.canvasHost.getBoundingClientRect();
+    const fr = o.frame.getBoundingClientRect();
+    renderer.setSize(host.width, host.height);
+    program.uniforms.uRes.value = [host.width, host.height];
+    program.uniforms.uRect.value = [fr.left - host.left, fr.top - host.top, fr.width, fr.height];
+    program.uniforms.uCell.value = fr.width / cols;
+  };
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(o.canvasHost);
+  ro.observe(o.frame);
+
+  // Mouse en coordenadas del lienzo; se suaviza para que los puntos no salten.
+  const mouse = { x: -9999, y: -9999 };
+  const pointer = { x: -9999, y: -9999 };
+  const onMove = (e: PointerEvent) => {
+    const r = o.canvasHost.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+    if (pointer.x < -9000) Object.assign(pointer, mouse);
+  };
+  const onLeave = () => { mouse.x = mouse.y = -9999; pointer.x = pointer.y = -9999; };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerleave', onLeave);
+
+  // Lo pedido por el scroll (target) y lo que se muestra (cur), que lo sigue suave.
+  const target = { f: 0, intro: 0 };
+  const cur = { f: 0, intro: 0 };
+  let pair = 0; // qué par de fotos está cargado en colA / colB
+  const setPair = (k: number) => {
+    if (k === pair) return;
+    pair = k;
+    geometry.attributes.colA.data = photos[k];
+    geometry.attributes.colA.needsUpdate = true;
+    geometry.attributes.colB.data = photos[Math.min(k + 1, photos.length - 1)];
+    geometry.attributes.colB.needsUpdate = true;
+  };
+  pair = -1;
+  setPair(0);
+
+  let raf = 0;
+  let last = performance.now();
+  let time = 0;
+  let visible = false;
+  const minFrame = o.small ? 1000 / 30 - 2 : 0;
+  const frame = (t: number) => {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    raf = requestAnimationFrame(frame);
+    if (minFrame && t - last < minFrame) return;
+    const dt = Math.min(64, t - last);
+    last = t;
+    time += dt * 0.001;
+    const k = Math.min(1, dt * 0.006);
+    cur.f += (target.f - cur.f) * k;
+    cur.intro += (target.intro - cur.intro) * k;
+    const maxPair = Math.max(0, photos.length - 2);
+    const p = Math.min(maxPair, Math.floor(cur.f));
+    setPair(p);
+    program.uniforms.uMix.value = Math.min(1, Math.max(0, cur.f - p));
+    program.uniforms.uIntro.value = cur.intro;
+    program.uniforms.uTime.value = time;
+    pointer.x += (mouse.x - pointer.x) * 0.2;
+    pointer.y += (mouse.y - pointer.y) * 0.2;
+    program.uniforms.uMouse.value = [pointer.x, pointer.y];
+    renderer.render({ scene: mesh });
+    // Estado actual (lo leen las pruebas automáticas).
+    (window as unknown as { __photoDots?: object }).__photoDots = { f: cur.f, intro: cur.intro, pair };
+  };
+  const start = () => { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); });
+  io.observe(o.canvasHost);
+  const onVis = () => start();
+  document.addEventListener('visibilitychange', onVis);
+
+  let lost = false;
+  const onLost = (e: Event) => { e.preventDefault(); lost = true; o.canvasHost.dataset.gl = 'lost'; cancelAnimationFrame(raf); raf = 0; visible = false; };
+  gl.canvas.addEventListener('webglcontextlost', onLost);
+  o.canvasHost.dataset.gl = 'ok';
+
+  return {
+    set(f, intro) {
+      if (lost) return;
+      target.f = f;
+      target.intro = intro;
+      start();
+    },
+    destroy() {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+      document.removeEventListener('visibilitychange', onVis);
+      gl.canvas.removeEventListener('webglcontextlost', onLost);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.canvas.remove();
+    },
+  };
+}
