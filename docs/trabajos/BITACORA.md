@@ -577,3 +577,61 @@ Trabajos".
 
 - Destacados, celular: CLS 0,006.
 - Trabajos, celular: medido en una sola corrida.
+
+## 19. Cada página termina distinto, y todas llevan a WhatsApp (2026-12-12)
+
+**Pedido del dueño:** "no quiero que todos terminen igual con *Tu turno / ¿Lo armamos?*. Cada final debe ser distinto,
+pero que todos lleven a la misma acción". También pidió instalar las skills de https://github.com/emilkowalski/skills.
+
+**Skills de Emil Kowalski:** quedaron instaladas en la compu, no en el proyecto.
+- **Nuevas (6):** `ask-emil`, `choreograph`, `fix-layout-shift`, `gestures`, `interrupt-ui` y `learn-taste`.
+  - Están en `~/.claude/skills/`.
+- **Actualizadas a la versión del 10/12 (16):** las que ya estaban, por ejemplo `emil-design-eng`, `animate` y
+  `review-animations`.
+  - Viven en `~/.agents/skills/`.
+  - Copia de las versiones anteriores en `~/.claude/skills-backup-20261212-emil/`.
+- Antes de instalarlas se revisó que fueran solo archivos de texto con instrucciones, sin programas.
+
+**Los finales, página por página:**
+
+| Página | Final | Botón → WhatsApp con el mensaje |
+|---|---|---|
+| Trabajos | "Todo empieza con un mensaje" / "Tu idea, *estampada*" (antes "Tu turno / ¿Lo armamos?") | "Armá la tuya" → "Hola Unicum! Quiero armar mi prenda" · "¿Sos empresa?" → mensaje de empresa |
+| Destacados | **"04 · El próximo / ¿Y si el próximo *es el tuyo*?"**: sigue la numeración de los trabajos, con un marco punteado vacío ("Tu trabajo acá") donde iría la foto. Debajo, "Para: Vos, tu equipo o tu marca" | "Quiero ser el próximo" → "Hola Unicum! Vi los trabajos destacados y quiero armar el mío" |
+| Nosotros | "La historia sigue *con vos*" + "El próximo capítulo lo escribimos juntos: contanos tu idea." (antes "¿Armamos la tuya?", con botón a Personalizá) | "Escribinos por WhatsApp" → "Hola Unicum! Leí su historia y quiero armar algo con ustedes". Queda "Ver nuestros trabajos" como link secundario |
+| Preguntas frecuentes | Sin cambios: "¿Te quedó alguna *duda*?" | "Escribinos por WhatsApp" → "Hola Unicum! Tengo una consulta:" |
+
+- Personalizá no cambia: termina en el armador, que ya manda el diseño por WhatsApp.
+- El número del final de Destacados se calcula solo: es la cantidad de trabajos + 1. El lado del marco sigue la
+  alternancia de los trabajos de arriba.
+
+**Archivos:**
+- Nuevo: `web/src/components/trabajos/DestacadosCierre.astro`.
+- `web/src/data/pages/trabajos.json`: textos nuevos de `cierre` y nuevo bloque `destacadosCierre`.
+- `web/src/lib/trabajos/schema.ts`: `destacadosCierre` con `kicker`, `title`, `para`, `text`, `cta` y `mensaje`.
+- `web/src/lib/trabajos/whatsapp.ts`: `conSaludo(texto)`.
+- `web/src/data/pages/nosotros.json` y `web/src/pages/nosotros.astro`: `cta.text` y `cta.primary.message`.
+- `web/src/pages/destacados.astro`.
+- Pruebas: nueva `web/tests/e2e/finales.spec.ts` y `nosotros.spec.ts` actualizada.
+
+**Pruebas:**
+- `finales.spec.ts`:
+  - recorre Trabajos, Destacados, Nosotros y Preguntas;
+  - confirma que cada final tiene título propio, sin la palabra "armamos";
+  - confirma que cada final tiene botón a WhatsApp con `target="_blank"` y `rel="noopener noreferrer"`;
+  - confirma que cada final manda un mensaje distinto.
+- Falló primero: 3 de 9 en rojo. Después:
+  - `astro check`: 0 errores.
+  - `npm test`: 50/50.
+  - `npm run test:e2e`: 132/132.
+- Medidas:
+  - Destacados, compu: el final queda alternado (marco a la derecha, 765 a 1185).
+  - Destacados, celular: marco de 71 a 304 y sin scroll hacia el costado.
+
+**Lighthouse, celular:**
+- Destacados: 78 / 92 (TBT variable), accesibilidad, buenas prácticas y SEO 100.
+- Nosotros: 76 / 71.
+  - **Ya estaba así antes de este cambio:** medida la versión anterior (`caffe4a`), dio 85 / 74, con TBT de 0,6 a
+    1,5 s.
+  - La baja viene de las animaciones propias de Nosotros (luces de la ciudad, estampadora), no del final.
+  - **Pendiente:** mejorar la velocidad de Nosotros en celular.

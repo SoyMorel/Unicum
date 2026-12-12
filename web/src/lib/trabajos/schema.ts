@@ -41,6 +41,8 @@ export const trabajosPageSchema = z.object({
   rubros: block,
   destacados: block,
   galeria: block,
+  // Final de la página Destacados (distinto del de Trabajos): un "próximo destacado" que es el de quien lee.
+  destacadosCierre: z.object({ kicker: text, title: text, para: text, text, cta: text, mensaje: text }),
   cierre: block.extend({
     persona: z.object({ title: text, text, cta: text }),
     empresa: z.object({ title: text, text, cta: text }),

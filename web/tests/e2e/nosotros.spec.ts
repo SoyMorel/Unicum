@@ -115,12 +115,13 @@ test.describe('nosotros completo', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
-  test('cierra invitando a personalizar o ver los trabajos', async ({ page }) => {
+  test('cierra invitando a escribir por WhatsApp (y deja ver los trabajos)', async ({ page }) => {
     await prepare(page);
     await page.goto('/nosotros');
     const cta = page.locator('[data-about-cta]');
     await cta.scrollIntoViewIfNeeded();
-    await expect(cta.getByRole('link', { name: 'Personalizá tu prenda' })).toHaveAttribute('href', '/personalizado');
+    const wa = cta.getByRole('link', { name: 'Escribinos por WhatsApp' });
+    expect(new URL((await wa.getAttribute('href'))!).searchParams.get('text')).toBe('Hola Unicum! Leí su historia y quiero armar algo con ustedes');
     await expect(cta.getByRole('link', { name: 'Ver nuestros trabajos' })).toHaveAttribute('href', '/');
   });
 

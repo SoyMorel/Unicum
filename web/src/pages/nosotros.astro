@@ -6,6 +6,9 @@ import ShowFinale from '../components/about/ShowFinale.astro';
 import Distinct from '../components/about/Distinct.astro';
 import content from '../data/pages/nosotros.json';
 import { titleParts } from '../lib/ui/accent';
+import { whatsappUrl } from '../lib/order/whatsapp';
+import { conSaludo } from '../lib/trabajos/whatsapp';
+import site from '../data/site.json';
 import '../styles/story.css';
 import '../styles/glow-button.css';
 
@@ -44,8 +47,9 @@ const words = (title: string) => titleParts(title);
       <h2 id="about-cta-title" class="about__cta-title">
         {words(content.cta.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
       </h2>
+      <p class="about__cta-text">{content.cta.text}</p>
       <div class="about__cta-actions">
-        <a class="glow-btn about__btn" href={content.cta.primary.href}><span>{content.cta.primary.label}</span></a>
+        <a class="glow-btn about__btn" href={whatsappUrl(site.whatsapp, conSaludo(content.cta.primary.message))} target="_blank" rel="noopener noreferrer"><span>{content.cta.primary.label}</span></a>
         <a class="about__btn about__btn--ghost" href={content.cta.secondary.href}>{content.cta.secondary.label}</a>
       </div>
     </section>
@@ -104,6 +108,7 @@ const words = (title: string) => titleParts(title);
   /* ---------- Cierre ---------- */
   .about__cta { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; padding: 12vh var(--pad); }
   .about__cta-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5rem); letter-spacing: 0.12em; margin-right: -0.12em; line-height: 0.95; }
+  .about__cta-text { font-family: var(--font-serif); font-size: clamp(1.05rem, 1.8vw, 1.3rem); color: rgba(255, 255, 255, .82); max-width: 40ch; margin-top: -10px; }
   .about__cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
   .about__btn { flex: none; display: inline-flex; align-items: center; min-height: 54px; padding: 0 30px; text-decoration: none; }
   .about__btn--ghost {

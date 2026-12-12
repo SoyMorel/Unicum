@@ -27,10 +27,26 @@
     "title": "Estampado *DTF*",
     "design": "UNICUM",
     "steps": [
-      { "id": "print", "title": "Impresión", "text": "El cabezal imprime el diseño sobre el film, línea por línea y a todo color." },
-      { "id": "powder", "title": "Polvo", "text": "Una lluvia de polvo adhesivo se pega a la tinta: es lo que después la funde con la tela." },
-      { "id": "press", "title": "Plancha", "text": "La plancha baja con calor y presión. En segundos, el diseño pasa a la prenda." },
-      { "id": "done", "title": "Listo", "text": "Se despega el film y queda el diseño: flexible, vivo y hecho para durar." }
+      {
+        "id": "print",
+        "title": "Impresión",
+        "text": "El cabezal imprime el diseño sobre el film, línea por línea y a todo color."
+      },
+      {
+        "id": "powder",
+        "title": "Polvo",
+        "text": "Una lluvia de polvo adhesivo se pega a la tinta: es lo que después la funde con la tela."
+      },
+      {
+        "id": "press",
+        "title": "Plancha",
+        "text": "La plancha baja con calor y presión. En segundos, el diseño pasa a la prenda."
+      },
+      {
+        "id": "done",
+        "title": "Listo",
+        "text": "Se despega el film y queda el diseño: flexible, vivo y hecho para durar."
+      }
     ]
   },
   "show": {
@@ -41,15 +57,34 @@
     "kicker": "Lo que nos hace distintos",
     "title": "Nivel *Unicum*",
     "items": [
-      { "title": "Traenos tu idea", "text": "Nosotros le ponemos nuestra calidad para que tu remera sea tan Unicum como vos. Tu diseño, elevado a un nivel Unicum." },
-      { "title": "No escatimamos", "text": "Algodón premium 24.1, porque tu pasión no se tiene que estirar ni desteñir en el primer lavado." },
-      { "title": "Ediciones limitadas", "text": "Cuando el show termina, ese diseño se vuelve una pieza de colección. Si la tenés, sos de los pocos." },
-      { "title": "Merch de cercanía", "text": "No somos una marca de shopping. Estamos donde pasan las cosas, en la puerta del estadio, con la misma adrenalina que vos." }
+      {
+        "title": "Traenos tu idea",
+        "text": "Nosotros le ponemos nuestra calidad para que tu remera sea tan Unicum como vos. Tu diseño, elevado a un nivel Unicum."
+      },
+      {
+        "title": "No escatimamos",
+        "text": "Algodón premium 24.1, porque tu pasión no se tiene que estirar ni desteñir en el primer lavado."
+      },
+      {
+        "title": "Ediciones limitadas",
+        "text": "Cuando el show termina, ese diseño se vuelve una pieza de colección. Si la tenés, sos de los pocos."
+      },
+      {
+        "title": "Merch de cercanía",
+        "text": "No somos una marca de shopping. Estamos donde pasan las cosas, en la puerta del estadio, con la misma adrenalina que vos."
+      }
     ]
   },
   "cta": {
-    "title": "¿Armamos la *tuya*?",
-    "primary": { "label": "Personalizá tu prenda", "href": "/personalizado" },
-    "secondary": { "label": "Ver nuestros trabajos", "href": "/" }
+    "title": "La historia sigue *con vos*",
+    "text": "El próximo capítulo lo escribimos juntos: contanos tu idea.",
+    "primary": {
+      "label": "Escribinos por WhatsApp",
+      "message": "Leí su historia y quiero armar algo con ustedes"
+    },
+    "secondary": {
+      "label": "Ver nuestros trabajos",
+      "href": "/"
+    }
   }
 }

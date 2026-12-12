@@ -6,7 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cielo from '../components/trabajos/Cielo.astro';
 import Destacado from '../components/trabajos/Destacado.astro';
-import Cierre from '../components/trabajos/Cierre.astro';
+import DestacadosCierre from '../components/trabajos/DestacadosCierre.astro';
 import { getTrabajos } from '../lib/trabajos/load';
 import { titleParts } from '../lib/ui/accent';
 import personalizado from '../data/pages/personalizado.json';
@@ -25,7 +25,8 @@ const text = page.destacados;
       <span class="dst__hint" aria-hidden="true"></span>
     </header>
     {destacados.map((d, i) => <Destacado d={d} index={i} />)}
-    <Cierre text={page.cierre} />
+    <!-- Final propio: el "próximo destacado" es el de quien lee (cada página termina distinto, todas en WhatsApp). -->
+    <DestacadosCierre text={page.destacadosCierre} numero={destacados.length + 1} flip={destacados.length % 2 === 1} />
   </main>
 </BaseLayout>
 

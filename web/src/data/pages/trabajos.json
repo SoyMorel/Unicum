@@ -38,8 +38,8 @@
     "title": "Todo lo *demás*"
   },
   "cierre": {
-    "kicker": "Tu turno",
-    "title": "¿Lo *armamos*?",
+    "kicker": "Todo empieza con un mensaje",
+    "title": "Tu idea, *estampada*",
     "persona": {
       "title": "Armá la tuya",
       "text": "Contanos tu idea y te ayudamos a llevarla a la prenda.",
@@ -50,5 +50,13 @@
       "text": "Prendas y objetos con tu marca para tu equipo, tus clientes o tu evento.",
       "cta": "Pedí tu presupuesto"
     }
+  },
+  "destacadosCierre": {
+    "kicker": "El próximo",
+    "title": "¿Y si el próximo *es el tuyo*?",
+    "para": "Vos, tu equipo o tu marca",
+    "text": "Contanos qué querés hacer: lo diseñamos, lo estampamos y capaz que termina en esta lista.",
+    "cta": "Quiero ser el próximo",
+    "mensaje": "Vi los trabajos destacados y quiero armar el mío"
   }
 }

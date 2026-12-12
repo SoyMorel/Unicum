@@ -1,0 +1,59 @@
+---
+// Final de Destacados: sigue la numeración de los trabajos ("04") con un lugar vacío para el de quien lee.
+// Mismo armado que un destacado (foto de un lado, texto del otro), pero la foto es un marco punteado esperando.
+import type { TrabajosPage } from '../../lib/trabajos/schema';
+import { conSaludo } from '../../lib/trabajos/whatsapp';
+import { whatsappUrl } from '../../lib/order/whatsapp';
+import { titleParts } from '../../lib/ui/accent';
+import site from '../../data/site.json';
+
+interface Props { text: TrabajosPage['destacadosCierre']; numero: number; flip: boolean }
+const { text, numero, flip } = Astro.props;
+---
+<section class={`dc${flip ? ' dc--flip' : ''}`} data-destacados-cierre aria-labelledby="dc-title">
+  <div class="dc__frame" aria-hidden="true">
+    <span class="dc__plus"></span>
+    <span class="dc__hint">Tu trabajo acá</span>
+  </div>
+  <div class="dc__copy" data-reveal>
+    <span class="dc__num" aria-hidden="true">{String(numero).padStart(2, '0')}</span>
+    <p class="story__kicker">{text.kicker}</p>
+    <h2 class="dc__title" id="dc-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+    <p class="dc__para"><span>Para</span> {text.para}</p>
+    <p class="dc__text">{text.text}</p>
+    <a class="dc__cta" href={whatsappUrl(site.whatsapp, conSaludo(text.mensaje))} target="_blank" rel="noopener noreferrer">{text.cta}</a>
+  </div>
+</section>
+
+<style>
+  .dc { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 460px); justify-content: center; align-items: center;
+    column-gap: clamp(40px, 7vw, 110px); padding: 10vh clamp(var(--gutter), 10vw, calc(var(--nav-w) + 48px)) 14vh calc(var(--nav-w) + 48px); }
+  .dc--flip .dc__frame { order: 2; }
+
+  /* El lugar vacío: mismo tamaño que la foto de un destacado, con borde punteado que "late" despacio. */
+  .dc__frame { position: relative; width: min(100%, 420px); aspect-ratio: 4 / 5; justify-self: center; border-radius: 24px;
+    border: 2px dashed rgba(201, 164, 255, .45); background: radial-gradient(closest-side, rgba(151, 59, 237, .16), transparent);
+    display: grid; place-content: center; justify-items: center; gap: 14px; animation: dc-breathe 3.2s ease-in-out infinite; }
+  .dc__plus { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5); }
+  .dc__plus::before, .dc__plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 1.5px; background: #fff; transform: translate(-50%, -50%); }
+  .dc__plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .dc__hint { font-family: var(--font-display); letter-spacing: .25em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+  @keyframes dc-breathe { 50% { border-color: rgba(255, 77, 148, .6); } }
+
+  .dc__copy { display: grid; gap: 12px; justify-items: start; }
+  .dc__num { font-family: var(--font-display); font-size: clamp(4rem, 8vw, 7rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 77, 148, .8); }
+  .dc__title { font-size: clamp(2.2rem, 4.2vw, 3.8rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
+  .dc__para { font-family: var(--font-display); letter-spacing: .22em; text-transform: uppercase; }
+  .dc__para span { color: #ff4d94; margin-right: .4em; }
+  .dc__text { font-family: var(--font-serif); font-size: clamp(1rem, 1.4vw, 1.15rem); color: rgba(255, 255, 255, .85); max-width: 38ch; }
+  .dc__cta { margin-top: 8px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 16px 30px; border-radius: 999px; transition: transform .2s ease; }
+  .dc__cta:hover { transform: translateY(-2px); }
+  .dc__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  @media (max-width: 900px) {
+    .dc { grid-template-columns: minmax(0, 1fr); row-gap: 7vh; padding: 9vh var(--gutter) 12vh; }
+    .dc--flip .dc__frame { order: 0; }
+    .dc__frame { width: 62vw; max-width: 300px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dc__frame { animation: none; } .dc__cta { transition: none; } .dc__cta:hover { transform: none; } }
+</style>

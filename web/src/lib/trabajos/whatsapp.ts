@@ -13,3 +13,6 @@ export const consultaCierre = (tipo: 'persona' | 'empresa'): string =>
   tipo === 'persona'
     ? `${hola} Quiero armar mi prenda`
     : `${hola} Somos una empresa y queremos consultar por prendas u objetos con nuestra marca`;
+
+// Cualquier texto propio del sitio, con el saludo adelante (finales de Destacados y Nosotros).
+export const conSaludo = (texto: string): string => `${hola} ${texto}`;
