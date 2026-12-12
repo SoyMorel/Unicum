@@ -12,7 +12,7 @@ test.describe('sin JavaScript', () => {
 });
 
 // El sitio dejó de ser tienda: en ninguna página queda carrito, precios ni links a productos.
-for (const path of ['/', '/personalizado', '/nosotros', '/preguntas-frecuentes']) {
+for (const path of ['/', '/destacados', '/personalizado', '/nosotros', '/preguntas-frecuentes']) {
   test(`${path} no tiene carrito, precios ni productos`, async ({ page }) => {
     await prepare(page);
     await page.goto(path);

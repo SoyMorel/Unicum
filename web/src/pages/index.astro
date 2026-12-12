@@ -1,5 +1,6 @@
 ---
-// Trabajos (inicio): una galería en movimiento que termina en WhatsApp. La dirección aprobada por el dueño está en
+// Trabajos (inicio): una galería en movimiento que termina en WhatsApp. Los trabajos destacados tienen su propia
+// página (/destacados), enlazada después de la galería. La dirección aprobada por el dueño está en
 // docs/trabajos/DIRECCION.md: Apertura → Qué hacemos (fotos de partículas) → Galería → Cierre.
 // Sin pantalla de carga: la Apertura la reemplaza.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -31,10 +32,19 @@ const jsonLd = [
     <Apertura text={page.apertura} fotos={fotos} />
     <Rubros text={page.rubros} rubros={rubros} colors={personalizado.particles.colors} />
     <Galeria text={page.galeria} fotos={fotosGaleria} />
+    <p class="trabajos__more"><a href="/destacados">Ver trabajos destacados</a></p>
     <Cierre text={page.cierre} />
   </main>
 </BaseLayout>
 
 <style>
   .trabajos { overflow-x: clip; }
+  /* Puente a la página Destacados (los mejores trabajos, uno por pantalla). */
+  .trabajos__more { display: flex; justify-content: center; padding: 4vh var(--gutter) 0; }
+  .trabajos__more a { color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border);
+    font-weight: 500; transition: border-color .2s ease, transform .2s ease; }
+  .trabajos__more a::after { content: ' →'; }
+  .trabajos__more a:hover { border-color: rgba(255, 255, 255, .6); transform: translateY(-2px); }
+  .trabajos__more a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .trabajos__more a { transition: none; } .trabajos__more a:hover { transform: none; } }
 </style>

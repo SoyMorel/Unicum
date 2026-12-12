@@ -1,0 +1,73 @@
+---
+// Un trabajo destacado, una pantalla: dos fotos (o videos cortos) superpuestas de un lado y el texto del otro.
+// Los lados se alternan de un trabajo al siguiente. Las fotos nunca ocupan toda la pantalla (pedido del dueño).
+import { Image } from 'astro:assets';
+import type { Destacado } from '../../lib/trabajos/schema';
+import { mediaImage } from '../../lib/trabajos/images';
+import { consultaDestacado } from '../../lib/trabajos/whatsapp';
+import { whatsappUrl } from '../../lib/order/whatsapp';
+import site from '../../data/site.json';
+
+interface Props { d: Destacado; index: number }
+const { d, index } = Astro.props;
+const [main, extra] = d.media;
+const id = `dest-${d.slug}`;
+---
+<article class={`ds${index % 2 ? ' ds--flip' : ''}`} data-destacado aria-labelledby={id}>
+  <div class="ds__media">
+    {[main, extra].filter(Boolean).map((m, i) => (
+      <figure class={`ds__photo ds__photo--${i ? 'extra' : 'main'}`} data-ds-photo={i}>
+        {m.type === 'video' ? (
+          <video src={`/media/${m.src}`} poster={mediaImage(m).src} aria-label={m.alt} muted playsinline loop preload="none" data-inview></video>
+        ) : (
+          <Image src={mediaImage(m)} alt={m.alt} widths={i ? [240, 420, 640] : [360, 640, 960]}
+            sizes={i ? '(max-width: 900px) 40vw, 240px' : '(max-width: 900px) 72vw, 420px'}
+            loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 && i === 0 ? 'high' : 'auto'} />
+        )}
+      </figure>
+    ))}
+  </div>
+  <div class="ds__copy" data-reveal>
+    <span class="ds__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <h2 class="ds__name" id={id}>{d.nombre}</h2>
+    {d.cliente && <p class="ds__client"><span>Para</span> {d.cliente}</p>}
+    <p class="ds__text">{d.queHicimos}</p>
+    <a class="ds__cta" href={whatsappUrl(site.whatsapp, consultaDestacado(d.nombre))} target="_blank" rel="noopener noreferrer">Quiero algo así</a>
+  </div>
+</article>
+
+<style>
+  .ds { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 440px); justify-content: center; align-items: center;
+    column-gap: clamp(40px, 7vw, 110px); padding: 10vh clamp(var(--gutter), 10vw, calc(var(--nav-w) + 48px)) 10vh calc(var(--nav-w) + 48px); }
+  .ds--flip .ds__media { order: 2; }
+
+  .ds__media { position: relative; aspect-ratio: 4 / 5; width: min(100%, 420px); margin-right: 60px; justify-self: center; }
+  .ds--flip .ds__media { margin-right: 0; margin-left: 60px; }
+  .ds__photo { position: absolute; overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: var(--glass);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .5), 0 0 60px rgba(151, 59, 237, .2); }
+  .ds__photo--main { inset: 0; }
+  .ds__photo--extra { width: 52%; aspect-ratio: 4 / 5; right: -60px; bottom: -8%; z-index: 1; border-width: 2px; }
+  .ds--flip .ds__photo--extra { right: auto; left: -60px; }
+  .ds__photo :global(img), .ds__photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .ds__copy { display: grid; gap: 14px; justify-items: start; }
+  .ds__num { font-family: var(--font-display); font-size: clamp(4rem, 8vw, 7rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, .75); }
+  .ds__name { font-size: clamp(2.2rem, 4.2vw, 3.8rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
+  .ds__client { font-family: var(--font-display); letter-spacing: .22em; text-transform: uppercase; color: #fff; }
+  .ds__client span { color: #ff4d94; margin-right: .4em; }
+  .ds__text { font-family: var(--font-serif); font-size: clamp(1rem, 1.4vw, 1.15rem); color: rgba(255, 255, 255, .85); max-width: 38ch; }
+  .ds__cta { margin-top: 8px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 14px 26px; border-radius: 999px; transition: transform .2s ease; }
+  .ds__cta:hover { transform: translateY(-2px); }
+  .ds__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* Celular: las fotos arriba y el texto abajo, siempre en el mismo orden. */
+  @media (max-width: 900px) {
+    .ds { grid-template-columns: minmax(0, 1fr); row-gap: 9vh; padding: 9vh var(--gutter); align-content: center; }
+    .ds--flip .ds__media { order: 0; }
+    .ds__media, .ds--flip .ds__media { width: 72vw; max-width: 340px; margin: 0 auto; transform: translateX(-6vw); }
+    .ds--flip .ds__media { transform: translateX(6vw); }
+    .ds__photo--extra { right: -14vw; }
+    .ds--flip .ds__photo--extra { left: -14vw; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds__cta { transition: none; } .ds__cta:hover { transform: none; } }
+</style>

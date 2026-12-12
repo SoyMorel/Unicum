@@ -513,3 +513,67 @@ prototipo, con 4 partes: Apertura, Qué hacemos con partículas, Galería y Cier
 - Los pasos para publicar.
 
 **Sigue sin publicarse nada.** El prototipo `/maquetas/prototipo` queda como referencia, solo en local.
+
+## 18. Página Destacados, aparte de Trabajos (2026-12-12)
+
+**Pedido del dueño:** "Sumalo con los de relleno para ver cómo queda, pero en una página aparte, no en la misma que
+Trabajos".
+
+**Qué es:** `/destacados` muestra los mejores trabajos, uno por pantalla.
+- Fotos: dos superpuestas, una grande y una chica corrida hacia afuera. Nunca ocupan toda la pantalla.
+- Texto: número con contorno, nombre, "Para *cliente*" (solo si el trabajo tiene `cliente`), qué hicimos y el botón
+  "Quiero algo así". El botón abre WhatsApp con el mensaje "Hola Unicum! Vi el trabajo {nombre} y quiero algo así".
+- Los lados se alternan de un trabajo al siguiente. En celular: fotos arriba y texto abajo.
+- Al bajar, la foto chica se desliza más que la grande (sensación de profundidad, solo `transform`) y el texto entra
+  con el fundido de siempre (`data-reveal`).
+- Arriba: "Destacados / Trabajos que nos *encantan*" con una línea de texto. Abajo, el mismo cierre de Trabajos
+  ("¿Lo armamos?").
+- Cielo de partículas como en Trabajos: se arma al moverse.
+- **Sin pantalla de carga, igual que Trabajos:** con ella, la velocidad en celular daba 84, porque la pantalla tapaba
+  la primera foto casi un segundo.
+- **Datos:** los 3 trabajos son **de relleno e inventados** ("Merch para un show", "La hinchada del club", "Del
+  archivo a la prenda"), con fotos de Unsplash.
+  - Sumar un trabajo real = sumar un archivo en `web/src/content/trabajos/destacados/`.
+  - Acepta videos cortos: se reproducen solo mientras se ven.
+
+**Cómo se llega:**
+- **Menú:** nuevo ítem "Destacados", con ícono de estrella, entre Trabajos y Personalizá. En celular entran los 5
+  íconos sin apretarse.
+- **Trabajos:** botón "Ver trabajos destacados →" entre la galería y el cierre.
+- **llms.txt:** la página nueva figura en el resumen para las IA. La descripción de Trabajos ya no menciona el proceso
+  ni los destacados.
+
+**Archivos:**
+- Nuevos:
+  - `web/src/pages/destacados.astro`
+  - `web/src/components/trabajos/Destacado.astro`
+  - `web/tests/e2e/destacados.spec.ts`
+- Cambiados:
+  - `web/src/components/Nav.astro`: los íconos dibujados ahora se eligen con `svg: 'star' | 'question'`.
+  - `web/src/pages/index.astro`
+  - `web/src/pages/llms.txt.ts`
+  - `web/src/data/pages/trabajos.json`: texto `destacados.lead`.
+  - `web/tests/e2e/robustness.spec.ts`: suma `/destacados` al chequeo de "sin carrito ni precios".
+
+**Pruebas:**
+- La prueba nueva falló primero: 3 de 4 en rojo.
+- Después:
+  - `astro check`: 0 errores.
+  - `npm test`: 50/50.
+  - `npm run test:e2e`: 130/130.
+- Una primera corrida dio 6 fallas de tiempo en Personalizá (compu), con la máquina ocupada midiendo. Repetida, 130/130.
+
+**Medidas en pantalla (local):**
+- 1440 px: el bloque va de 204 a 1225, con márgenes parejos.
+- 375 px: las fotos van de 16 a 359 y no hay scroll hacia el costado.
+
+**Lighthouse** (build + preview):
+
+| Página | Velocidad | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| Destacados, celular (3 corridas: 87 / 92 / 95) | **92** | 100 | 100 | 100 |
+| Destacados, compu | **100** | 100 | 100 | 100 |
+| Trabajos, celular, con el botón nuevo | **90** | 100 | 100 | 100 |
+
+- Destacados, celular: CLS 0,006.
+- Trabajos, celular: medido en una sola corrida.

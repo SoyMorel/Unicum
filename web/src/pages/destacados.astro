@@ -1,0 +1,60 @@
+---
+// Destacados: los mejores trabajos, uno por pantalla (página aparte de Trabajos, pedido del dueño 2026-12-12).
+// Datos: src/content/trabajos/destacados/*.json (sumar un trabajo = sumar un archivo, sin tocar código).
+// Sin pantalla de carga, como Trabajos: tapaba la primera foto casi un segundo (Lighthouse celular 84 → ver bitácora 18).
+// Al bajar, las dos fotos de cada trabajo se separan apenas (la chica sube más rápido) y el texto entra con fundido.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Cielo from '../components/trabajos/Cielo.astro';
+import Destacado from '../components/trabajos/Destacado.astro';
+import Cierre from '../components/trabajos/Cierre.astro';
+import { getTrabajos } from '../lib/trabajos/load';
+import { titleParts } from '../lib/ui/accent';
+import personalizado from '../data/pages/personalizado.json';
+import '../styles/story.css';
+
+const { page, destacados } = getTrabajos();
+const text = page.destacados;
+---
+<BaseLayout title="Destacados" description="Trabajos destacados de UNICUM: pedidos para empresas, clubes, bandas y emprendimientos. ¿Querés algo así? Escribinos por WhatsApp." preloader={false}>
+  <Cielo colors={personalizado.particles.colors} />
+  <main class="dst">
+    <header class="dst__head">
+      <p class="story__kicker">{text.kicker}</p>
+      <h1 class="dst__title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h1>
+      {text.lead && <p class="dst__lead">{text.lead}</p>}
+      <span class="dst__hint" aria-hidden="true"></span>
+    </header>
+    {destacados.map((d, i) => <Destacado d={d} index={i} />)}
+    <Cierre text={page.cierre} />
+  </main>
+</BaseLayout>
+
+<style>
+  .dst { overflow-x: clip; }
+  .dst__head { min-height: 62vh; min-height: 62svh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center;
+    padding: 18vh var(--gutter) 4vh; }
+  .dst__title { font-size: clamp(3rem, 8vw, 7rem); line-height: .92; letter-spacing: .06em; text-transform: uppercase; max-width: 14ch; }
+  .dst__lead { font-family: var(--font-serif); font-size: clamp(1.05rem, 1.8vw, 1.3rem); color: rgba(255, 255, 255, .82); max-width: 42ch; }
+  .dst__hint { width: 1px; height: 64px; margin-top: 2vh; background: linear-gradient(#fff, transparent); opacity: .6; }
+  @media (min-width: 901px) { .dst__head { padding-left: calc(var(--nav-w) + 48px); } }
+</style>
+
+<script>
+  import { gsap, initSmoothScroll, prefersReducedMotion, startOnEngage } from '../lib/motion/setup';
+  import { observeVideos } from '../lib/motion/inViewVideo';
+
+  observeVideos();
+  if (!prefersReducedMotion()) {
+    initSmoothScroll();
+    // Profundidad: la foto chica se desliza un poco más que la grande (solo transform).
+    startOnEngage(() => {
+      gsap.utils.toArray<HTMLElement>('[data-destacado]').forEach((card) => {
+        const main = card.querySelector('[data-ds-photo="0"]');
+        const extra = card.querySelector('[data-ds-photo="1"]');
+        const scrollTrigger = { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 0.6 };
+        if (main) gsap.fromTo(main, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger });
+        if (extra) gsap.fromTo(extra, { yPercent: 30, rotation: -4 }, { yPercent: -30, rotation: 3, ease: 'none', scrollTrigger });
+      });
+    });
+  }
+</script>

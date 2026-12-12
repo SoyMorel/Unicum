@@ -5,11 +5,13 @@ import iconShop from '../assets/brand/Coleccion.png';
 import iconCustom from '../assets/brand/Ustedes.png';
 import iconAbout from '../assets/brand/Historia.png';
 
+// svg: ícono dibujado (para las secciones sin ícono propio de la marca).
 const links = [
   { href: '/', label: 'Trabajos', icon: iconShop },
+  { href: '/destacados', label: 'Destacados', icon: null, svg: 'star' },
   { href: '/personalizado', label: 'Personalizá', icon: iconCustom },
   { href: '/nosotros', label: 'Nosotros', icon: iconAbout },
-  { href: '/preguntas-frecuentes', label: 'Preguntas', icon: null },
+  { href: '/preguntas-frecuentes', label: 'Preguntas', icon: null, svg: 'question' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
@@ -24,6 +26,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <a href={link.href} class="nav__link" aria-label={link.label} aria-current={path === link.href ? 'page' : undefined}>
           {link.icon ? (
             <Image src={link.icon} alt="" width={30} height={30} class="nav__icon" />
+          ) : link.svg === 'star' ? (
+            <svg class="nav__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+              <path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"></path>
+            </svg>
           ) : (
             <svg class="nav__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <circle cx="12" cy="12" r="10"></circle>
