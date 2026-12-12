@@ -147,7 +147,10 @@ const colors = personalizado.particles.colors;
   .pt-rubro__cta { justify-self: start; margin-top: 8px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 999px; }
 
   /* 2 · Con partículas: la sección queda fija, texto a la izquierda y la foto de puntos a la derecha */
-  .pt-rubros.is-dots { height: 100vh; padding: 0 var(--gutter) 0 calc(var(--nav-w) + 48px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5vw; }
+  /* Texto y foto juntos en un bloque centrado (no repartidos de borde a borde). Margen parejo a los dos lados:
+     a la izquierda se respeta el menú fijo; a la derecha, el mismo aire (un poco menos en pantallas medianas). */
+  .pt-rubros.is-dots { height: 100vh; padding: 0 clamp(var(--gutter), 10vw, calc(var(--nav-w) + 48px)) 0 calc(var(--nav-w) + 48px);
+    display: grid; grid-template-columns: minmax(0, 500px) auto; justify-content: center; align-items: center; column-gap: clamp(40px, 6vw, 96px); }
   .is-dots .pt-rubros__canvas { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .is-dots .pt-rubros__canvas :global(canvas) { display: block; width: 100% !important; height: 100% !important; }
   .is-dots .pt-rubros__copy { position: relative; z-index: 2; display: grid; gap: 4vh; max-width: 520px; }
@@ -162,7 +165,7 @@ const colors = personalizado.particles.colors;
   .is-dots .pt-rubros__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; font-family: var(--font-display); letter-spacing: .22em; font-size: 1rem; color: rgba(255,255,255,.38); }
   .pt-rubros__steps li { transition: color .3s ease; border-bottom: 2px solid transparent; padding-bottom: 2px; }
   .pt-rubros__steps li.is-on { color: #fff; border-color: #ff0066; }
-  .is-dots .pt-rubros__frame { display: block; position: relative; z-index: 0; height: min(76vh, 680px); aspect-ratio: 4 / 5; }
+  .is-dots .pt-rubros__frame { display: block; position: relative; z-index: 0; height: min(70vh, 600px, 42vw); aspect-ratio: 4 / 5; }
   /* Foto real debajo de los puntos: el script le pone la misma máscara que la nube de puntos (sin fondo liso,
      borde de nube) y maneja su opacidad. */
   .pt-rubros__real { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
@@ -171,7 +174,8 @@ const colors = personalizado.particles.colors;
 
   /* 3 */
   .pt-gal { padding: 18vh 0 10vh; display: grid; gap: 7vh; }
-  .pt-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 2vw, 28px); padding: 0 calc(var(--nav-w) + 40px) 0 calc(var(--nav-w) + 40px); }
+  /* Galería: mismo ancho máximo que el bloque de rubros, centrada, con el menú fijo respetado a la izquierda. */
+  .pt-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 2vw, 28px); width: min(100% - 2 * (var(--nav-w) + 48px), 1080px); margin-inline: auto; }
   .pt-col { display: grid; gap: clamp(10px, 2vw, 28px); align-content: start; will-change: transform; }
   .pt-col[data-col="1"] { margin-top: 14vh; }
   .pt-col :global(.pt-col__img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; border: 1px solid var(--border); }
@@ -200,7 +204,7 @@ const colors = personalizado.particles.colors;
     .is-dots .pt-rubros__steps { font-size: .8rem; gap: 4px 12px; }
   }
   @media (max-width: 900px) {
-    .pt-cols { grid-template-columns: repeat(2, 1fr); padding: 0 var(--gutter); }
+    .pt-cols { grid-template-columns: repeat(2, 1fr); width: auto; margin: 0; padding: 0 var(--gutter); }
     .pt-col[data-col="2"] { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .pt-card__float { animation: none; } }

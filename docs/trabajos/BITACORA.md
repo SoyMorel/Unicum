@@ -400,3 +400,28 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - `astro check`: 0 errores.
 
 **Falta probar:** en un celular real, con el dedo.
+
+## 16. Contenido más junto y con márgenes parejos (2026-12-12)
+
+**Pedido del dueño:** "siento que tiene poco margen a la derecha e izquierda; hacé que esté todo un poco más junto, pero con criterio: tampoco pegados, sino prolijos".
+
+**Antes:** en compu, el texto de los rubros quedaba pegado al menú y la foto de puntos casi contra el borde derecho (a 63 px en una pantalla de 1440). La galería iba de borde a borde.
+
+**Ahora (`prototipo.astro`, solo CSS):**
+- **Rubros:** el texto (hasta 500 px) y la foto forman un bloque centrado (`justify-content: center`), con un espacio entre ambos de `clamp(40px, 6vw, 96px)`.
+  - Margen izquierdo: el menú fijo + 48 px, como antes.
+  - Margen derecho: igual al izquierdo en pantallas grandes, un poco menos en medianas: `clamp(gutter, 10vw, menú + 48px)`.
+- **Foto de puntos un poco más chica:** alto `min(70vh, 600px, 42vw)`; antes `min(76vh, 680px)`. Así en pantallas medianas el texto no queda apretado.
+- **Galería:** ancho máximo de 1080 px, centrada y alineada con el bloque de rubros. Siempre deja libre el lugar del menú a los dos lados.
+- **Celular:** sin cambios. Mantiene los 16 px de margen de siempre.
+
+**Medido (dónde empieza y termina el contenido):**
+
+| Pantalla | Rubros (de / a) | Galería (de / a) |
+|---|---|---|
+| 1440 px | 181 / 1248 | 173 / 1253 |
+| 1920 px | 415 / 1491 | 413 / 1493 |
+
+- **1024 px:** el texto mide 353 px de ancho y los nombres largos ("ALMOHADONES") no se cortan.
+- **375 px (celular):** igual que antes.
+- **Todos los tamaños:** sin scroll hacia el costado.
