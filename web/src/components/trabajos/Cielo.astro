@@ -1,0 +1,32 @@
+---
+// Cielo de partículas de fondo (el mismo de Personalizá). Se arma recién cuando la persona empieza a moverse
+// (scroll, toque, tecla o mouse): así no pesa en la primera carga. Con "reducir movimiento" queda quieto (lo
+// resuelve el propio componente).
+interface Props { colors: string[] }
+const { colors } = Astro.props;
+---
+<div class="cielo" data-cielo data-colors={JSON.stringify(colors)} aria-hidden="true"></div>
+
+<style>
+  .cielo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .cielo :global(.particles), .cielo :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .cielo :global(canvas) { opacity: 0; transition: opacity 0.8s ease; }
+  .cielo :global(.particles.is-ready canvas) { opacity: .7; }
+</style>
+
+<script>
+  import { startOnEngage } from '../../lib/motion/setup';
+
+  const host = document.querySelector<HTMLElement>('[data-cielo]');
+  if (host) {
+    startOnEngage(() => {
+      // Sin React: el mismo cielo de Personalizá, armado directo (particlesSky.ts).
+      import('../story/particlesSky').then(({ mountParticles }) => {
+        const box = document.createElement('div');
+        box.className = 'particles';
+        host.appendChild(box);
+        mountParticles(box, JSON.parse(host.dataset.colors!));
+      });
+    });
+  }
+</script>

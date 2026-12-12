@@ -1,0 +1,63 @@
+---
+// 3. Galería: 3 columnas (2 en celular) de fotos que suben a distinta velocidad al bajar. Solo se mueve transform.
+import { Image } from 'astro:assets';
+import type { Media, TrabajosPage } from '../../lib/trabajos/schema';
+import { mediaImage } from '../../lib/trabajos/images';
+import { titleParts } from '../../lib/ui/accent';
+
+interface Props { text: TrabajosPage['galeria']; fotos: Media[] }
+const { text, fotos } = Astro.props;
+const cols = [0, 1, 2].map((c) => fotos.filter((_, i) => i % 3 === c));
+---
+<section class="gl" data-galeria aria-labelledby="gl-title">
+  <header class="gl__head">
+    <p class="story__kicker">{text.kicker}</p>
+    <h2 class="gl__h2" id="gl-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+  </header>
+  <div class="gl__cols">
+    {cols.map((col, c) => (
+      <div class="gl__col" data-col={c}>
+        {col.map((m) => <Image src={mediaImage(m)} alt={m.alt} widths={[300, 600]} sizes="(max-width: 900px) 45vw, 340px" class="gl__img" />)}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .gl { padding: 18vh 0 10vh; display: grid; gap: 7vh; }
+  .gl__head { text-align: center; display: grid; justify-items: center; gap: 10px; padding: 0 var(--gutter); }
+  .gl__h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
+  /* Mismo ancho máximo que el bloque de rubros, centrada, con el menú fijo respetado a los dos lados. */
+  .gl__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 2vw, 28px); width: min(100% - 2 * (var(--nav-w) + 48px), 1080px); margin-inline: auto; }
+  .gl__col { display: grid; gap: clamp(10px, 2vw, 28px); align-content: start; }
+  .gl__col[data-col="1"] { margin-top: 14vh; }
+  .gl__col :global(.gl__img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; border: 1px solid var(--border); }
+  /* Celular: 2 columnas; la tercera se reparte entre las otras dos (ninguna foto queda afuera). */
+  @media (max-width: 900px) {
+    .gl__cols { grid-template-columns: repeat(2, 1fr); width: auto; padding: 0 var(--gutter); }
+    .gl__col[data-col="2"] { grid-column: 1 / -1; grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+
+<script>
+  import { gsap, prefersReducedMotion, startOnEngage } from '../../lib/motion/setup';
+
+  // Columnas a distinta velocidad (solo en compu: en celular la tercera columna se acomoda abajo y queda quieta).
+  if (!prefersReducedMotion()) {
+    startOnEngage(() => {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 901px)', () => {
+        const speeds = [-12, 10, -22];
+        gsap.utils.toArray<HTMLElement>('[data-col]').forEach((col, i) => {
+          gsap.fromTo(col, { yPercent: 0 }, { yPercent: speeds[i], ease: 'none', scrollTrigger: { trigger: col, start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
+      });
+      mm.add('(max-width: 900px)', () => {
+        const speeds = [-8, 8];
+        gsap.utils.toArray<HTMLElement>('[data-col="0"], [data-col="1"]').forEach((col, i) => {
+          gsap.fromTo(col, { yPercent: 0 }, { yPercent: speeds[i], ease: 'none', scrollTrigger: { trigger: col, start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
+      });
+    });
+  }
+</script>

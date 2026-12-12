@@ -1,0 +1,90 @@
+---
+// 1. Apertura: el título con 8 fotos chicas que flotan desordenadas alrededor. Al bajar (la sección queda fija),
+// las fotos se ordenan en una grilla y aparece "NUESTROS TRABAJOS". Sin JS o con "reducir movimiento": la grilla
+// ordenada y el título, quietos.
+import { Image } from 'astro:assets';
+import type { Media, TrabajosPage } from '../../lib/trabajos/schema';
+import { mediaImage } from '../../lib/trabajos/images';
+import { titleParts } from '../../lib/ui/accent';
+
+interface Props { text: TrabajosPage['apertura']; fotos: Media[] }
+const { text, fotos } = Astro.props;
+---
+<!-- Antes de pintar: si hay movimiento, la Apertura arranca en su forma animada (así nada salta al cargar). -->
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('ap-motion');
+</script>
+<section class="ap" data-apertura aria-labelledby="ap-title">
+  <div class="ap__copy" data-ap-copy>
+    <p class="story__kicker">{text.kicker}</p>
+    <h1 class="ap__title" id="ap-title">
+      {titleParts(text.title).map((p, i, all) => (p.accent ? <span class="story__accent">{p.text}</span> : <>{p.text}{i < all.length - 1 && <br />}</>))}
+    </h1>
+    <p class="ap__lead">{text.lead}</p>
+  </div>
+  <div class="ap__grid">
+    {fotos.slice(0, 8).map((m, i) => (
+      <figure class="ap__card" data-ap-card>
+        <div class="ap__float">
+          <Image src={mediaImage(m)} alt={m.alt} widths={[160, 240, 400]} sizes="(max-width: 700px) 25vw, 200px"
+            loading={i < 4 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+        </div>
+      </figure>
+    ))}
+  </div>
+  <p class="ap__after story__kicker" data-ap-after aria-hidden="true">{text.after}</p>
+</section>
+
+<style>
+  .ap { position: relative; height: 100vh; height: 100svh; display: grid; place-items: center; }
+  .ap__copy { position: absolute; z-index: 2; text-align: center; display: grid; justify-items: center; gap: 14px; pointer-events: none; padding: 0 var(--gutter); }
+  .ap__title { font-size: clamp(3.2rem, 9vw, 8rem); line-height: .92; letter-spacing: .06em; text-transform: uppercase; }
+  .ap__lead { font-family: var(--font-serif); color: rgba(255, 255, 255, .8); }
+  .ap__grid { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(10px, 1.6vw, 22px); }
+  .ap__card { width: clamp(72px, 14vw, 200px); aspect-ratio: 4 / 5; }
+  .ap__float { width: 100%; height: 100%; border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, .45), 0 0 40px rgba(151, 59, 237, .18); animation: ap-float 6s ease-in-out infinite; }
+  .ap__card:nth-child(2n) .ap__float { animation-delay: -2s; animation-duration: 7s; }
+  .ap__card:nth-child(3n) .ap__float { animation-delay: -4s; }
+  .ap__float :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ap__after { position: absolute; top: 9vh; opacity: 0; }
+  @keyframes ap-float { 50% { transform: translateY(-10px) rotate(.6deg); } }
+
+  /* Sin animación de scroll (sin JS o con "reducir movimiento"): el título arriba y la grilla debajo, sin taparse. */
+  :global(html:not(.ap-motion)) .ap { height: auto; min-height: 100svh; padding: 18vh var(--gutter) 10vh; gap: 6vh; align-content: center; }
+  :global(html:not(.ap-motion)) .ap__copy { position: static; }
+  :global(html:not(.ap-motion)) .ap__card { will-change: auto; }
+  :global(html.ap-motion) .ap__card { will-change: transform; }
+
+  @media (max-width: 700px) {
+    .ap__grid { grid-template-columns: repeat(2, auto); }
+    .ap__card { width: 25vw; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ap__float { animation: none; } }
+</style>
+
+<script>
+  import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+
+  // Las fotos arrancan desordenadas por los bordes y se ordenan en la grilla al bajar.
+  if (!prefersReducedMotion()) {
+    initSmoothScroll();
+    const scatter = [[.1, .2], [.88, .18], [.07, .72], [.9, .76], [.26, .9], [.72, .9], [.3, .1], [.7, .1]];
+    const cards = gsap.utils.toArray<HTMLElement>('[data-ap-card]');
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: '[data-apertura]', start: 'top top', end: '+=140%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
+    });
+    cards.forEach((card, i) => {
+      const [sx, sy] = scatter[i % scatter.length];
+      tl.from(card, {
+        x: () => { const r = card.getBoundingClientRect(); return sx * innerWidth - (r.left + r.width / 2 - (gsap.getProperty(card, 'x') as number)); },
+        y: () => { const r = card.getBoundingClientRect(); return sy * innerHeight - (r.top + r.height / 2 - (gsap.getProperty(card, 'y') as number)); },
+        rotation: (i % 2 ? 1 : -1) * (8 + (i * 5) % 9),
+        scale: 0.75 + ((i * 7) % 5) / 10,
+        ease: 'power2.inOut',
+      }, 0);
+    });
+    tl.to('[data-ap-copy]', { opacity: 0, y: -60, scale: 0.92, ease: 'power1.in', duration: 0.5 }, 0.15)
+      .to('[data-ap-after]', { opacity: 1, duration: 0.3 }, 0.75);
+  }
+</script>

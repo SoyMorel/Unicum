@@ -1,0 +1,36 @@
+---
+// 4. Cierre: dos caminos a WhatsApp, como persona o como empresa, cada uno con su mensaje ya escrito.
+import type { TrabajosPage } from '../../lib/trabajos/schema';
+import { consultaCierre } from '../../lib/trabajos/whatsapp';
+import { whatsappUrl } from '../../lib/order/whatsapp';
+import { titleParts } from '../../lib/ui/accent';
+import site from '../../data/site.json';
+
+interface Props { text: TrabajosPage['cierre'] }
+const { text } = Astro.props;
+const wa = (tipo: 'persona' | 'empresa') => whatsappUrl(site.whatsapp, consultaCierre(tipo));
+---
+<section class="ci" data-cierre aria-labelledby="ci-title">
+  <p class="story__kicker">{text.kicker}</p>
+  <h2 class="ci__title" id="ci-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+  <div class="ci__ctas">
+    <a class="ci__btn" href={wa('persona')} target="_blank" rel="noopener noreferrer">{text.persona.title}</a>
+    <a class="ci__btn ci__btn--ghost" href={wa('empresa')} target="_blank" rel="noopener noreferrer">{text.empresa.title}</a>
+  </div>
+  <div class="ci__notes">
+    <p>{text.persona.text}</p>
+    <p>{text.empresa.text}</p>
+  </div>
+</section>
+
+<style>
+  .ci { min-height: 80vh; display: grid; place-content: center; justify-items: center; gap: 24px; text-align: center; padding: 0 var(--gutter) 8vh; }
+  .ci__title { font-family: var(--font-display); font-size: clamp(3rem, 8vw, 7rem); letter-spacing: .08em; text-transform: uppercase; line-height: .9; }
+  .ci__ctas { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .ci__btn { background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 16px 30px; border-radius: 999px; transition: transform .2s ease; }
+  .ci__btn:hover { transform: translateY(-2px); }
+  .ci__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .ci__btn--ghost { background: var(--glass); color: #fff; border: 1px solid var(--border); }
+  .ci__notes { display: grid; gap: 6px; max-width: 46ch; font-family: var(--font-serif); color: rgba(255, 255, 255, .78); }
+  @media (prefers-reduced-motion: reduce) { .ci__btn { transition: none; } .ci__btn:hover { transform: none; } }
+</style>

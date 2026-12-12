@@ -425,3 +425,91 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 - **1024 px:** el texto mide 353 px de ancho y los nombres largos ("ALMOHADONES") no se cortan.
 - **375 px (celular):** igual que antes.
 - **Todos los tamaños:** sin scroll hacia el costado.
+
+## 17. La página Trabajos de verdad (2026-12-12)
+
+**Pedido del dueño:** "Sí, seguí". Armar la página real a partir del prototipo aprobado.
+
+**Dirección:** se escribió `docs/trabajos/DIRECCION.md`, la referencia que manda sobre las maquetas viejas. Es el
+prototipo, con 4 partes: Apertura, Qué hacemos con partículas, Galería y Cierre.
+- **Decisión de Claude (el dueño la puede cambiar):** "El proceso" y "Destacados", que estaban en el diseño original
+  de 6 capítulos, no entran en esta página porque no estaban en el prototipo.
+  - Sus datos quedan guardados.
+  - Las fotos de destacados se ven en la galería.
+
+**Archivos nuevos:**
+- `web/src/components/trabajos/Apertura.astro`
+  - Título `h1` real "Todo lo que *estampamos*" y 8 fotos que se ordenan al bajar.
+  - Un script en línea decide **antes de pintar** si arranca animada. Así no salta nada al cargar.
+  - Sin JS o con "reducir movimiento": el título arriba y la grilla abajo.
+- `web/src/components/trabajos/Rubros.astro`: lo mismo del prototipo (un scroll = un rubro, foto de partículas, foto
+  real, lupa), con cambios para la velocidad:
+  - Un script en línea pone `is-dots` antes de pintar. Solo pregunta si el navegador conoce el 3D, porque crear un 3D
+    de prueba frenaba la carga más de un segundo.
+  - Las partículas (ogl) se cargan recién cuando la persona se mueve (`startOnEngage` + `import()` dinámico).
+  - Las fotos reales van como `data-src` y se piden recién al armar las partículas.
+  - Si el 3D falla de verdad, vuelve la lista común y se saca la sección fija.
+  - En celular, el título de la sección queda oculto solo a la vista: los lectores de pantalla lo siguen leyendo, así
+    el orden de los títulos queda bien.
+- `web/src/components/trabajos/Galeria.astro`
+  - 3 columnas con velocidades distintas, solo en compu.
+  - En celular, 2 columnas que se mueven suave. La tercera se acomoda abajo en dos columnas: en el prototipo se
+    ocultaba, ahora ninguna foto queda afuera.
+- `web/src/components/trabajos/Cierre.astro`: "¿Lo *armamos*?", con "Armá la tuya" y "¿Sos empresa?" a WhatsApp, más
+  una línea de texto para cada uno.
+- `web/src/components/trabajos/Cielo.astro`: el cielo de partículas de Personalizá, **sin React**, armado recién
+  cuando la persona se mueve.
+- `web/src/components/story/particlesSky.ts`: el 3D del cielo se sacó del componente React a una función común,
+  `mountParticles(container, colors)`.
+  - `Particles.tsx` (Personalizá) ahora solo la llama: mismo comportamiento.
+- `web/src/lib/trabajos/images.ts`: `trabajoImage()` y `mediaImage()`. Convierten las rutas de los datos en fotos que
+  Astro optimiza.
+- `web/tests/e2e/trabajos.spec.ts`: 9 pruebas, cada una en compu y en celular.
+  - Sin pantalla de carga, con el título real.
+  - Un "Consultá" por rubro, en orden, con su mensaje, `target="_blank"` y `rel="noopener noreferrer"`.
+  - El cierre lleva a WhatsApp como persona y como empresa.
+  - La galería tiene todas las fotos con su texto alternativo.
+  - No hay scroll hacia el costado.
+  - Al volver a mitad de página, los rubros se arman igual.
+  - Con "reducir movimiento" nada se fija.
+  - Sin JavaScript se lee todo.
+
+**Archivos cambiados:**
+- `web/src/pages/index.astro`: arma las 4 partes. Usa `preloader={false}` y conserva los datos para Google
+  (`Organization` + `WebSite`).
+- `web/src/layouts/BaseLayout.astro`: nueva opción `preloader` (por defecto, sí). Las demás páginas siguen con su
+  pantalla de carga.
+- `web/src/data/pages/trabajos.json` y `web/src/lib/trabajos/schema.ts`:
+  - la Apertura dice "Todo lo que *estampamos*" / "Bajá despacio." y tiene un campo nuevo, `after` ("Nuestros
+    trabajos");
+  - el título de rubros pasa a "Si se puede estampar, *lo hacemos*".
+- `web/src/lib/motion/photoParticles.ts`: `window.__photoDots` (para pruebas) existe solo en modo local.
+
+**Pruebas:**
+- La prueba nueva falló primero: 7 de 8 en rojo, porque la página no existía.
+- Después:
+  - `astro check`: 0 errores.
+  - `npm test`: 50/50.
+  - `npm run test:e2e`: 120/120, compu y celular.
+
+**Lighthouse** (build + preview, 3 corridas cada uno, mediana):
+
+| | Velocidad | Accesibilidad | Buenas prácticas | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Celular | **94** | 100 | 100 | 100 | 2,8 s | 140 ms | 0 |
+| Compu | **100** | 100 | 100 | 100 | 0,7 s | 0 ms | 0 |
+
+- Primera medición en celular: 54 / 72 / 68. Había tres causas:
+  - el 3D de prueba al cargar;
+  - las 6 fotos reales que se bajaban sin verse;
+  - el título de rubros oculto, que rompía el orden de títulos (accesibilidad 98).
+  Corregidas las tres, la medición quedó como en la tabla.
+- Lo que más pesa ahora es Google Analytics (196 KB, se baja después de cargar). Ya estaba en todo el sitio.
+
+**Guía para publicar:** `docs/trabajos/PUBLICAR.md`.
+- Checklist antes de publicar.
+- Encabezados de seguridad para Netlify: CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y `X-Frame-Options`.
+  Se aplican recién al publicar.
+- Los pasos para publicar.
+
+**Sigue sin publicarse nada.** El prototipo `/maquetas/prototipo` queda como referencia, solo en local.

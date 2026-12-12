@@ -1,8 +1,9 @@
 {
   "apertura": {
     "kicker": "Trabajos",
-    "title": "UNICUM",
-    "lead": "Diseño. Exclusividad. Identidad. Todo lo que estampamos, en un solo lugar."
+    "title": "Todo lo que *estampamos*",
+    "lead": "Bajá despacio.",
+    "after": "Nuestros trabajos"
   },
   "proceso": {
     "kicker": "El proceso",
@@ -24,7 +25,7 @@
   },
   "rubros": {
     "kicker": "Qué hacemos",
-    "title": "Lo que *estampamos*",
+    "title": "Si se puede estampar, *lo hacemos*",
     "lead": "Si se puede estampar, lo hacemos. Elegí por dónde empezar."
   },
   "destacados": {

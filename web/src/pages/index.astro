@@ -1,31 +1,40 @@
 ---
-// Trabajos (inicio). PROVISORIA: la página real de 6 capítulos se arma en las tareas 5 a 10 del plan
-// (docs/superpowers/plans/2026-12-11-trabajos.md).
+// Trabajos (inicio): una galería en movimiento que termina en WhatsApp. La dirección aprobada por el dueño está en
+// docs/trabajos/DIRECCION.md: Apertura → Qué hacemos (fotos de partículas) → Galería → Cierre.
+// Sin pantalla de carga: la Apertura la reemplaza.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Cielo from '../components/trabajos/Cielo.astro';
+import Apertura from '../components/trabajos/Apertura.astro';
+import Rubros from '../components/trabajos/Rubros.astro';
+import Galeria from '../components/trabajos/Galeria.astro';
+import Cierre from '../components/trabajos/Cierre.astro';
 import { getCatalog } from '../lib/catalog';
+import { getTrabajos } from '../lib/trabajos/load';
 import { absoluteUrl, organizationJsonLd } from '../lib/seo';
+import personalizado from '../data/pages/personalizado.json';
+import '../styles/story.css';
 
 const { site } = getCatalog();
+const { page, rubros, destacados, galeria } = getTrabajos();
+const fotos = galeria.filter((m) => m.type === 'image');
+// La galería muestra las fotos de los trabajos destacados y todo lo demás.
+const fotosGaleria = [...destacados.flatMap((d) => d.media), ...fotos].filter((m) => m.type === 'image');
 // La marca y el sitio, para Google y las IA.
 const jsonLd = [
   organizationJsonLd(site, absoluteUrl(site.url, '/og.png')),
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: absoluteUrl(site.url, '/'), inLanguage: 'es-AR' },
 ];
 ---
-<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, gorras, chombas, almohadones, banderas y pedidos para empresas. Consultanos por WhatsApp." jsonLd={jsonLd}>
-  <main class="page trabajos">
-    <header class="trabajos__head" data-reveal>
-      <h1 class="trabajos__title">UNICUM</h1>
-      <p class="trabajos__lead">Diseño. Exclusividad. Identidad.</p>
-    </header>
+<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, gorras, chombas, almohadones, banderas y pedidos para empresas. Consultanos por WhatsApp." jsonLd={jsonLd} preloader={false}>
+  <Cielo colors={personalizado.particles.colors} />
+  <main class="trabajos">
+    <Apertura text={page.apertura} fotos={fotos} />
+    <Rubros text={page.rubros} rubros={rubros} colors={personalizado.particles.colors} />
+    <Galeria text={page.galeria} fotos={fotosGaleria} />
+    <Cierre text={page.cierre} />
   </main>
 </BaseLayout>
 
 <style>
-  .trabajos__head { text-align: center; }
-  @media (min-width: 901px) {
-    .trabajos__head { margin-left: calc(var(--gutter) - var(--nav-w) - 60px); }
-  }
-  .trabajos__title { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.22em; margin-right: -0.22em; line-height: 0.95; }
-  .trabajos__lead { font-family: var(--font-serif); font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--color-muted); }
+  .trabajos { overflow-x: clip; }
 </style>

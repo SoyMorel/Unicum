@@ -36,7 +36,7 @@ const block = z.object({ kicker: text, title: text, lead: text.optional() });
 
 // Textos fijos de la página (src/data/pages/trabajos.json).
 export const trabajosPageSchema = z.object({
-  apertura: z.object({ kicker: text, title: text, lead: text }),
+  apertura: z.object({ kicker: text, title: text, lead: text, after: text }),
   proceso: block.extend({ pasos: z.array(z.object({ title: text, text })).length(3) }),
   rubros: block,
   destacados: block,

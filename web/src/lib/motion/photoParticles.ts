@@ -307,8 +307,8 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
     program.uniforms.uMouse.value = [pointer.x, pointer.y];
     renderer.render({ scene: mesh });
     o.onFrame?.(cur.f, cur.intro);
-    // Estado actual (lo leen las pruebas automáticas).
-    (window as unknown as { __photoDots?: object }).__photoDots = { f: cur.f, intro: cur.intro, pair };
+    // Estado actual (lo leen las pruebas a mano en modo local; no va al sitio publicado).
+    if (import.meta.env.DEV) (window as unknown as { __photoDots?: object }).__photoDots = { f: cur.f, intro: cur.intro, pair };
   };
   const start = () => { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
