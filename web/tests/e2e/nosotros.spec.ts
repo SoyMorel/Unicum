@@ -136,3 +136,17 @@ test.describe('nosotros completo', () => {
     }
   });
 });
+
+// Velocidad en celular (bitácora 20): en Nosotros, la pantalla de carga se muestra solo en compu, y en celular el fondo
+// de manchas de color es un fondo quieto (las manchas animadas se ocultan). En compu, todo igual que antes.
+test('en celular, Nosotros abre sin pantalla de carga y con el fondo quieto', async ({ page, isMobile }) => {
+  await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+  await page.goto('/nosotros');
+  if (isMobile) {
+    await expect(page.locator('#preloader')).toBeHidden();
+    await expect(page.locator('.bg__blob').first()).toBeHidden();
+  } else {
+    await expect(page.locator('#preloader')).toBeVisible();
+    await expect(page.locator('.bg__blob').first()).toBeVisible();
+  }
+});

@@ -635,3 +635,55 @@ pero que todos lleven a la misma acción". También pidió instalar las skills d
     1,5 s.
   - La baja viene de las animaciones propias de Nosotros (luces de la ciudad, estampadora), no del final.
   - **Pendiente:** mejorar la velocidad de Nosotros en celular.
+
+## 20. Nosotros más rápida en celular (2026-12-12)
+
+**Pedido del dueño:** "Mejorar la sección Nosotros en mobile". Lighthouse en celular daba 71 a 85. Al abrir, el
+teléfono quedaba trabado entre 1 y 2,6 s (TBT) con un trabajo sin dueño claro: dibujar, no programa.
+
+**Cómo se encontró la causa:** se armaron copias de la página, apagando una parte por vez, y se midió cada una.
+- Apagar por separado las luces, la estampadora, las tarjetas, los reflectores o el desenfoque del menú casi no cambiaba
+  el resultado: 73 a 77.
+- Sin pantalla de carga: 80 a 82.
+- Sin las manchas de color del fondo: 81.
+- **Sin las dos cosas: 97.** La animación de la pantalla de carga, encima de las manchas enormes del fondo, obligaba al
+  teléfono a redibujar todo en cada cuadro.
+- Una pantalla de carga más liviana (solo agrandar y achicar) no alcanzó: 72.
+
+**Cambios:**
+- `web/src/components/about/CityLights.astro`:
+  - En celular se muestran 13 luces, la mitad (`:nth-child(2n)` oculto).
+  - El titileo arranca recién cuando la persona se mueve: clase `is-live` con `startOnEngage`.
+  - Esto solo ya sacaba un poco: 74 → 77.
+- `web/src/components/Background.astro`: **en celular, en todo el sitio**, las tres manchas animadas se reemplazan por
+  las mismas tres luces pintadas una sola vez como fondo quieto (violeta arriba a la izquierda, azul arriba a la
+  derecha, magenta abajo). En compu no cambia nada.
+- `web/src/components/Preloader.astro`: nueva opción `soloCompu`. `BaseLayout` acepta `preloader="compu"`.
+- `web/src/pages/nosotros.astro`: `preloader="compu"`. **En celular, Nosotros abre sin pantalla de carga; en compu la
+  mantiene.**
+- `web/tests/e2e/nosotros.spec.ts`: prueba nueva. En celular no hay pantalla de carga y el fondo es quieto; en compu,
+  todo igual que antes.
+  - Falló primero en celular. Después, en verde.
+
+**Resultados:**
+- `astro check`: 0 errores.
+- `npm test`: 50/50.
+- `npm run test:e2e`: 134/134.
+- Lighthouse (velocidad / accesibilidad / buenas prácticas / SEO):
+
+| Página | Antes | Ahora |
+|---|---|---|
+| Nosotros, celular (3 corridas: 94 / 93 / 91) | 71–85 | **93**/100/100/100, TBT 300 ms |
+| Nosotros, compu | — | **92**/100/100/100 |
+
+- Otras páginas medidas en celular, de paso (una corrida cada una):
+
+| Página | Resultado |
+|---|---|
+| Trabajos | 90/100/100/100 |
+| Destacados | 94/100/100/100 |
+| Personalizá | **84**/100/100/100, TBT 590 ms |
+| Preguntas frecuentes | **72**/100/100/100, TBT 570 ms |
+
+- **Pendiente:** Personalizá y Preguntas frecuentes, por debajo de 90 en celular.
+- No se vio a ojo: el navegador de prueba estaba oculto. Falta mirar en un celular real cómo queda el fondo quieto.

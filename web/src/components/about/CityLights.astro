@@ -1,6 +1,6 @@
 ---
 // Las luces del Movistar Arena vistas desde la ventana: puntos de luz desenfocados (bokeh) sobre la silueta de la
-// ciudad. Dos variables que pone el scroll: --approach (0 → 1, las luces se acercan a medida que avanza la historia)
+// ciudad (13 en celular). Dos variables que pone el scroll: --approach (0 → 1, las luces se acercan a medida que avanza la historia)
 // y --show (0 → 1, se encienden fuerte en el final). Solo transform y opacity: no cuesta rendimiento.
 const COLORS = ['#c9a4ff', '#973bed', '#007cff', '#ff4fa3', '#ffd6a0', '#b7d4ff'];
 // Pseudoazar fijo: siempre el mismo cielo.
@@ -52,8 +52,12 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
       translate(calc((var(--x) - 50) * var(--approach) * var(--d) * 0.5vw), calc((var(--y) - 50) * var(--approach) * var(--d) * 0.35vh))
       scale(calc(1 + var(--approach) * var(--d) * 0.9 + var(--show) * 0.3));
     opacity: calc(0.28 + var(--approach) * 0.22 + var(--show) * 0.2);
-    animation: lights-blink 5s ease-in-out infinite; animation-delay: calc(var(--t) * -1);
   }
+  /* El titileo arranca recién cuando la persona empieza a moverse: con 26 luces titilando desde el primer instante, el
+     celular tardaba ~2 s en poder responder al abrir la página (Lighthouse celular 71–85). */
+  .lights.is-live .lights__dot { animation: lights-blink 5s ease-in-out infinite; animation-delay: calc(var(--t) * -1); }
+  /* Celular: la mitad de las luces (las pares), que en pantalla chica alcanzan para el efecto. */
+  @media (max-width: 900px) { .lights__dot:nth-child(2n) { display: none; } }
   /* Titileo suave con "scale" (aparte de transform): lo resuelve la placa de video, sin repintar. */
   @keyframes lights-blink { 50% { scale: 0.82; } }
   /* La ciudad queda abajo y se va (bajando y apagándose) cuando las luces se acercan. */
@@ -62,5 +66,10 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
     transform: translateY(calc(var(--approach) * 60%)); opacity: calc(1 - var(--approach) * 0.85);
   }
   .lights__dome { filter: drop-shadow(0 0 12px #973bed); }
-  @media (prefers-reduced-motion: reduce) { .lights__dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .lights.is-live .lights__dot { animation: none; } }
 </style>
+
+<script>
+  import { startOnEngage } from '../../lib/motion/setup';
+  startOnEngage(() => document.querySelector('[data-lights]')?.classList.add('is-live'));
+</script>

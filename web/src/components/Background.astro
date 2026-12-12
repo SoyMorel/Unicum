@@ -20,4 +20,16 @@
   .bg__blob--magenta { background: radial-gradient(closest-side, var(--magenta), transparent); bottom: -45vmax; left: 10vmax; opacity: 0.4; animation-delay: -16s; }
   @keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.15) rotate(8deg); } }
   @media (prefers-reduced-motion: reduce) { .bg__blob { animation: none; } }
+  /* Celular: las mismas tres luces pintadas una sola vez en el fondo, quietas. Las manchas animadas (capas enormes que
+     el teléfono redibuja) trababan la carga; en pantalla chica el movimiento lento casi no se notaba. */
+  @media (max-width: 900px) {
+    .bg__blob { display: none; }
+    .bg {
+      background:
+        radial-gradient(60vmax 60vmax at 0% 0%, color-mix(in srgb, var(--violet) 60%, transparent), transparent 70%),
+        radial-gradient(55vmax 55vmax at 100% 5%, color-mix(in srgb, var(--blue) 40%, transparent), transparent 70%),
+        radial-gradient(60vmax 60vmax at 40% 100%, color-mix(in srgb, var(--magenta) 35%, transparent), transparent 70%),
+        var(--color-bg);
+    }
+  }
 </style>
