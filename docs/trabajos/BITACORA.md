@@ -377,3 +377,26 @@ clases `story__kicker`, `story__accent`, `story__num`), visibles solo en local:
 **Partículas (`photoParticles.ts`):** mientras vuelan, se ve 1 de cada 14 puntos (7 %; antes 16 %). Formada, la foto usa todos los puntos, como siempre.
 
 **Probado en compu:** la lupa sobre la gorra muestra la foto original en el hueco, y la nube es más liviana que el cielo de la apertura.
+
+## 15. Un scroll = un rubro, y la foto se arma sola (2026-12-12)
+
+**Pedido del dueño:** "a partir de Remeras hacia abajo debe ser un solo scroll por sección, para que las partículas armen la imagen más rápido y no dependa de si el usuario está bajando o no".
+
+**Antes:** la foto de puntos seguía al scroll milímetro a milímetro. Si la persona dejaba de bajar, la foto quedaba a medio armar.
+
+**Ahora (`prototipo.astro`, sección 2 del script):**
+- **Formación de la primera foto (Remeras):** ya no depende del recorrido. Cuando el borde de arriba de la sección llega al 65 % de la pantalla, la nube se junta sola en 1,4 s (`gsap.to(state, { intro: 1 })`). Si la persona vuelve hacia arriba, se desarma en 0,8 s.
+- **Cambio de rubro:** la sección sigue fija y ocupa 0,75 pantallas de scroll por rubro (`STEP`). Cuando la persona empuja la rueda más de un 6 % del tramo, la página viaja sola al rubro siguiente (o al anterior) con `lenis.scrollTo(…, { duration: 0.9, lock: true })`. La foto se transforma en 1,1 s (`gsap.to(state, { f })`), haya o no más scroll.
+- **Sin saltearse rubros:** mientras viaja, la rueda queda frenada (`lock`). Después de llegar hay 0,35 s de calma para que la inercia del mouse o del trackpad no dispare otro salto.
+- **Si la persona se queda a mitad de camino** (empujón chico), a los 0,16 s vuelve suave al rubro que está mostrando.
+- **Al entrar a la sección** bajando rápido, se frena en Remeras. Al volver desde abajo, se frena en Banderas. El destino queda 1 px adentro del borde, porque justo en el borde la sección cuenta como "afuera" y volvía a disparar la entrada (eso trababa la rueda en Remeras).
+- **Celular:** el freno no puede parar un deslizamiento con el dedo que ya está en marcha. Por eso el viaje se da por terminado igual a los 1,1 s, aunque no avise que llegó.
+- Se sacó `INTRO`: la formación de la foto ya no usa parte del recorrido.
+
+**Probado en compu (rueda simulada):**
+- Llegando rápido, frena en Remeras con la foto real ya visible.
+- Cada ruedita hacia abajo pasa exactamente un rubro hasta Banderas, y cada ruedita hacia arriba vuelve uno hasta Remeras.
+- Desde Remeras, una ruedita más hacia arriba sale de la sección normalmente.
+- `astro check`: 0 errores.
+
+**Falta probar:** en un celular real, con el dedo.
