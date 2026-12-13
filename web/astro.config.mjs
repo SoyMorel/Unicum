@@ -36,8 +36,6 @@ const devOnlyPages = () => ({
     'astro:config:setup': ({ command, injectRoute }) => {
       if (command !== 'dev') return;
       injectRoute({ pattern: '/pendientes', entrypoint: './src/dev/pendientes.astro' });
-      // Maquetas de la página Trabajos para que el dueño elija (solo en local).
-      for (const id of ['a', 'b', 'c', 'prototipo']) injectRoute({ pattern: `/maquetas/${id}`, entrypoint: `./src/dev/maquetas/${id}.astro` });
     },
   },
 });
