@@ -105,11 +105,92 @@ test.describe('Trabajos', () => {
     expect(await page.evaluate(() => scrollY >= document.documentElement.scrollHeight - innerHeight - 80)).toBe(true);
   });
 
+  test('la tecla Inicio vuelve arriba de todo aunque pase por los rubros', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'el teclado es de compu');
+    await page.goto('/');
+    await page.mouse.move(20, 20);
+    await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    await page.keyboard.press('End');
+    await page.waitForTimeout(1800);
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(1800);
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(80);
+  });
+
   test('con partículas, los rubros sin foto también se arman (con su nombre)', async ({ page }) => {
     await page.goto('/');
     await page.mouse.move(20, 20);
     await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
     await expect(page.locator('[data-rubros]')).toHaveClass(/is-dots/);
+  });
+
+  // Prueba en celular del dueño (bitácora 23): la sección fija peleaba con el impulso del dedo; con un deslizamiento se
+  // salteaba rubros y bajando rápido la página temblaba y la galería se metía encima. En pantallas táctiles los rubros
+  // se pasan de costado (uno por deslizamiento, lo hace el navegador) y la página baja normal.
+  test.describe('en pantallas táctiles', () => {
+    test.beforeEach(({ isMobile }) => { test.skip(!isMobile, 'solo celular'); });
+
+    test('los rubros no fijan la página: se pasan deslizando de costado', async ({ page }) => {
+      await page.goto('/');
+      const sec = page.locator('[data-rubros]');
+      await expect(sec).toHaveClass(/is-swipe/);
+      await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      expect(await sec.evaluate((el) => el.parentElement!.classList.contains('pin-spacer'))).toBe(false);
+      const list = sec.locator('.rb__list');
+      expect(await list.evaluate((el) => getComputedStyle(el).scrollSnapType)).toContain('x mandatory');
+      await list.evaluate((el) => el.scrollTo({ left: el.clientWidth * 2 }));
+      await expect(sec.locator('[data-rubro]').nth(2)).toHaveClass(/is-on/);
+      await expect(sec.locator('[data-rubro-step]').nth(2)).toHaveClass(/is-on/);
+    });
+
+    test('tocar un nombre de la lista lleva a ese rubro', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));
+      const sec = page.locator('[data-rubros]');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      await sec.locator('[data-rubro-step]').nth(4).tap();
+      await expect(sec.locator('[data-rubro]').nth(4)).toHaveClass(/is-on/);
+    });
+
+    test('bajando rápido, la página no vuelve para atrás ni tiembla', async ({ page }) => {
+      await page.goto('/');
+      await page.touchscreen.tap(200, 200);
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const fondo = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const ys: number[] = [];
+      for (let y = 0; y <= fondo; y += 700) { await page.evaluate((v) => scrollTo(0, v), y); ys.push(await page.evaluate(() => scrollY)); }
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(1500);
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(fondo - 80);
+      // Nunca retrocede mientras baja.
+      ys.forEach((y, i) => { if (i) expect(y).toBeGreaterThanOrEqual(ys[i - 1]); });
+    });
+
+    test('llegando con el link a la sección, la foto de puntos se arma sin tocar nada', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    });
+
+    test('los nombres de los rubros entran en un renglón y siguen al rubro que se ve', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      const sec = page.locator('[data-rubros]');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const tops = await sec.locator('[data-rubro-step]').evaluateAll((ls) => new Set(ls.map((l) => Math.round(l.getBoundingClientRect().top))).size);
+      expect(tops).toBe(1);
+      await sec.locator('.rb__list').evaluate((el) => el.scrollTo({ left: el.clientWidth * 11 }));
+      const ultimo = sec.locator('[data-rubro-step]').nth(11);
+      await expect(ultimo).toHaveClass(/is-on/);
+      await expect(ultimo).toBeInViewport();
+    });
+
+    test('sin lupa: el dedo no abre agujeros en la foto', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      await page.locator('[data-dots-frame]').dispatchEvent('pointermove', { pointerType: 'touch', clientX: 150, clientY: 150, bubbles: true });
+      expect(await page.locator('[data-dots-frame]').evaluate((el) => el.style.getPropertyValue('--mx'))).toBe('');
+    });
   });
 
   test('al volver a mitad de página, los rubros se arman igual', async ({ page }) => {

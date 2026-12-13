@@ -19,13 +19,14 @@ const fotos = rubros.map((r) => (r.media ? mediaImage(r.media) : null));
 const dots = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ src: s, width: 320, format: 'webp', quality: 85 })).src : null)));
 const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ src: s, width: 760, format: 'webp', quality: 80 })).src : null)));
 ---
-<section class="rb" data-rubros data-count={rubros.length} data-dots={JSON.stringify(dots)} data-colors={JSON.stringify(colors)} aria-labelledby="rb-title">
+<section class="rb" id="que-hacemos" data-rubros data-count={rubros.length} data-dots={JSON.stringify(dots)} data-colors={JSON.stringify(colors)} aria-labelledby="rb-title">
   <!-- Antes de pintar: si hay movimiento y 3D, la sección arranca en su forma de partículas (así no se bajan las fotos
        de la lista común ni salta nada al cargar). Solo se pregunta si el navegador conoce el 3D: crear uno de prueba
        es caro y frena la carga; el de verdad se arma después (si falla, vuelve la lista común).
-       Con un solo rubro no hay a dónde viajar: queda la lista común. -->
+       Con un solo rubro no hay a dónde viajar: queda la lista común.
+       Pantalla táctil (is-swipe): la página no se fija; los rubros se pasan deslizando de costado. -->
   <script is:inline>
-    (function (s) { if (+s.dataset.count > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGLRenderingContext' in window) s.classList.add('is-dots'); })(document.currentScript.parentElement);
+    (function (s) { if (+s.dataset.count > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGLRenderingContext' in window) { s.classList.add('is-dots'); if (matchMedia('(pointer: coarse)').matches) s.classList.add('is-swipe'); } })(document.currentScript.parentElement);
   </script>
   <div class="rb__canvas" data-dots-canvas aria-hidden="true"></div>
   <div class="rb__copy">
@@ -48,6 +49,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         </article>
       ))}
     </div>
+    <p class="rb__hint" aria-hidden="true">Deslizá para ver más <span>→</span></p>
     <ol class="rb__steps" aria-hidden="true">
       {rubros.map((r, i) => <li class={i === 0 ? 'is-on' : ''} data-rubro-step>{r.nombre}</li>)}
     </ol>
@@ -61,7 +63,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
 <style>
   /* Sin movimiento: lista común con fotos */
   .rb { position: relative; padding: 14vh calc(var(--nav-w) + 48px); }
-  .rb__canvas, .rb__frame, .rb__steps { display: none; }
+  .rb__canvas, .rb__frame, .rb__steps, .rb__hint { display: none; }
   .rb__head { display: grid; gap: 10px; margin-bottom: 6vh; }
   .rb__h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
   .rb__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px; }
@@ -118,6 +120,25 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     .is-dots .rb-item__text { font-size: .95rem; }
     .is-dots .rb__steps { font-size: .8rem; gap: 4px 12px; }
   }
+
+  /* Pantalla táctil: la página baja normal (nada se fija, así no pelea con el impulso del dedo) y los rubros se pasan
+     deslizando de costado, uno por deslizamiento (lo hace el navegador: scroll-snap con "stop: always"). */
+  .is-dots.is-swipe .rb__list {
+    display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: none; margin-inline: calc(-1 * var(--gutter));
+  }
+  .is-swipe .rb__list::-webkit-scrollbar { display: none; }
+  .is-dots.is-swipe .rb-item {
+    flex: 0 0 100%; grid-area: auto; scroll-snap-align: start; scroll-snap-stop: always; padding-inline: var(--gutter);
+    opacity: 1; transform: none; filter: none; pointer-events: auto; transition: none;
+  }
+  .is-dots.is-swipe .rb__hint { display: block; font-size: .8rem; letter-spacing: .12em; color: rgba(255, 255, 255, .6); }
+  /* Los nombres, en un solo renglón que se desliza y sigue al rubro que se ve (13 nombres en varios renglones no
+     entraban en la pantalla). */
+  .is-dots.is-swipe .rb__steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .is-swipe .rb__steps::-webkit-scrollbar { display: none; }
+  .is-swipe .rb__steps li { cursor: pointer; flex: none; }
 </style>
 
 <script>
@@ -161,7 +182,9 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     };
 
     // Lo pesado (3D + fotos chicas) se arma recién cuando la persona empieza a moverse: la carga queda liviana.
-    startOnEngage(() => {
+    // Si se llegó con un link directo a esta sección (/#que-hacemos), se arma ya: la persona vino a verla.
+    const start = (fn: () => void) => (location.hash === '#' + sec.id ? fn() : startOnEngage(fn));
+    start(() => {
       import('../../lib/motion/photoParticles').then(async ({ createPhotoParticles, wordImage }) => {
         const palette: string[] = JSON.parse(sec.dataset.colors!);
         const fotos: (string | null)[] = JSON.parse(sec.dataset.dots!);
@@ -194,7 +217,9 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     });
 
     // La lupa sigue al mouse solo dentro de la sección (antes escuchaba toda la página, aunque no se viera).
+    // Solo con mouse: en el celular el dedo abría agujeros en la foto mientras se deslizaba.
     sec.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
       const r = frameEl.getBoundingClientRect();
       frameEl.style.setProperty('--mx', `${e.clientX - r.left}px`);
       frameEl.style.setProperty('--my', `${e.clientY - r.top}px`);
@@ -207,8 +232,15 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
       items[now].classList.add('is-on'); steps[now].classList.add('is-on');
       active = now;
     };
+    const stepsEl = sec.querySelector<HTMLElement>('.rb__steps')!;
     const morphTo = (i: number) => {
       setActive(i);
+      // Táctil: el nombre del rubro activo queda centrado en su renglón (solo se mueve ese renglón, no la página).
+      if (stepsEl.scrollWidth > stepsEl.clientWidth) {
+        const r = steps[i].getBoundingClientRect();
+        const box = stepsEl.getBoundingClientRect();
+        stepsEl.scrollTo({ left: stepsEl.scrollLeft + r.left - box.left - (box.width - r.width) / 2, behavior: 'smooth' });
+      }
       gsap.to(state, { f: i, duration: 1.1, ease: 'power2.inOut', overwrite: 'auto', onUpdate: paint });
     };
 
@@ -240,31 +272,52 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
       // Si el dedo cancela el viaje en el celular (sin aviso de llegada), se libera igual.
       window.setTimeout(land, 1100);
     }
-    st = ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: () => '+=' + innerHeight * STEP * (n - 1), pin: true, invalidateOnRefresh: true,
-      // Al entrar (bajando o volviendo desde abajo) se frena la inercia en el primer o el último rubro.
-      // Si se llegó con el teclado, al rubro que tiene el foco (si no, la entrada lo devolvía al primero).
-      // Si la página pasó de largo de un salto (tecla Fin o Inicio, un link a otra sección), no se la frena.
-      onEnter: (self) => { if (self.progress < 1) goTo(focused ?? 0); },
-      onEnterBack: (self) => { if (self.progress > 0) goTo(focused ?? n - 1); },
-      onUpdate: (self) => {
-        if (travelling || !lenis || !self.isActive) return;
-        const d = self.progress * (n - 1) - active;
-        clearTimeout(idle);
-        if (Math.abs(d) > 0.06 && performance.now() > restAt) {
-          const to = Math.max(0, Math.min(n - 1, active + Math.sign(d)));
-          if (to !== active) return goTo(to);
-        }
-        // Si la persona se quedó a mitad de camino, vuelve suave al rubro que está mostrando.
-        if (self.progress > 0 && self.progress < 1) idle = window.setTimeout(() => goTo(active), 160);
-      },
-    });
-    // Con el teclado: al llegar con Tab al botón de un rubro, la página viaja a ese rubro y lo muestra.
-    items.forEach((el, i) => {
-      el.addEventListener('focusin', () => { focused = i; if (i !== active) goTo(i); });
-      el.addEventListener('focusout', () => { focused = null; });
-    });
-    // Si la página abrió más abajo (por ejemplo al volver atrás), el rubro que corresponde a esa posición.
-    if (st.progress > 0 && st.progress < 1) { const i = Math.round(st.progress * (n - 1)); state.f = i; state.intro = 1; setActive(i); }
+    const swipe = sec.classList.contains('is-swipe');
+    if (swipe) {
+      // Táctil: el rubro que se ve es el que quedó centrado en la tira; tocar un nombre de la lista lleva a ese rubro.
+      const list = sec.querySelector<HTMLElement>('.rb__list')!;
+      let raf = 0;
+      list.addEventListener('scroll', () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const i = Math.max(0, Math.min(n - 1, Math.round(list.scrollLeft / list.clientWidth)));
+          if (i !== active) morphTo(i);
+        });
+      }, { passive: true });
+      steps.forEach((el, i) => el.addEventListener('click', () =>
+        list.scrollTo({ left: i * list.clientWidth, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })));
+    } else {
+      // Teclas Fin/Inicio: Chrome lleva la página de a poco, así que pasa por los rubros; durante ese viaje la sección
+      // no frena nada (si no, atrapaba la página y la devolvía al primer rubro).
+      let passUntil = 0;
+      addEventListener('keydown', (e) => { if (e.key === 'End' || e.key === 'Home') passUntil = performance.now() + 1500; });
+      const passing = () => performance.now() < passUntil;
+      st = ScrollTrigger.create({
+        trigger: sec, start: 'top top', end: () => '+=' + innerHeight * STEP * (n - 1), pin: true, invalidateOnRefresh: true,
+        // Al entrar (bajando o volviendo desde abajo) se frena la inercia en el primer o el último rubro.
+        // Si se llegó con el teclado, al rubro que tiene el foco (si no, la entrada lo devolvía al primero).
+        // Si la página pasó de largo de un salto (tecla Fin o Inicio, un link a otra sección), no se la frena.
+        onEnter: (self) => { if (self.progress < 1 && !passing()) goTo(focused ?? 0); },
+        onEnterBack: (self) => { if (self.progress > 0 && !passing()) goTo(focused ?? n - 1); },
+        onUpdate: (self) => {
+          if (travelling || !lenis || !self.isActive || passing()) return;
+          const d = self.progress * (n - 1) - active;
+          clearTimeout(idle);
+          if (Math.abs(d) > 0.06 && performance.now() > restAt) {
+            const to = Math.max(0, Math.min(n - 1, active + Math.sign(d)));
+            if (to !== active) return goTo(to);
+          }
+          // Si la persona se quedó a mitad de camino, vuelve suave al rubro que está mostrando.
+          if (self.progress > 0 && self.progress < 1) idle = window.setTimeout(() => goTo(active), 160);
+        },
+      });
+      // Con el teclado: al llegar con Tab al botón de un rubro, la página viaja a ese rubro y lo muestra.
+      items.forEach((el, i) => {
+        el.addEventListener('focusin', () => { focused = i; if (i !== active) goTo(i); });
+        el.addEventListener('focusout', () => { focused = null; });
+      });
+      // Si la página abrió más abajo (por ejemplo al volver atrás), el rubro que corresponde a esa posición.
+      if (st.progress > 0 && st.progress < 1) { const i = Math.round(st.progress * (n - 1)); state.f = i; state.intro = 1; setActive(i); }
+    }
   }
 </script>

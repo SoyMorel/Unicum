@@ -24,10 +24,21 @@ test.describe('Footer', () => {
     });
   }
 
-  test('nombra todo lo que estampamos, en el mismo orden que Trabajos', async ({ page }) => {
+  // Pedido del dueño (bitácora 23): en vez de la lista, un link que lleva a "Qué hacemos" con las fotos.
+  test('"Mirá lo que estampamos" lleva a los rubros de Trabajos', async ({ page }) => {
     await page.goto('/nosotros');
-    const items = page.getByRole('contentinfo').getByRole('list', { name: 'Lo que estampamos' }).getByRole('listitem');
-    await expect(items).toHaveText(rubros.map((r) => r.nombre));
+    const link = page.getByRole('contentinfo').getByRole('link', { name: /Mirá lo que estampamos/ });
+    await expect(link).toHaveAttribute('href', '/#que-hacemos');
+    await link.click();
+    await expect(page).toHaveURL(/\/#que-hacemos$/);
+    await expect(page.locator('#que-hacemos')).toBeInViewport();
+    expect(rubros.length).toBeGreaterThan(0);
+  });
+
+  test('es corto: en celular entra en poco más de una pantalla', async ({ page }) => {
+    await page.goto('/nosotros');
+    const alto = await page.getByRole('contentinfo').evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+    expect(alto).toBeLessThan(1.1);
   });
 
   test('tiene un WhatsApp con el saludo ya escrito, que abre aparte y sin pasar datos', async ({ page }) => {

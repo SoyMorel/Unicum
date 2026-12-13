@@ -831,3 +831,31 @@ de relleno. Quedan 13 rubros, en este orden: Remeras, Buzos, Camperas, Musculosa
 Gorras, Almohadones, Banderas, Toallas, Sábanas y Empresas. También se corrigió un error de tipos en
 `tests/unit/seo.test.ts` (faltaba el campo `instagram`): el "0 errores" de arriba no era cierto, ahora sí.
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 185/185.
+
+
+## 23. Rubros en celular sin pelear con el dedo, footer corto (13/12/2026, solo local)
+
+Prueba del dueño en su celular (video): con un deslizamiento se salteaba rubros, bajando rápido la página temblaba y
+la galería se metía encima de los rubros; la lupa abría agujeros con el dedo; el footer era demasiado largo.
+
+**Causa:** en celular la sección de rubros fijaba la página y la movía sola, pero el impulso del dedo seguía: los
+dos peleaban (en la compu no pasa porque la rueda del mouse la maneja Lenis).
+
+**Arreglo (cada uno con su prueba, fallaron primero):**
+- **Pantallas táctiles (`pointer: coarse`, clase `is-swipe`):** la sección ya no se fija. La página baja normal aunque
+  sea rápido, y los rubros se pasan deslizando de costado, uno por deslizamiento (lo hace el navegador:
+  `scroll-snap-type: x mandatory` + `scroll-snap-stop: always`, sin código que pelee). Aparece "Deslizá para ver
+  más". Los nombres van en un solo renglón que se desliza y sigue al rubro activo; tocar un nombre lleva a ese rubro.
+  En la compu queda igual (un scroll = un rubro).
+- **Sin lupa con el dedo:** solo el mouse aparta los puntos y abre la foto (`pointerType === 'mouse'`).
+- **Footer corto:** marca, WhatsApp, las páginas en un renglón, "Mirá lo que estampamos →" (lleva a `/#que-hacemos`,
+  la sección de rubros con las fotos) y una línea final. En celular ocupa media pantalla.
+- Llegando con ese link, la página va bien a la sección (la Apertura agrega alto al cargar y el navegador quedaba en
+  otro lado) y los puntos se arman sin tener que tocar.
+- **Teclas Fin/Inicio en la compu:** Chrome lleva la página de a poco y pasaba por los rubros, que la atrapaban
+  (con 13 rubros se notaba siempre). Ahora, durante ese viaje, la sección no frena.
+
+**Resultados:** `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 194/194 (32 salteadas: las de
+teclado en celular, las de celular en compu y similares). Lighthouse celular: Trabajos 88 / 91 / 93 / 94 / 91 / 90,
+Nosotros 99. **No verificado en un celular de verdad:** la sensación del deslizamiento y el impulso real del dedo
+(las pruebas automáticas no lanzan la página con el dedo).

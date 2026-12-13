@@ -37,6 +37,21 @@ const jsonLd = [
   </main>
 </BaseLayout>
 
+<script>
+  import { ScrollTrigger } from '../lib/motion/setup';
+  // Llegar con un link a una sección (por ejemplo "Mirá lo que estampamos" del footer → /#que-hacemos): al cargar, la
+  // Apertura se fija y agrega alto, y el navegador queda en el lugar viejo. Cuando todo se acomoda, se va a la sección.
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* link roto: se queda arriba */ }
+  const target = id ? document.getElementById(id) : null;
+  if (target) {
+    const go = () => target.scrollIntoView({ block: 'start' });
+    ScrollTrigger.addEventListener('refresh', go);
+    // Solo al llegar: después, la persona manda (si gira el celular no se la devuelve a la sección).
+    window.setTimeout(() => ScrollTrigger.removeEventListener('refresh', go), 3000);
+  }
+</script>
+
 <style>
   .trabajos { overflow-x: clip; }
   /* Puente a la página Destacados (los mejores trabajos, uno por pantalla). */

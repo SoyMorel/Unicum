@@ -286,6 +286,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
   const mouse = { x: -9999, y: -9999 };
   const pointer = { x: -9999, y: -9999 };
   const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return; // con el dedo no: solo aparta puntos el mouse
     const r = o.canvasHost.getBoundingClientRect();
     mouse.x = e.clientX - r.left;
     mouse.y = e.clientY - r.top;
