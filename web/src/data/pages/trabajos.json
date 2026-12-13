@@ -25,8 +25,7 @@
   },
   "rubros": {
     "kicker": "Qué hacemos",
-    "title": "Si se puede estampar, *lo hacemos*",
-    "lead": "Si se puede estampar, lo hacemos. Elegí por dónde empezar."
+    "title": "Si se puede estampar, *lo hacemos*"
   },
   "destacados": {
     "kicker": "Destacados",
@@ -42,13 +41,11 @@
     "title": "Tu idea, *estampada*",
     "persona": {
       "title": "Armá la tuya",
-      "text": "Contanos tu idea y te ayudamos a llevarla a la prenda.",
-      "cta": "Escribinos por WhatsApp"
+      "text": "Contanos tu idea y te ayudamos a llevarla a la prenda."
     },
     "empresa": {
       "title": "¿Sos empresa?",
-      "text": "Prendas y objetos con tu marca para tu equipo, tus clientes o tu evento.",
-      "cta": "Pedí tu presupuesto"
+      "text": "Prendas y objetos con tu marca para tu equipo, tus clientes o tu evento."
     }
   },
   "destacadosCierre": {

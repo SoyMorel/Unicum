@@ -26,11 +26,11 @@ const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: absoluteUrl(site.url, '/'), inLanguage: 'es-AR' },
 ];
 ---
-<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, gorras, chombas, almohadones, banderas y pedidos para empresas. Consultanos por WhatsApp." jsonLd={jsonLd} preloader={false}>
+<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, buzos, camperas, musculosas, almohadones, banderas y más, para personas y empresas. Consultanos por WhatsApp." jsonLd={jsonLd} preloader={false}>
   <Cielo colors={personalizado.particles.colors} />
   <main class="trabajos">
     <Apertura text={page.apertura} fotos={fotos} />
-    <Rubros text={page.rubros} rubros={rubros} colors={personalizado.particles.colors} />
+    {rubros.length > 0 && <Rubros text={page.rubros} rubros={rubros} colors={personalizado.particles.colors} />}
     <Galeria text={page.galeria} fotos={fotosGaleria} />
     <p class="trabajos__more"><a href="/destacados">Ver trabajos destacados</a></p>
     <Cierre text={page.cierre} />

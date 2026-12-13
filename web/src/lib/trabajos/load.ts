@@ -54,7 +54,7 @@ export function parseTrabajos(
   }
 
   const page = parse(trabajosPageSchema, raw.page, 'pages/trabajos.json');
-  const rubros = parseFiles<Rubro>(raw.rubros, rubroSchema, 'rubros', (r) => [r.media]);
+  const rubros = parseFiles<Rubro>(raw.rubros, rubroSchema, 'rubros', (r) => (r.media ? [r.media] : []));
   const destacados = parseFiles<Destacado>(raw.destacados, destacadoSchema, 'destacados', (d) => d.media);
   const galeria = parse(galeriaSchema, raw.galeria, 'galeria.json');
   if (galeria) checkMedia(galeria, 'galeria.json');

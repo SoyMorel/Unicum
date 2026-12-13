@@ -785,3 +785,42 @@ en `PUBLICAR.md` cubre lo que hace el código). Se arreglaron los importantes, c
 
 **Resultados finales:** `astro check` 0 errores · `npm test` 59/59 · `npm run test:e2e` 158/158 · Lighthouse celular
 Trabajos 91, Destacados 94 (sin cambios por estos arreglos).
+
+
+## 22. Los 10 rubros reales, detalles menores y footer completo (13/12/2026, solo local)
+
+Pedido del dueño: "arreglá los menores, creá un footer completo". Pasó la lista real de lo que estampan; los textos
+definitivos y las fotos llegan más adelante.
+
+**1. Rubros reales (10):** Remeras, Buzos, Camperas (canguro con cierre), Musculosas, Shorts, Pantalones (jogging),
+Almohadones, Banderas, Toallas y Sábanas. Salieron Gorras, Chombas y Empresas (no están en la lista; las empresas
+siguen teniendo su botón en el cierre). Sus fotos de relleno se borraron. Los textos de cada rubro son provisorios.
+- **Rubros sin foto:** la foto ahora es opcional (`media` en `rubros/*.json`). Sin foto, las partículas arman el
+  nombre del rubro en letras grandes con los colores de la marca (`wordImage` en `photoParticles.ts`, se dibuja en
+  el navegador, no se baja nada); en la lista común (sin 3D o con "reducir movimiento") el recuadro muestra el
+  nombre sobre el degradé. Hoy tienen foto Remeras, Almohadones y Banderas; el resto, hasta que lleguen las reales.
+- Textos para Google y las IA (`seo.ts`, `llms.txt`, descripción de Trabajos) con la lista nueva.
+
+**2. Detalles menores de la revisión (bitácora 21), arreglados con su prueba (fallaron primero):**
+- Los datos de Trabajos son estrictos (`.strict()`): un campo mal escrito (`"texo"`, `"medai"`, `"apretura"`) frena el
+  build y dice cuál es, en vez de ignorarse sin aviso.
+- Se sacaron de `trabajos.json` los textos que no se mostraban (`rubros.lead` y los `cta` del cierre). `proceso` queda
+  guardado (opcional) hasta que se decida si vuelve "El proceso".
+- Con menos de 2 rubros, la sección queda como lista común (antes se rompía); sin rubros, no se muestra.
+- La lupa de los rubros escucha el mouse solo dentro de la sección (antes, en toda la página).
+- La tecla Fin (o Inicio, o un salto largo) ya no queda atrapada en los rubros: si la página pasa de largo, no se la
+  devuelve (prueba `la tecla Fin lleva al final de la página…`, comprobado que falla sin el arreglo).
+
+**3. Footer completo** (`Footer.astro`, en todas las páginas): marca y frase, botón de WhatsApp (se cuenta en
+Analytics como sección `footer`), las 5 páginas (iguales al menú; una prueba lo controla), "Lo que estampamos" con
+los rubros (sale de los mismos datos: si se agrega un rubro, aparece solo), contacto, Instagram solo si se carga el
+usuario en `site.json` (`"instagram"`, hoy vacío), año automático, "Hecho en Argentina" y "Volver arriba". En
+celular deja lugar al botón verde flotante y a la barra del iPhone; los efectos al pasar el mouse solo en compu.
+
+**Resultados:** `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 185/185 (25 salteadas: las de
+teclado en celular y similares). Lighthouse celular (accesibilidad, buenas prácticas y SEO en 100): Trabajos
+91 / 94 / 91 / 92 / 90 (una corrida en 77 por una traba de la prueba, como las anteriores), Nosotros 99 / 97,
+Preguntas 94, Destacados 95, Personalizá 97.
+
+**Pendiente:** textos definitivos, fotos reales (ojo: al cargar las fotos de los rubros, medir Trabajos de nuevo),
+usuario de Instagram, probar en un celular de verdad.

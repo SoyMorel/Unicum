@@ -93,6 +93,25 @@ test.describe('Trabajos', () => {
     await expect(page.locator('[data-rubros]').getByRole('link', { name: /^Consultá por/ })).toHaveCount(rubros.length);
   });
 
+  // Detalle anotado en la revisión (bitácora 22): con la tecla Fin desde arriba, la sección de rubros "atrapaba" la página
+  // al pasar y la devolvía al primer rubro.
+  test('la tecla Fin lleva al final de la página aunque pase por los rubros', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'el teclado es de compu');
+    await page.goto('/');
+    await page.mouse.move(20, 20);
+    await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    await page.keyboard.press('End');
+    await page.waitForTimeout(1800);
+    expect(await page.evaluate(() => scrollY >= document.documentElement.scrollHeight - innerHeight - 80)).toBe(true);
+  });
+
+  test('con partículas, los rubros sin foto también se arman (con su nombre)', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.move(20, 20);
+    await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    await expect(page.locator('[data-rubros]')).toHaveClass(/is-dots/);
+  });
+
   test('al volver a mitad de página, los rubros se arman igual', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));
@@ -109,6 +128,14 @@ test.describe('Trabajos', () => {
       await expect(page.locator('.pin-spacer')).toHaveCount(0);
       await expect(page.locator('[data-rubros]')).not.toHaveClass(/is-dots/);
       await expect(page.locator('[data-rubro] img').first()).toBeVisible();
+    });
+
+    test('un rubro sin foto muestra su nombre en el recuadro de la foto', async ({ page }) => {
+      await page.goto('/');
+      const toallas = page.locator('[data-rubro]', { has: page.getByRole('heading', { name: 'Toallas', exact: true }) });
+      await toallas.scrollIntoViewIfNeeded();
+      await expect(toallas.locator('[data-sin-foto]')).toBeVisible();
+      await expect(toallas.locator('img')).toHaveCount(0);
     });
   });
 

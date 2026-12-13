@@ -38,6 +38,8 @@ export const siteSchema = z.object({
   // Google Analytics 4 ("G-…") y el código de verificación de Search Console. Vacíos = apagados.
   analyticsId: z.union([z.literal(''), z.string().regex(/^G-[A-Z0-9]+$/, 'el código de Analytics empieza con G-')]).default(''),
   googleSiteVerification: z.string().default(''),
+  // Usuario de Instagram, sin @ (ej. "unicum.ar"). Vacío = el footer no muestra Instagram.
+  instagram: z.union([z.literal(''), z.string().regex(/^[A-Za-z0-9._]{1,30}$/, 'solo el usuario, sin @ ni link')]).default(''),
 });
 
 export type Options = z.output<typeof optionsSchema>;

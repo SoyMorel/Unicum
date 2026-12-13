@@ -12,17 +12,20 @@ import site from '../../data/site.json';
 
 interface Props { text: TrabajosPage['rubros']; rubros: Rubro[]; colors: string[] }
 const { text, rubros, colors } = Astro.props;
-const fotos = rubros.map((r) => mediaImage(r.media));
+// Un rubro puede no tener foto todavía (toallas, sábanas): ahí las partículas arman su nombre y la lista muestra el
+// nombre en el recuadro de la foto.
+const fotos = rubros.map((r) => (r.media ? mediaImage(r.media) : null));
 // Versión chica que leen las partículas para armar la foto con puntos, y la foto real que aparece debajo.
-const dots = await Promise.all(fotos.map(async (s) => (await getImage({ src: s, width: 320, format: 'webp', quality: 85 })).src));
-const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s, width: 760, format: 'webp', quality: 80 })).src));
+const dots = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ src: s, width: 320, format: 'webp', quality: 85 })).src : null)));
+const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ src: s, width: 760, format: 'webp', quality: 80 })).src : null)));
 ---
-<section class="rb" data-rubros data-dots={JSON.stringify(dots)} data-colors={JSON.stringify(colors)} aria-labelledby="rb-title">
+<section class="rb" data-rubros data-count={rubros.length} data-dots={JSON.stringify(dots)} data-colors={JSON.stringify(colors)} aria-labelledby="rb-title">
   <!-- Antes de pintar: si hay movimiento y 3D, la sección arranca en su forma de partículas (así no se bajan las fotos
        de la lista común ni salta nada al cargar). Solo se pregunta si el navegador conoce el 3D: crear uno de prueba
-       es caro y frena la carga; el de verdad se arma después (si falla, vuelve la lista común). -->
+       es caro y frena la carga; el de verdad se arma después (si falla, vuelve la lista común).
+       Con un solo rubro no hay a dónde viajar: queda la lista común. -->
   <script is:inline>
-    (function (s) { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGLRenderingContext' in window) s.classList.add('is-dots'); })(document.currentScript.parentElement);
+    (function (s) { if (+s.dataset.count > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGLRenderingContext' in window) s.classList.add('is-dots'); })(document.currentScript.parentElement);
   </script>
   <div class="rb__canvas" data-dots-canvas aria-hidden="true"></div>
   <div class="rb__copy">
@@ -33,7 +36,11 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
     <div class="rb__list">
       {rubros.map((r, i) => (
         <article class={`rb-item${i === 0 ? ' is-on' : ''}`} data-rubro>
-          <div class="rb-item__media"><Image src={fotos[i]} alt={r.media.alt} widths={[360, 720]} sizes="(max-width: 700px) 80vw, 360px" /></div>
+          <div class="rb-item__media">
+            {fotos[i] && r.media
+              ? <Image src={fotos[i]} alt={r.media.alt} widths={[360, 720]} sizes="(max-width: 700px) 80vw, 360px" />
+              : <span class="rb-item__word" data-sin-foto aria-hidden="true">{r.nombre}</span>}
+          </div>
           <span class="rb-item__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <h3 class="rb-item__name">{r.nombre}</h3>
           <p class="rb-item__text">{r.texto}</p>
@@ -47,7 +54,7 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
   </div>
   <div class="rb__frame" data-dots-frame aria-hidden="true">
     {/* Las fotos reales se piden recién cuando se arman las partículas (data-src → src). */}
-    {reales.map((src) => <img class="rb__real" data-src={src} alt="" decoding="async" width="608" height="760" data-dots-real />)}
+    {reales.map((src, i) => src && <img class="rb__real" data-src={src} alt="" decoding="async" width="608" height="760" data-dots-real={i} />)}
   </div>
 </section>
 
@@ -61,6 +68,10 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
   .rb-item { display: grid; gap: 8px; align-content: start; }
   .rb-item__media { aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); }
   .rb-item__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* Sin foto: el nombre grande sobre el degradé de la marca, en el mismo recuadro. */
+  .rb-item__word { display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; text-align: center;
+    font-family: var(--font-display); font-size: clamp(2.4rem, 7vw, 3.4rem); letter-spacing: .1em; text-transform: uppercase; line-height: 1;
+    background: radial-gradient(120% 90% at 30% 20%, rgba(124, 58, 237, .55), transparent 60%), radial-gradient(90% 80% at 80% 90%, rgba(255, 0, 102, .35), transparent 60%), #0c0618; }
   .rb-item__num { font-family: var(--font-display); color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, .75); font-size: 2.6rem; line-height: 1; margin-top: 6px; }
   .rb-item__name { font-size: 1.9rem; letter-spacing: .14em; line-height: 1; text-transform: uppercase; }
   .rb-item__text { font-family: var(--font-serif); font-size: 1rem; color: rgba(255, 255, 255, .82); max-width: 34ch; }
@@ -116,11 +127,14 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
   const sec = document.querySelector<HTMLElement>('[data-rubros]');
 
   // "is-dots" lo puso el script en línea de arriba (movimiento + 3D disponibles).
-  if (sec?.classList.contains('is-dots') && !prefersReducedMotion()) {
+  if (sec?.classList.contains('is-dots') && !prefersReducedMotion() && Number(sec.dataset.count) > 1) {
     const lenis = initSmoothScroll();
     const items = [...sec.querySelectorAll<HTMLElement>('[data-rubro]')];
     const steps = [...sec.querySelectorAll<HTMLElement>('[data-rubro-step]')];
-    const reals = [...sec.querySelectorAll<HTMLElement>('[data-dots-real]')];
+    // Fotos reales por número de rubro (los rubros sin foto no tienen: quedan huecos en la lista).
+    const reals: HTMLElement[] = [];
+    sec.querySelectorAll<HTMLElement>('[data-dots-real]').forEach((el) => { reals[Number(el.dataset.dotsReal)] = el; });
+    const nombres = items.map((el) => el.querySelector('h3')?.textContent ?? '');
     const frameEl = sec.querySelector<HTMLElement>('[data-dots-frame]')!;
     const n = items.length;
     let active = 0;
@@ -148,15 +162,21 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
 
     // Lo pesado (3D + fotos chicas) se arma recién cuando la persona empieza a moverse: la carga queda liviana.
     startOnEngage(() => {
-      import('../../lib/motion/photoParticles').then(({ createPhotoParticles }) => createPhotoParticles({
-        onFrame,
-        canvasHost: sec.querySelector('[data-dots-canvas]')!,
-        frame: frameEl,
-        sources: JSON.parse(sec.dataset.dots!),
-        palette: JSON.parse(sec.dataset.colors!),
-        small: matchMedia('(max-width: 900px)').matches,
-        onLost: () => fallback(),
-      })).then((d) => {
+      import('../../lib/motion/photoParticles').then(async ({ createPhotoParticles, wordImage }) => {
+        const palette: string[] = JSON.parse(sec.dataset.colors!);
+        const fotos: (string | null)[] = JSON.parse(sec.dataset.dots!);
+        // Sin foto: una imagen con el nombre del rubro, dibujada acá mismo (no se baja nada).
+        const sources = await Promise.all(fotos.map((s, i) => s ?? wordImage(nombres[i], palette)));
+        return createPhotoParticles({
+          onFrame,
+          canvasHost: sec.querySelector('[data-dots-canvas]')!,
+          frame: frameEl,
+          sources,
+          palette,
+          small: matchMedia('(max-width: 900px)').matches,
+          onLost: () => fallback(),
+        });
+      }).then((d) => {
         // Sin 3D de verdad (placa de video apagada, etc.): vuelve la lista común.
         if (!d) return fallback();
         dots = d;
@@ -173,12 +193,13 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
       }).catch(fallback); // si la conexión falla al bajar el 3D: la lista común, no una sección vacía
     });
 
-    addEventListener('pointermove', (e) => {
+    // La lupa sigue al mouse solo dentro de la sección (antes escuchaba toda la página, aunque no se viera).
+    sec.addEventListener('pointermove', (e) => {
       const r = frameEl.getBoundingClientRect();
       frameEl.style.setProperty('--mx', `${e.clientX - r.left}px`);
       frameEl.style.setProperty('--my', `${e.clientY - r.top}px`);
     }, { passive: true });
-    document.addEventListener('pointerleave', () => { frameEl.style.removeProperty('--mx'); frameEl.style.removeProperty('--my'); });
+    sec.addEventListener('pointerleave', () => { frameEl.style.removeProperty('--mx'); frameEl.style.removeProperty('--my'); });
 
     const setActive = (now: number) => {
       if (now === active) return;
@@ -223,10 +244,11 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
       trigger: sec, start: 'top top', end: () => '+=' + innerHeight * STEP * (n - 1), pin: true, invalidateOnRefresh: true,
       // Al entrar (bajando o volviendo desde abajo) se frena la inercia en el primer o el último rubro.
       // Si se llegó con el teclado, al rubro que tiene el foco (si no, la entrada lo devolvía al primero).
-      onEnter: () => goTo(focused ?? 0),
-      onEnterBack: () => goTo(focused ?? n - 1),
+      // Si la página pasó de largo de un salto (tecla Fin o Inicio, un link a otra sección), no se la frena.
+      onEnter: (self) => { if (self.progress < 1) goTo(focused ?? 0); },
+      onEnterBack: (self) => { if (self.progress > 0) goTo(focused ?? n - 1); },
       onUpdate: (self) => {
-        if (travelling || !lenis) return;
+        if (travelling || !lenis || !self.isActive) return;
         const d = self.progress * (n - 1) - active;
         clearTimeout(idle);
         if (Math.abs(d) > 0.06 && performance.now() > restAt) {

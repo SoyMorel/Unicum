@@ -26,8 +26,35 @@ function errorOf(fn: () => unknown): string {
 }
 
 describe('datos de la página Trabajos', () => {
-  it('los 6 rubros reales cargan en orden', () => {
-    expect(getTrabajos().rubros.map((r) => r.slug)).toEqual(['remeras', 'gorras', 'chombas', 'empresas', 'almohadones', 'banderas']);
+  it('los 10 rubros reales cargan en orden', () => {
+    expect(getTrabajos().rubros.map((r) => r.slug)).toEqual([
+      'remeras', 'buzos', 'camperas', 'musculosas', 'shorts', 'pantalones', 'almohadones', 'banderas', 'toallas', 'sabanas',
+    ]);
+  });
+
+  // Toallas y sábanas todavía no tienen foto: el rubro se muestra igual (con su nombre en lugar de la foto).
+  it('un rubro sin foto es válido', () => {
+    const raw = base();
+    raw.rubros[0].data = { slug: 'toallas', nombre: 'Toallas', texto: 't', orden: 2 };
+    expect(parseTrabajos(raw).rubros.map((r) => r.media)).toEqual([expect.anything(), undefined]);
+  });
+
+  // Antes un campo mal escrito ("texo", "medai") se ignoraba sin aviso y el dato no aparecía en la página.
+  it('un campo mal escrito frena la validación y dice cuál es', () => {
+    const raw = base();
+    raw.rubros[0].data = { ...(raw.rubros[0].data as object), medai: foto('x.jpg') };
+    raw.destacados[0].data = { ...(raw.destacados[0].data as object), clinete: 'Club' };
+    const message = errorOf(() => parseTrabajos(raw));
+    expect(message).toContain('rubros/gorras.json');
+    expect(message).toContain('medai');
+    expect(message).toContain('destacados/uno.json');
+    expect(message).toContain('clinete');
+  });
+
+  it('un texto de la página mal escrito también frena la validación', () => {
+    const raw = base();
+    raw.page = { ...(raw.page as object), apretura: {} };
+    expect(errorOf(() => parseTrabajos(raw))).toContain('apretura');
   });
 
   it('ordena rubros y destacados por "orden"', () => {

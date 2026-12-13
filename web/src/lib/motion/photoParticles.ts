@@ -172,6 +172,34 @@ const makeMask = (photo: Float32Array, cols: number, rows: number): string => {
   return c.toDataURL('image/png');
 };
 
+// Para un rubro sin foto: su nombre en letras grandes, pintado con los colores de la marca sobre fondo oscuro
+// (4:5, como las fotos). Las partículas lo leen como a cualquier foto y arman la palabra.
+export async function wordImage(text: string, palette: string[]): Promise<string> {
+  const w = 320, h = 400;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#0c0618';
+  ctx.fillRect(0, 0, w, h);
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
+  try { await document.fonts.load(`200px ${family}`); } catch { /* sin la fuente, la del sistema */ }
+  const words = text.toLocaleUpperCase('es-AR').split(/\s+/).filter(Boolean);
+  let size = 200;
+  ctx.font = `${size}px ${family}`;
+  const widest = Math.max(...words.map((word) => ctx.measureText(word).width), 1);
+  size = Math.min(size * (w * 0.86) / widest, (h * 0.8) / (words.length * 0.92));
+  ctx.font = `${size}px ${family}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const grad = ctx.createLinearGradient(0, h * 0.25, w, h * 0.75);
+  const colors = palette.length ? palette : ['#ffffff'];
+  colors.forEach((col, i) => grad.addColorStop(colors.length === 1 ? 0 : i / (colors.length - 1), col));
+  ctx.fillStyle = grad;
+  const line = size * 0.92;
+  words.forEach((word, i) => ctx.fillText(word, w / 2, h / 2 + (i - (words.length - 1) / 2) * line));
+  return c.toDataURL('image/png');
+}
+
 const load = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();

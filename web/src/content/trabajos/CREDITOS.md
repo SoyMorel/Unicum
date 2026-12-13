@@ -6,9 +6,6 @@ se reemplazan por las fotos reales de UNICUM.
 | Archivo | Foto | Qué es |
 |---|---|---|
 | relleno/remeras.jpg | https://images.unsplash.com/photo-1576871337622-98d48d1cf531 | Remeras negras colgadas |
-| relleno/gorras.jpg | https://images.unsplash.com/photo-1588850561407-ed78c282e89b | Gorra blanca |
-| relleno/chombas.jpg | https://images.unsplash.com/photo-1720514496268-44bb31c03815 | Tres chombas |
-| relleno/empresas.jpg | https://images.unsplash.com/photo-1748111405983-d1b10316eb83 | Equipo posando con la misma camiseta |
 | relleno/almohadones.jpg | https://images.unsplash.com/photo-1538577880403-f9998e75dd06 | Almohadones sobre un sillón |
 | relleno/banderas.jpg | https://images.unsplash.com/photo-1753187075609-f442713e1ba7 | Hinchada con banderas y humo |
 | relleno/show-1.jpg | https://images.unsplash.com/photo-1603910234616-3b5f4a6be2b4 | Público de un show con papelitos violetas |

@@ -32,7 +32,7 @@ type LlmsInput = {
 export function llmsTxt({ site, summary, pages, faq }: LlmsInput): string {
   const out = [`# ${site.brand}`, '', `> ${summary}`, ''];
   out.push(
-    'Marca argentina que estampa prendas y objetos a medida (remeras, buzos, gorras, chombas, almohadones, banderas) para personas y empresas, con estampado DTF.',
+    'Marca argentina que estampa prendas y objetos a medida (remeras, buzos, camperas, musculosas, shorts, pantalones, almohadones, banderas, toallas, sábanas) para personas y empresas, con estampado DTF.',
     `No hay venta online: cada pedido se consulta por WhatsApp (https://wa.me/${site.whatsapp}).`,
     '',
     '## Páginas',
