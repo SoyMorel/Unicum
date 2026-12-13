@@ -859,3 +859,19 @@ dos peleaban (en la compu no pasa porque la rueda del mouse la maneja Lenis).
 teclado en celular, las de celular en compu y similares). Lighthouse celular: Trabajos 88 / 91 / 93 / 94 / 91 / 90,
 Nosotros 99. **No verificado en un celular de verdad:** la sensación del deslizamiento y el impulso real del dedo
 (las pruebas automáticas no lanzan la página con el dedo).
+
+
+## 24. Rubros en celular: foto correcta, deslizar sobre la foto, aviso visible (13/12/2026, solo local)
+
+Segunda prueba del dueño en su celular (captura: "Gorras" mostraba los almohadones; Empresas salía dos veces).
+
+- **Fotos desfasadas:** la tira de rubros heredaba un espacio de 28 px entre rubro y rubro, y la cuenta dividía por el
+  ancho de la pantalla sin sumarlo: cuanto más lejos, más se corría (en el 8 ya mostraba el 9; al final, el último
+  dos veces). Ahora la tira no tiene espacio y el rubro visible se mide (el más cerca del borde), sin cuentas.
+  Prueba: `cada rubro muestra su propia foto, también los últimos` (falló primero).
+- **Deslizar sobre la foto también pasa de rubro** (izquierda = siguiente, derecha = anterior). La foto tiene
+  `touch-action: pan-y`: hacia arriba y abajo la página sigue bajando normal.
+- **"Deslizá para ver más":** sin flecha y más visible: pastilla blanca con un punto magenta, que se mueve un poquito
+  de costado (indica el gesto) hasta la primera vez que la persona desliza. Sin movimiento con "reducir movimiento".
+
+`npm test` 62/62 · `npm run test:e2e` 197/197 (35 salteadas). No verificado en un celular de verdad todavía.

@@ -49,7 +49,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         </article>
       ))}
     </div>
-    <p class="rb__hint" aria-hidden="true">Deslizá para ver más <span>→</span></p>
+    <p class="rb__hint" aria-hidden="true">Deslizá para ver más</p>
     <ol class="rb__steps" aria-hidden="true">
       {rubros.map((r, i) => <li class={i === 0 ? 'is-on' : ''} data-rubro-step>{r.nombre}</li>)}
     </ol>
@@ -125,14 +125,24 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
      deslizando de costado, uno por deslizamiento (lo hace el navegador: scroll-snap con "stop: always"). */
   .is-dots.is-swipe .rb__list {
     display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-    scrollbar-width: none; margin-inline: calc(-1 * var(--gutter));
+    scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); gap: 0;
   }
   .is-swipe .rb__list::-webkit-scrollbar { display: none; }
   .is-dots.is-swipe .rb-item {
     flex: 0 0 100%; grid-area: auto; scroll-snap-align: start; scroll-snap-stop: always; padding-inline: var(--gutter);
     opacity: 1; transform: none; filter: none; pointer-events: auto; transition: none;
   }
-  .is-dots.is-swipe .rb__hint { display: block; font-size: .8rem; letter-spacing: .12em; color: rgba(255, 255, 255, .6); }
+  /* Aviso bien visible: pastilla blanca que se mueve un poquito hacia el costado (indica el gesto) hasta que la persona
+     desliza por primera vez. */
+  .is-dots.is-swipe .rb__hint { display: inline-flex; justify-self: start; align-items: center; gap: 10px;
+    padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12);
+    color: #fff; font-weight: 600; font-size: .9rem; letter-spacing: .06em; animation: rb-nudge 2.4s ease-in-out infinite; }
+  .is-dots.is-swipe .rb__hint::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #ff0066; box-shadow: 0 0 10px #ff0066; }
+  .is-swipe.has-swiped .rb__hint { animation: none; }
+  @keyframes rb-nudge { 0%, 55%, 100% { transform: none; } 70% { transform: translateX(-8px); } 85% { transform: translateX(2px); } }
+  @media (prefers-reduced-motion: reduce) { .is-dots.is-swipe .rb__hint { animation: none; } }
+  /* La foto también se desliza con el dedo (de costado); hacia arriba y abajo la página baja normal. */
+  .is-dots.is-swipe .rb__frame { touch-action: pan-y; }
   /* Los nombres, en un solo renglón que se desliza y sigue al rubro que se ve (13 nombres en varios renglones no
      entraban en la pantalla). */
   .is-dots.is-swipe .rb__steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
@@ -276,16 +286,35 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     if (swipe) {
       // Táctil: el rubro que se ve es el que quedó centrado en la tira; tocar un nombre de la lista lleva a ese rubro.
       const list = sec.querySelector<HTMLElement>('.rb__list')!;
+      // El rubro que se ve es el que tiene el borde izquierdo más cerca del de la tira (se mide cada uno, así nada se
+      // desfasa aunque cambien los márgenes).
+      const visible = () => {
+        const left = list.getBoundingClientRect().left;
+        let best = 0, dist = Infinity;
+        items.forEach((el, i) => { const d = Math.abs(el.getBoundingClientRect().left - left); if (d < dist) { dist = d; best = i; } });
+        return best;
+      };
+      const show = (i: number) => {
+        const el = items[Math.max(0, Math.min(n - 1, i))];
+        list.scrollTo({ left: list.scrollLeft + el.getBoundingClientRect().left - list.getBoundingClientRect().left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      };
       let raf = 0;
       list.addEventListener('scroll', () => {
+        sec.classList.add('has-swiped');
         cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const i = Math.max(0, Math.min(n - 1, Math.round(list.scrollLeft / list.clientWidth)));
-          if (i !== active) morphTo(i);
-        });
+        raf = requestAnimationFrame(() => { const i = visible(); if (i !== active) morphTo(i); });
       }, { passive: true });
-      steps.forEach((el, i) => el.addEventListener('click', () =>
-        list.scrollTo({ left: i * list.clientWidth, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })));
+      steps.forEach((el, i) => el.addEventListener('click', () => show(i)));
+      // Deslizar sobre la foto: hacia la izquierda el siguiente, hacia la derecha el anterior.
+      let start: { id: number; x: number; y: number } | null = null;
+      frameEl.addEventListener('pointerdown', (e) => { start = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+      frameEl.addEventListener('pointercancel', () => { start = null; });
+      frameEl.addEventListener('pointerup', (e) => {
+        if (!start || start.id !== e.pointerId) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        start = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) show(active + (dx < 0 ? 1 : -1));
+      });
     } else {
       // Teclas Fin/Inicio: Chrome lleva la página de a poco, así que pasa por los rubros; durante ese viaje la sección
       // no frena nada (si no, atrapaba la página y la devolvía al primer rubro).

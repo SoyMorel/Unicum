@@ -184,6 +184,49 @@ test.describe('Trabajos', () => {
       await expect(ultimo).toBeInViewport();
     });
 
+    // Prueba del dueño (bitácora 24): entre rubro y rubro había un espacio que la cuenta no sumaba; cuanto más lejos,
+    // más se corría (en Gorras se veían los almohadones y Empresas salía dos veces).
+    test('cada rubro muestra su propia foto, también los últimos', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      const sec = page.locator('[data-rubros]');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const list = sec.locator('.rb__list');
+      for (const i of [7, 11, rubros.length - 2, rubros.length - 1]) {
+        await list.evaluate((el, n) => {
+          const item = el.querySelectorAll<HTMLElement>('[data-rubro]')[n];
+          el.scrollLeft += item.getBoundingClientRect().left - el.getBoundingClientRect().left;
+        }, i);
+        await expect(sec.locator('[data-rubro-step]').nth(i)).toHaveClass(/is-on/);
+        await expect(sec.locator('[data-rubro]').nth(i)).toHaveClass(/is-on/);
+      }
+    });
+
+    test('deslizar sobre la foto también pasa de rubro', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      const sec = page.locator('[data-rubros]');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const frame = page.locator('[data-dots-frame]');
+      const swipe = async (from: number, to: number) => {
+        await frame.dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: from, clientY: 200, bubbles: true });
+        await frame.dispatchEvent('pointerup', { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: to, clientY: 205, bubbles: true });
+      };
+      await swipe(300, 80); // hacia la izquierda: el siguiente
+      await expect(sec.locator('[data-rubro]').nth(1)).toHaveClass(/is-on/);
+      await swipe(300, 80);
+      await expect(sec.locator('[data-rubro]').nth(2)).toHaveClass(/is-on/);
+      await swipe(80, 300); // hacia la derecha: el anterior
+      await expect(sec.locator('[data-rubro]').nth(1)).toHaveClass(/is-on/);
+      expect(await frame.evaluate((el) => getComputedStyle(el).touchAction)).toBe('pan-y');
+    });
+
+    test('"Deslizá para ver más" se ve bien y sin flecha', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      const hint = page.locator('[data-rubros] .rb__hint');
+      await expect(hint).toBeVisible();
+      await expect(hint).toHaveText('Deslizá para ver más');
+      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+    });
+
     test('sin lupa: el dedo no abre agujeros en la foto', async ({ page }) => {
       await page.goto('/');
       await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));
