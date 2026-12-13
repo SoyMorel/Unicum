@@ -1,0 +1,11 @@
+{
+  "slug": "gorras",
+  "nombre": "Gorras",
+  "texto": "Logo al frente, detalle al costado o bordado: gorras que se usan todos los días.",
+  "media": {
+    "type": "image",
+    "src": "relleno/gorras.jpg",
+    "alt": "Gorra blanca con visera curva"
+  },
+  "orden": 8
+}

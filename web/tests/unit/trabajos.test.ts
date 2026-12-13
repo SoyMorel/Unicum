@@ -26,9 +26,10 @@ function errorOf(fn: () => unknown): string {
 }
 
 describe('datos de la página Trabajos', () => {
-  it('los 10 rubros reales cargan en orden', () => {
+  it('los 13 rubros reales cargan en orden', () => {
     expect(getTrabajos().rubros.map((r) => r.slug)).toEqual([
-      'remeras', 'buzos', 'camperas', 'musculosas', 'shorts', 'pantalones', 'almohadones', 'banderas', 'toallas', 'sabanas',
+      'remeras', 'buzos', 'camperas', 'musculosas', 'chombas', 'shorts', 'pantalones', 'gorras',
+      'almohadones', 'banderas', 'toallas', 'sabanas', 'empresas',
     ]);
   });
 

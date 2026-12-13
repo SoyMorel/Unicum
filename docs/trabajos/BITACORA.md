@@ -824,3 +824,10 @@ Preguntas 94, Destacados 95, Personalizá 97.
 
 **Pendiente:** textos definitivos, fotos reales (ojo: al cargar las fotos de los rubros, medir Trabajos de nuevo),
 usuario de Instagram, probar en un celular de verdad.
+
+
+**Corrección (mismo día):** el dueño aclaró que Gorras, Chombas y Empresas también se hacen: vuelven, con sus fotos
+de relleno. Quedan 13 rubros, en este orden: Remeras, Buzos, Camperas, Musculosas, Chombas, Shorts, Pantalones,
+Gorras, Almohadones, Banderas, Toallas, Sábanas y Empresas. También se corrigió un error de tipos en
+`tests/unit/seo.test.ts` (faltaba el campo `instagram`): el "0 errores" de arriba no era cierto, ahora sí.
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 185/185.
