@@ -135,14 +135,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .story__dot[aria-current="step"] { min-height: 40px; }
   .story__dot[aria-current="step"]::after { height: 32px; background: linear-gradient(180deg, #c9a4ff, #973bed); border-color: transparent; }
-  .story__dot:hover::after { border-color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .story__dot:hover::after { border-color: #fff; } }
   .story__dot:focus-visible { outline: 2px solid #b66fff; outline-offset: 2px; border-radius: 8px; }
   .story__dot-label {
     position: absolute; right: 24px; top: 50%; transform: translate(6px, -50%); white-space: nowrap;
     font-family: var(--font-display); letter-spacing: 0.2em; font-size: 0.85rem; color: #fff;
     opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
   }
-  .story__dot:hover .story__dot-label, .story__dot:focus-visible .story__dot-label { opacity: 1; transform: translate(0, -50%); }
+  @media (hover: hover) and (pointer: fine) { .story__dot:hover .story__dot-label { opacity: 1; transform: translate(0, -50%); } }
+  .story__dot:focus-visible .story__dot-label { opacity: 1; transform: translate(0, -50%); }
 
   @media (max-width: 900px) {
     .story__rail { right: 4px; gap: 2px; }

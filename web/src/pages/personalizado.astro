@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollStory from '../components/story/ScrollStory.astro';
-import Particles from '../components/story/Particles';
 import CustomBuilder from '../components/custom/CustomBuilder';
 import content from '../data/pages/personalizado.json';
 import { getCatalog } from '../lib/catalog';
@@ -13,11 +12,9 @@ const catalog = getCatalog();
 const builderTitle = titleParts(content.builder.title);
 const builderLabel = plainTitle(content.builder.title);
 ---
-<BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días.">
-  <!-- Fondo de partículas de toda la página: sigue detrás del armador sin cortes. -->
-  <div class="custom__particles" data-page-particles aria-hidden="true">
-    <Particles client:only="react" colors={content.particles.colors} />
-  </div>
+<BaseLayout title="Personalizá" description="Diseños personalizados UNICUM: traenos tu idea, elegí prenda, color, talle y estampa, y te lo hacemos en 7 días." preloader="compu">
+  <!-- Fondo de partículas de toda la página: sigue detrás del armador sin cortes. Se arma con el script de abajo. -->
+  <div class="custom__particles" data-page-particles data-colors={JSON.stringify(content.particles.colors)} aria-hidden="true"></div>
   <main class="custom">
     <ScrollStory
       intro={content.intro}
@@ -75,3 +72,22 @@ const builderLabel = plainTitle(content.builder.title);
     .custom__title { margin-right: 0; }
   }
 </style>
+
+<script>
+  // Fondo de partículas 3D, sin React (particlesSky.ts). En compu se arma enseguida y la pantalla de carga lo espera.
+  // En celular no hay pantalla de carga y se arma recién cuando la persona se mueve: armarlo al abrir costaba
+  // ~0,45 s de trabajo y bajaba la velocidad a 86 (bitácora 21). Se puede armar tarde: lee el paso actual de la historia.
+  import { startOnEngage } from '../lib/motion/setup';
+
+  const host = document.querySelector<HTMLElement>('[data-page-particles]');
+  if (host) {
+    const mount = () => import('../components/story/particlesSky').then(({ mountParticles }) => {
+      const box = document.createElement('div');
+      box.className = 'particles';
+      host.appendChild(box);
+      mountParticles(box, JSON.parse(host.dataset.colors!));
+    });
+    if (window.matchMedia('(min-width: 901px)').matches) mount();
+    else startOnEngage(mount);
+  }
+</script>

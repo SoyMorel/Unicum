@@ -101,3 +101,35 @@ test.describe('sin JavaScript', () => {
     await expect(items(page).first().getByText(answered[0].answer)).toBeVisible();
   });
 });
+
+// Velocidad en celular (bitácora 21): sin pantalla de carga en celular (en compu sigue), y el "?" gigante
+// se mueve sin cambiar su brillo en cada cuadro (cambiarlo obligaba a redibujarlo entero todo el tiempo).
+test('en celular abre sin pantalla de carga y el "?" solo se mueve (no cambia el brillo)', async ({ browser, isMobile }, info) => {
+  const context = await browser.newContext({ ...info.project.use });
+  const page = await context.newPage();
+  await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+  await page.goto('/preguntas-frecuentes');
+  expect(await page.locator('#preloader').isVisible()).toBe(isMobile ? false : true);
+  const animado = await page.evaluate(() => document.querySelector('.faq__mark')!.getAnimations()
+    .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))));
+  expect(animado).not.toContain('filter');
+  // En celular, además, sin el resplandor (un drop-shadow de 50px sobre un "?" enorme costaba hasta 1,2 s de dibujo).
+  const filtro = await page.locator('.faq__mark').evaluate((e) => getComputedStyle(e).filter);
+  if (isMobile) expect(filtro).toBe('none');
+  else expect(filtro).toContain('drop-shadow');
+  // Y sin vidrio esmerilado en celular: el "?" se mueve debajo y obligaba a volver a desenfocar cada cuadro.
+  const vidrio = await page.locator('[data-faq-item]').first().evaluate((e) => getComputedStyle(e).backdropFilter);
+  if (isMobile) expect(vidrio).toBe('none');
+  else expect(vidrio).toContain('blur');
+  await context.close();
+});
+
+// La portada es lo primero que se ve: entra sola con CSS (sin esperar al script de entrada ni usar desenfoque),
+// así el "?" se dibuja apenas abre la página (antes a veces tardaba 3-4 s en celular, bitácora 21).
+test('la portada entra sola, sin esperar al script de entrada', async ({ page }) => {
+  await page.goto('/preguntas-frecuentes');
+  const head = page.locator('.faq__head');
+  expect(await head.getAttribute('data-reveal')).toBeNull();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
+  expect(await head.evaluate((e) => getComputedStyle(e).filter)).toBe('none');
+});

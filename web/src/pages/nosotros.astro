@@ -115,7 +115,7 @@ const words = (title: string) => titleParts(title);
     border-radius: var(--radius-pill); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; font-weight: 700;
     transition: border-color 0.3s ease, background 0.3s ease;
   }
-  .about__btn--ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
+  @media (hover: hover) and (pointer: fine) { .about__btn--ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); } }
 
   @media (max-width: 900px) {
     .about { --pad: var(--gutter); }

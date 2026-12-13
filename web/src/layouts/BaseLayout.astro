@@ -39,10 +39,10 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <html lang="es-AR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#050505" />
+    <meta name="theme-color" content="#0c0618" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -91,6 +91,9 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <WhatsAppFloat />
     <script>
       import '../scripts/reveal';
+      import { trackWhatsappLinks } from '../lib/analytics';
+      // Cuenta en Analytics cada toque a un link de WhatsApp (desde qué página, qué botón y qué sección).
+      trackWhatsappLinks();
     </script>
   </body>
 </html>

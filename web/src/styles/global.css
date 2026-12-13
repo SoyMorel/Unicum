@@ -2,6 +2,23 @@
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+
+/* ---------- Celular (bitácora 21, skill mobile-native) ---------- */
+/* Sin el destello gris que pinta el navegador al tocar: cada botón tiene su propia respuesta (:active, abajo). */
+html { -webkit-tap-highlight-color: transparent; }
+/* Los toques responden enseguida: el navegador no espera a ver si es un doble toque para hacer zoom. */
+a, button, label, summary, [role="button"] { touch-action: manipulation; }
+/* Mantener apretado un botón no selecciona su texto (el texto de la página sí se puede seleccionar y copiar). */
+button, summary, [role="button"], .glow-btn { -webkit-user-select: none; user-select: none; }
+/* Con menos de 16px, el iPhone hace zoom al escribir en un campo y no vuelve solo. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em); }
+}
+/* Respuesta al apretar (en el celular no hay :hover): se hunde apenas, como un botón de verdad. */
+@media (prefers-reduced-motion: no-preference) {
+  .glow-btn:active:not(:disabled), .ci__btn:active, .ds__cta:active, .dc__cta:active, .trabajos__more a:active,
+  .about__btn:active, .nf__btn:active, .wa:active, .chip:active, .faq__chip:active { transform: scale(0.97); }
+}
 body {
   min-height: 100vh;
   font-family: var(--font-body);

@@ -23,3 +23,12 @@ for (const path of ['/', '/destacados', '/personalizado', '/nosotros', '/pregunt
     expect(text).not.toMatch(/carrito/i);
   });
 }
+
+// Vidrio esmerilado (bitácora 21): en compu el menú lo tiene (antes el build se lo sacaba a Chrome).
+// En celular el menú es casi opaco, así que el desenfoque no se ve y solo costaría trabajo en cada cuadro del scroll.
+test('el menú tiene vidrio esmerilado en compu y no lo gasta en celular', async ({ page, isMobile }) => {
+  await page.goto('/nosotros');
+  const vidrio = await page.locator('nav.nav, .nav').first().evaluate((e) => getComputedStyle(e).backdropFilter);
+  if (isMobile) expect(vidrio).toBe('none');
+  else expect(vidrio).toContain('blur');
+});

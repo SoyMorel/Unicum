@@ -47,7 +47,7 @@ const { text, numero, flip } = Astro.props;
   .dc__para span { color: #ff4d94; margin-right: .4em; }
   .dc__text { font-family: var(--font-serif); font-size: clamp(1rem, 1.4vw, 1.15rem); color: rgba(255, 255, 255, .85); max-width: 38ch; }
   .dc__cta { margin-top: 8px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 16px 30px; border-radius: 999px; transition: transform .2s ease; }
-  .dc__cta:hover { transform: translateY(-2px); }
+  @media (hover: hover) and (pointer: fine) { .dc__cta:hover { transform: translateY(-2px); } }
   .dc__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   @media (max-width: 900px) {

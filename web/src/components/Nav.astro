@@ -55,7 +55,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     border: 1px solid var(--border);
     border-radius: 32px;
     backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
     overflow: hidden;
     transition: width 0.35s ease, padding 0.35s ease;
@@ -82,7 +81,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     background: linear-gradient(90deg, rgba(0, 34, 255, 0.18), rgba(0, 34, 255, 0.08));
     box-shadow: var(--accent-glow);
   }
-  .nav__link:hover { transform: translateX(8px); }
+  @media (hover: hover) and (pointer: fine) { .nav__link:hover { transform: translateX(8px); } }
   .nav__icon { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; }
   .nav__label {
     margin-left: 12px; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
@@ -94,15 +93,20 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     .nav, .nav:hover, .nav:focus-within {
       top: 0; left: 0; transform: none; width: 100%;
       padding: 10px 76px 10px var(--gutter);
+      /* iPhone con isla o muesca: el menú no queda debajo (viewport-fit=cover en BaseLayout). */
+      padding-top: calc(10px + env(safe-area-inset-top, 0px));
+      padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
       flex-direction: row; align-items: center; gap: 12px;
       border-radius: 0; border-width: 0 0 1px; box-shadow: none; transition: none;
       /* Más sólida: el contenido que pasa por detrás no se mezcla con los íconos. */
       background: rgba(12, 6, 24, 0.95);
+      /* Casi opaca, así que el desenfoque no se vería: se apaga para no gastar trabajo en cada cuadro del scroll. */
+      backdrop-filter: none;
     }
     .nav__logo { display: none; }
     .nav__menu { flex-direction: row; gap: 6px; }
     .nav__link { min-height: 44px; padding: 7px; }
-    .nav__link:hover { transform: none; }
+    @media (hover: hover) and (pointer: fine) { .nav__link:hover { transform: none; } }
     .nav__label, .nav:hover .nav__label, .nav:focus-within .nav__label { display: none; }
   }
 </style>

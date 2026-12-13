@@ -25,7 +25,7 @@
   opacity: 0.45; pointer-events: none;
 }
 .glow-btn span { position: relative; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
-.glow-btn:hover:not(:disabled) { transform: translateY(-4px); }
+@media (hover: hover) and (pointer: fine) { .glow-btn:hover:not(:disabled) { transform: translateY(-4px); } }
 .glow-btn:hover:not(:disabled)::before, .glow-btn:focus-visible::before { opacity: 1; }
 .glow-btn:disabled { background: rgba(255, 255, 255, 0.12); box-shadow: none; cursor: not-allowed; }
 .glow-btn:disabled::after { display: none; }

@@ -20,9 +20,9 @@ const usedCategories = faq.categories.filter((c) => items.some((i) => i.category
 const waHref = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} ${content.cta.message}`);
 const accent = (title: string) => titleParts(title);
 ---
-<BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados." jsonLd={jsonLd}>
+<BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados." jsonLd={jsonLd} preloader="compu">
   <main class="page faq">
-    <header class="faq__head" data-reveal>
+    <header class="faq__head">
       <span class="faq__mark" aria-hidden="true">?</span>
       <p class="story__kicker">{content.intro.kicker}</p>
       <h1 class="faq__title">
@@ -84,6 +84,12 @@ const accent = (title: string) => titleParts(title);
 
   /* ---------- Portada: un signo de pregunta gigante con el degradé de la marca, flotando detrás del título ---------- */
   .faq__head { position: relative; display: grid; justify-items: center; gap: 14px; text-align: center; padding: 6vh 0 9vh; }
+  /* Entra sola con CSS apenas se dibuja la página (solo opacidad y movimiento): es lo primero que se ve y no
+     conviene que espere al script de entrada ni que use desenfoque sobre el "?" gigante (bitácora 21). */
+  .faq__head > :not(.faq__mark) { animation: faq-in 0.8s var(--ease-out) both; }
+  .faq__head > :nth-child(3) { animation-delay: 0.08s; }
+  .faq__head > :nth-child(4) { animation-delay: 0.16s; }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(24px); } }
   .faq__head .story__kicker { margin-right: -0.3em; } /* descuenta el hueco del espaciado entre letras */
   .faq__mark {
     position: absolute; left: 50%; top: 50%; z-index: -1;
@@ -97,7 +103,8 @@ const accent = (title: string) => titleParts(title);
     pointer-events: none; user-select: none;
   }
   @keyframes faq-float {
-    50% { transform: translate(-50%, -60%) rotate(4deg); filter: drop-shadow(0 0 80px rgba(0, 124, 255, 0.55)); }
+    /* Solo transform: cambiar el brillo (filter) en cada cuadro obligaba a redibujar el "?" entero (bitácora 21). */
+    50% { transform: translate(-50%, -60%) rotate(4deg); }
   }
   .faq__title {
     font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 8vw, 7rem);
@@ -119,7 +126,7 @@ const accent = (title: string) => titleParts(title);
   .faq__search {
     display: flex; align-items: center; gap: 12px; padding: 0 20px; min-height: 58px;
     border-radius: var(--radius-pill); border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(16px);
     color: var(--color-muted); transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
   .faq__search:focus-within { border-color: #973bed; box-shadow: 0 0 0 4px rgba(151, 59, 237, 0.2); color: #fff; }
@@ -135,7 +142,7 @@ const accent = (title: string) => titleParts(title);
     font: 500 0.92rem var(--font-body); cursor: pointer;
     transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
-  .faq__chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+  @media (hover: hover) and (pointer: fine) { .faq__chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); } }
   .faq__chip[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, #973bed, #007cff); }
 
   .faq__empty { display: grid; justify-items: center; gap: 16px; padding: 36px 0; text-align: center; font-family: var(--font-serif); color: var(--color-muted); }
@@ -151,7 +158,7 @@ const accent = (title: string) => titleParts(title);
       radial-gradient(circle at 15% 0%, rgba(151, 59, 237, 0.35), transparent 55%),
       radial-gradient(circle at 85% 100%, rgba(0, 124, 255, 0.28), transparent 55%),
       rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
     box-shadow: var(--shadow-card);
   }
   .faq__cta-title { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: 0.1em; margin-right: -0.1em; line-height: 1; }
@@ -160,6 +167,13 @@ const accent = (title: string) => titleParts(title);
   @media (max-width: 900px) {
     .faq { padding: 110px var(--gutter) 64px; }
     .faq__head { padding: 3vh 0 7vh; }
+    /* Sin resplandor en celular: dibujar un drop-shadow de 50px sobre un "?" tan grande costaba hasta 1,2 s (bitácora 21). */
+    .faq__mark { filter: none; }
+    /* Sin vidrio esmerilado en celular: el "?" se mueve debajo y cada cuadro obligaba a volver a desenfocar
+       todo lo que tiene encima. El fondo de las tarjetas queda apenas más opaco y se ve igual (bitácora 21). */
+    .faq__search, .faq__cta, .faq :global(.faq-item) { backdrop-filter: none; }
+    .faq__search { background: rgba(22, 16, 34, 0.82); }
+    .faq :global(.faq-item) { background-color: rgba(18, 12, 28, 0.72); }
   }
   @media (prefers-reduced-motion: reduce) {
     .faq__mark { animation: none; }

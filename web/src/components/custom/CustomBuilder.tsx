@@ -3,6 +3,7 @@ import site from '../../data/site.json';
 import { buildCustomDesign, customizableGarments, MAX_NOTES } from '../../lib/custom';
 import { buildCustomMessage } from '../../lib/order/customMessage';
 import { whatsappUrl } from '../../lib/order/whatsapp';
+import { trackWhatsapp } from '../../lib/analytics';
 import { resolveVersions, versionSizes } from '../../lib/versions';
 import type { Options } from '../../lib/schema';
 import { glowHandlers } from '../../lib/ui/glow';
@@ -70,6 +71,7 @@ export default function CustomBuilder({ options }: Props) {
   function send() {
     if (!design) return;
     window.open(whatsappUrl(site.whatsapp, buildCustomMessage(design, options, site.whatsappGreeting)), '_blank', 'noopener');
+    trackWhatsapp({ boton: 'Quiero mi diseño', seccion: 'armador', prenda: garment.id });
   }
 
   return (

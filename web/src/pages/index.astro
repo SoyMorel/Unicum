@@ -44,7 +44,7 @@ const jsonLd = [
   .trabajos__more a { color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border);
     font-weight: 500; transition: border-color .2s ease, transform .2s ease; }
   .trabajos__more a::after { content: ' →'; }
-  .trabajos__more a:hover { border-color: rgba(255, 255, 255, .6); transform: translateY(-2px); }
+  @media (hover: hover) and (pointer: fine) { .trabajos__more a:hover { border-color: rgba(255, 255, 255, .6); transform: translateY(-2px); } }
   .trabajos__more a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { .trabajos__more a { transition: none; } .trabajos__more a:hover { transform: none; } }
 </style>

@@ -6,7 +6,7 @@ import { whatsappUrl } from '../lib/order/whatsapp';
 
 const href = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} Quiero consultar sobre sus prendas.`);
 ---
-<a class="wa" href={href} target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp">
+<a class="wa" href={href} target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp" data-wa-seccion="boton-flotante">
   <Image src={icon} alt="" width={36} height={36} densities={[1, 2, 3]} />
 </a>
 
@@ -19,7 +19,9 @@ const href = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} Quiero consult
     box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
-  .wa:hover { transform: scale(1.08); box-shadow: 0 16px 36px rgba(37, 211, 102, 0.45); }
+  @media (hover: hover) and (pointer: fine) { .wa:hover { transform: scale(1.08); box-shadow: 0 16px 36px rgba(37, 211, 102, 0.45); } }
   .wa img { filter: brightness(0) invert(1); }
   @media (max-width: 900px) { .wa { width: 58px; height: 58px; right: 16px; bottom: 16px; } }
+  /* iPhone: por encima de la barra de inicio y lejos de la muesca en horizontal. */
+  .wa { margin: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0; }
 </style>

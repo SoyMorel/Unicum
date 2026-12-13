@@ -29,6 +29,7 @@ async function scriptBodies(page: Page, path: string) {
   };
   page.on('response', onResponse);
   await page.goto(path);
+  await page.mouse.move(10, 10); // en celular, el cielo se arma recién al primer movimiento
   await page.waitForLoadState('networkidle');
   page.off('response', onResponse);
   return (await Promise.all(bodies)).join('\n');
@@ -112,6 +113,7 @@ test('si el script de animación no carga, los textos igual se ven', async ({ pa
 test('el fondo de partículas se dibuja (WebGL) y no hay video', async ({ page }) => {
   await prepare(page);
   await page.goto('/personalizado');
+  await page.mouse.move(10, 10); // en celular, el cielo se arma recién al primer movimiento
   await expect(page.locator('[data-page-particles] canvas')).toHaveCount(1);
   await expect(page.locator('[data-story] video')).toHaveCount(0);
 });
@@ -362,6 +364,9 @@ test.describe('simetría', () => {
 });
 
 test.describe('carga del fondo', () => {
+  // En compu el fondo se arma enseguida y la pantalla de carga lo espera. En celular, ver el test de abajo.
+  test.beforeEach(({ isMobile }) => { test.skip(isMobile, 'en celular el fondo se arma al primer movimiento'); });
+
   test('en la primera visita el loader espera a que las partículas estén listas', async ({ page }) => {
     // Sin prepare(): es la primera visita de la sesión, así que aparece el loader.
     await page.goto('/personalizado');
@@ -406,6 +411,7 @@ test.describe('fondo robusto', () => {
   test('si el navegador pierde el 3D, las partículas se vuelven a armar solas', async ({ page }) => {
     await prepare(page);
     await page.goto('/personalizado');
+    await page.mouse.move(10, 10); // en celular, el cielo se arma recién al primer movimiento
     const particles = page.locator('[data-page-particles] .particles');
     await expect(particles).toHaveAttribute('data-gl', 'ok', { timeout: 6000 });
     // Simula lo que hace Chrome cuando se queda sin contextos 3D: lo pierde y después lo devuelve.
@@ -420,4 +426,18 @@ test.describe('fondo robusto', () => {
     await expect(particles).toHaveAttribute('data-gl', 'ok', { timeout: 6000 });
     await expect(page.locator('[data-page-particles] canvas')).toHaveCount(1);
   });
+});
+
+// Velocidad en celular: armar el cielo 3D al abrir costaba ~0,45 s de trabajo y bajaba Lighthouse a 86.
+// En celular: sin pantalla de carga y el cielo se arma recién cuando la persona se mueve (como en Trabajos).
+test('en celular, Personalizá abre sin pantalla de carga y arma el cielo al moverse', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'solo celular');
+  await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+  await page.goto('/personalizado');
+  expect(await page.locator('#preloader').isVisible()).toBe(false);
+  await page.waitForTimeout(800);
+  await expect(page.locator('[data-page-particles] canvas')).toHaveCount(0);
+  await page.mouse.wheel(0, 200);
+  await page.evaluate(() => window.scrollBy(0, 200));
+  await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
 });
