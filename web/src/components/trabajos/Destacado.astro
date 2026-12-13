@@ -1,7 +1,7 @@
 ---
 // Un trabajo destacado, una pantalla: dos fotos (o videos cortos) superpuestas de un lado y el texto del otro.
 // Los lados se alternan de un trabajo al siguiente. Las fotos nunca ocupan toda la pantalla (pedido del dueño).
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { Destacado } from '../../lib/trabajos/schema';
 import { mediaImage } from '../../lib/trabajos/images';
 import { consultaDestacado } from '../../lib/trabajos/whatsapp';
@@ -12,13 +12,16 @@ interface Props { d: Destacado; index: number }
 const { d, index } = Astro.props;
 const [main, extra] = d.media;
 const id = `dest-${d.slug}`;
+// Póster de cada video, optimizado (sin esto viajaba la foto original entera, que puede pesar varios MB).
+const posters = await Promise.all([main, extra].map(async (m) =>
+  m?.type === 'video' ? (await getImage({ src: mediaImage(m), width: 960, format: 'webp', quality: 80 })).src : undefined));
 ---
 <article class={`ds${index % 2 ? ' ds--flip' : ''}`} data-destacado aria-labelledby={id}>
   <div class="ds__media">
     {[main, extra].filter(Boolean).map((m, i) => (
       <figure class={`ds__photo ds__photo--${i ? 'extra' : 'main'}`} data-ds-photo={i}>
         {m.type === 'video' ? (
-          <video src={`/media/${m.src}`} poster={mediaImage(m).src} aria-label={m.alt} muted playsinline loop preload="none" data-inview></video>
+          <video src={`/media/${m.src}`} poster={posters[i]} aria-label={m.alt} muted playsinline loop preload="none" data-inview></video>
         ) : (
           <Image src={mediaImage(m)} alt={m.alt} widths={i ? [240, 420, 640] : [360, 640, 960]}
             sizes={i ? '(max-width: 900px) 40vw, 240px' : '(max-width: 900px) 72vw, 420px'}

@@ -687,3 +687,101 @@ teléfono quedaba trabado entre 1 y 2,6 s (TBT) con un trabajo sin dueño claro:
 
 - **Pendiente:** Personalizá y Preguntas frecuentes, por debajo de 90 en celular.
 - No se vio a ojo: el navegador de prueba estaba oculto. Falta mirar en un celular real cómo queda el fondo quieto.
+
+## 2026-12-13 · Entrada 21 — Velocidad de Personalizá y Preguntas, vidrio esmerilado, clics a WhatsApp, pasada de celular y limpieza
+
+**Pedido del dueño:** "Seguí con el resto (…) utilizá las skills que instalamos, recordá las reglas de oro: seguridad,
+rendimiento y escalabilidad." Se hicieron los pendientes que no dependen del dueño. Skills usadas: `animation-performance`
+(diagnóstico de cada traba antes de tocar código) y `mobile-native` (pasada de celular).
+
+**1. Personalizá en celular (86–94 → 99):**
+- Causa medida: el cielo 3D se armaba apenas abría la página (~0,45 s de trabajo seguido, `particlesSky.js`).
+- `web/src/pages/personalizado.astro`: el cielo se arma sin React (`particlesSky.ts` directo, como el `Cielo` de Trabajos).
+  - En compu: se arma enseguida y la pantalla de carga lo espera (igual que antes).
+  - En celular: sin pantalla de carga (`preloader="compu"`) y el cielo se arma al primer movimiento (`startOnEngage`).
+    Armarlo tarde es seguro: lee el paso actual de la historia (`data-step`).
+- Borrado `web/src/components/story/Particles.tsx` (el envoltorio React; ya nadie lo usaba).
+
+**2. Preguntas frecuentes en celular (62–99, muy variable → 97–99):**
+- Causas medidas, una por una:
+  - El "?" gigante cambiaba su brillo (`filter: drop-shadow`) en cada cuadro de la animación: se redibujaba entero todo
+    el tiempo. Ahora la animación mueve solo `transform`; el brillo queda fijo.
+  - En celular, ese brillo de 50px sobre un "?" tan grande costaba hasta 1,2 s de dibujo: en celular va sin brillo.
+  - La portada entraba con el script de entrada y desenfoque: a veces el "?" aparecía a los 3–4 s. Ahora entra sola con
+    CSS (solo opacidad y movimiento) apenas se dibuja la página.
+  - En celular, sin vidrio esmerilado en las tarjetas, el buscador y el cierre (el "?" se mueve debajo y obligaba a
+    volver a desenfocar). Las tarjetas quedan apenas más opacas.
+  - En celular, sin pantalla de carga (`preloader="compu"`).
+- Queda una traba ocasional (1 de cada 8 corridas) dentro del propio navegador de prueba, sin código de la página en
+  ella (rastreo de Chrome: el hilo principal espera al proceso gráfico). No apareció en las otras páginas.
+
+**3. Error encontrado: el vidrio esmerilado no existía en Chrome en el sitio final.**
+- El minificador de CSS (lightningcss, dentro de Vite) ve `backdrop-filter` seguido de `-webkit-backdrop-filter` y se
+  queda solo con el último (el de Safari). En modo local se veía bien; en el build, Chrome no tenía vidrio (menú,
+  tarjetas de Nosotros, armador, Preguntas).
+- Arreglo: se escribe solo `backdrop-filter`; el minificador agrega el de Safari solo. `tests/unit/backdrop.test.ts`
+  vigila que nadie vuelva a escribir el prefijo a mano.
+- El menú en celular es casi opaco: ahí el desenfoque no se veía y solo gastaba trabajo en cada cuadro → apagado en
+  celular (`tests/e2e/robustness.spec.ts`).
+
+**4. Clics a WhatsApp en Google Analytics (evento `whatsapp_click`):**
+- `web/src/lib/analytics.ts`: un solo escucha para todo el sitio (`trackWhatsappLinks`, cargado en `BaseLayout`): todo
+  link a `wa.me`, de hoy o de mañana, se cuenta solo. Datos: `pagina`, `boton` (texto del botón), `seccion` (bloque
+  donde está). El botón flotante dice `boton-flotante` (`data-wa-seccion`).
+- El armador de Personalizá también se cuenta (`seccion: armador`, con la prenda elegida).
+- **Privacidad:** nunca se manda el link ni el mensaje (puede llevar lo que escribió la persona). Lo prueba
+  `tests/e2e/whatsapp-analytics.spec.ts` (7 casos × compu y celular).
+- Para el dueño, en Analytics: Administrar → Eventos → marcar `whatsapp_click` como "evento clave" (después de publicar).
+
+**5. Pasada de celular (skill `mobile-native`):**
+- Todo `:hover` va dentro de `@media (hover: hover) and (pointer: fine)`: en celular el primer toque dejaba los botones
+  "levantados" o agrandados hasta tocar en otro lado. Al apretar, en cambio, se hunden apenas (`:active`, scale 0.97).
+- `global.css`: sin el destello gris al tocar; `touch-action: manipulation` (los toques responden sin esperar el doble
+  toque); el texto de los botones no se selecciona al mantener apretado; campos de texto de 16px como mínimo en
+  pantallas táctiles (el iPhone hace zoom con menos y no vuelve).
+- `BaseLayout.astro`: `viewport-fit=cover` y `theme-color` igual al menú de celular (`#0c0618`). El menú y el botón
+  flotante se corren lo necesario para la isla/muesca y la barra de inicio del iPhone (`env(safe-area-inset-*)`).
+- `tests/unit/mobile-css.test.ts` vigila estas reglas.
+- **No se puede comprobar sin un teléfono:** el hover pegado, el destello, el zoom de los campos y la muesca solo se
+  ven en un celular real.
+
+**6. Limpieza:** borradas las maquetas `/maquetas/a`, `b`, `c` y `prototipo` (`web/src/dev/maquetas/`) y sus rutas en
+`astro.config.mjs`. Quedan descritas en las entradas 6 y 7 de esta bitácora y en el historial de git.
+
+**Resultados:**
+- `astro check`: 0 errores. `npm test`: 55/55. `npm run test:e2e`: 153/153.
+- Lighthouse celular (velocidad, 3 corridas; accesibilidad, buenas prácticas y SEO en 100 en todas):
+
+| Página | Antes | Ahora |
+|---|---|---|
+| Trabajos | 90 | 91 / 93 / 94 |
+| Destacados | 94 | 94 / 84 / 95 |
+| Personalizá | 84 | **99 / 99 / 99** |
+| Nosotros | 93 | **99 / 98 / 99** |
+| Preguntas frecuentes | 72 | **99 / 97 / 98** |
+
+- Trabajos y Destacados: lo que más tarda es la primera foto (~3 s en la prueba). Con las fotos reales conviene
+  medir de nuevo.
+
+**7. Revisión final de todo el código (revisor aparte, modelo más capaz):** sin hallazgos críticos. Seguridad en
+orden (links a WhatsApp con `noopener noreferrer`, Analytics sin datos personales, la política de seguridad planeada
+en `PUBLICAR.md` cubre lo que hace el código). Se arreglaron los importantes, cada uno con su prueba (falló primero):
+- **Accesibilidad:** con partículas, los rubros 2 en adelante estaban ocultos del todo y el teclado y los lectores
+  de pantalla solo encontraban "Remeras". Ahora existen todos (transparentes); al llegar con Tab a uno, la página
+  viaja a ese rubro. La entrada a la sección ya no devuelve al primero si se llegó con el teclado.
+- **3D perdido en los rubros** (pasa en iPhone al volver de otra app): antes quedaba la sección fija y en blanco;
+  ahora vuelve la lista común. Lo mismo si falla la descarga del 3D.
+- **Videos (para cuando se carguen):** la galería solo acepta fotos (un video ahí frena el build en vez de
+  desaparecer); un video que no existe en `public/media/` frena el build; un destacado acepta hasta 2 fotos/videos
+  (se muestran dos); el póster de cada video sale optimizado (probado con un video temporal: webp chico).
+- **Seguridad, menores:** los datos para Google (JSON-LD) escapan `<` (`jsonLdText`, ningún texto puede cerrar la
+  etiqueta); un link a Preguntas con un final roto (`#%E0%A4%A`) ya no tira error.
+- **Quedan anotados, sin arreglar (menores):** con menos de 2 rubros la sección de partículas falla (hoy hay 6);
+  los esquemas aceptan claves de más sin avisar (un `"mesaje"` mal escrito se ignora); hay textos en
+  `trabajos.json` que no se muestran (`proceso`, `rubros.lead`, `galeria.lead`, los `cta` del cierre); el seguimiento
+  de la lupa escucha el mouse en toda la página. Para revisar a mano: si con la tecla Fin o con Tab la página te
+  devuelve a los rubros.
+- **Para decidir el dueño:** Analytics se carga sin aviso de cookies (depende de la ley que aplique).
+
+**Resultados finales:** `astro check` 0 errores · `npm test` 59/59 · `npm run test:e2e` 158/158 · Lighthouse celular
+Trabajos 91, Destacados 94 (sin cambios por estos arreglos).

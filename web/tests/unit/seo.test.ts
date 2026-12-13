@@ -77,3 +77,14 @@ describe('analytics', () => {
     expect(gtag).toHaveBeenCalledWith('event', 'add_to_cart', { item_name: 'x' });
   });
 });
+
+// Revisión final (bitácora 21): los datos para Google van dentro de <script>. Un "</script>" en un texto (por ejemplo,
+// una respuesta de Preguntas frecuentes) cortaría la etiqueta y el resto se leería como HTML.
+describe('datos para Google (JSON-LD)', () => {
+  it('un "<" en un texto no puede cerrar la etiqueta', async () => {
+    const { jsonLdText } = await import('../../src/lib/seo');
+    const out = jsonLdText({ text: 'Hola </script><script>alert(1)</script>' });
+    expect(out).not.toContain('<');
+    expect(JSON.parse(out)).toEqual({ text: 'Hola </script><script>alert(1)</script>' });
+  });
+});

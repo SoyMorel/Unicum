@@ -133,3 +133,12 @@ test('la portada entra sola, sin esperar al script de entrada', async ({ page })
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
   expect(await head.evaluate((e) => getComputedStyle(e).filter)).toBe('none');
 });
+
+test('un link con un final roto (#%E0%A4%A) no rompe la página', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await page.goto('/preguntas-frecuentes#%E0%A4%A');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(errores).toEqual([]);
+});

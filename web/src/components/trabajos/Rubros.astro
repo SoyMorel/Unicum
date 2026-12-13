@@ -76,9 +76,11 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
   .is-dots .rb__copy { position: relative; z-index: 2; display: grid; gap: 4vh; max-width: 520px; }
   .is-dots .rb__head { margin: 0; }
   .is-dots .rb__list { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .is-dots .rb-item { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); filter: blur(6px); visibility: hidden;
-    transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1), filter .5s ease, visibility 0s .6s; }
-  .is-dots .rb-item.is-on { opacity: 1; transform: none; filter: none; visibility: visible; transition-delay: .12s, .12s, .12s, 0s; }
+  /* Los que no se muestran quedan transparentes pero existen: el teclado y los lectores de pantalla llegan a todos
+     (al llegar con Tab a uno, el script lo trae al frente). */
+  .is-dots .rb-item { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); filter: blur(6px); pointer-events: none;
+    transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1), filter .5s ease; }
+  .is-dots .rb-item.is-on { opacity: 1; transform: none; filter: none; pointer-events: auto; transition-delay: .12s; }
   .is-dots .rb-item__media { display: none; }
   .is-dots .rb-item__num { font-size: clamp(4rem, 8vw, 7rem); margin: 0; }
   .is-dots .rb-item__name { font-size: clamp(2.2rem, 4vw, 3.6rem); }
@@ -136,6 +138,13 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
       });
     };
     const paint = () => dots?.set(state.f, state.intro);
+    // Sin 3D (no se pudo armar, no cargó o el navegador lo perdió): vuelve la lista común, sin fijar la sección.
+    const fallback = () => {
+      st?.kill(true); st = null;
+      dots?.destroy(); dots = null;
+      sec.classList.remove('is-dots');
+      ScrollTrigger.refresh();
+    };
 
     // Lo pesado (3D + fotos chicas) se arma recién cuando la persona empieza a moverse: la carga queda liviana.
     startOnEngage(() => {
@@ -146,9 +155,10 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
         sources: JSON.parse(sec.dataset.dots!),
         palette: JSON.parse(sec.dataset.colors!),
         small: matchMedia('(max-width: 900px)').matches,
+        onLost: () => fallback(),
       })).then((d) => {
-        // Sin 3D de verdad (placa de video apagada, etc.): vuelve la lista común, sin fijar la sección.
-        if (!d) { st?.kill(true); sec.classList.remove('is-dots'); ScrollTrigger.refresh(); return; }
+        // Sin 3D de verdad (placa de video apagada, etc.): vuelve la lista común.
+        if (!d) return fallback();
         dots = d;
         paint();
         reals.forEach((el) => { if (el.dataset.src) el.setAttribute('src', el.dataset.src); });
@@ -160,7 +170,7 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
           el.style.maskImage = v;
           el.style.setProperty('-webkit-mask-image', v);
         });
-      });
+      }).catch(fallback); // si la conexión falla al bajar el 3D: la lista común, no una sección vacía
     });
 
     addEventListener('pointermove', (e) => {
@@ -196,6 +206,7 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
     let idle = 0;
     let trip = 0;
     let st: ScrollTrigger | null = null;
+    let focused: number | null = null; // rubro con el foco del teclado
     function goTo(i: number) {
       if (!lenis || !st) return;
       const id = ++trip;
@@ -211,8 +222,9 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
     st = ScrollTrigger.create({
       trigger: sec, start: 'top top', end: () => '+=' + innerHeight * STEP * (n - 1), pin: true, invalidateOnRefresh: true,
       // Al entrar (bajando o volviendo desde abajo) se frena la inercia en el primer o el último rubro.
-      onEnter: () => goTo(0),
-      onEnterBack: () => goTo(n - 1),
+      // Si se llegó con el teclado, al rubro que tiene el foco (si no, la entrada lo devolvía al primero).
+      onEnter: () => goTo(focused ?? 0),
+      onEnterBack: () => goTo(focused ?? n - 1),
       onUpdate: (self) => {
         if (travelling || !lenis) return;
         const d = self.progress * (n - 1) - active;
@@ -224,6 +236,11 @@ const reales = await Promise.all(fotos.map(async (s) => (await getImage({ src: s
         // Si la persona se quedó a mitad de camino, vuelve suave al rubro que está mostrando.
         if (self.progress > 0 && self.progress < 1) idle = window.setTimeout(() => goTo(active), 160);
       },
+    });
+    // Con el teclado: al llegar con Tab al botón de un rubro, la página viaja a ese rubro y lo muestra.
+    items.forEach((el, i) => {
+      el.addEventListener('focusin', () => { focused = i; if (i !== active) goTo(i); });
+      el.addEventListener('focusout', () => { focused = null; });
     });
     // Si la página abrió más abajo (por ejemplo al volver atrás), el rubro que corresponde a esa posición.
     if (st.progress > 0 && st.progress < 1) { const i = Math.round(st.progress * (n - 1)); state.f = i; state.intro = 1; setActive(i); }

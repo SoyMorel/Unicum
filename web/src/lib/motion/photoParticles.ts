@@ -12,6 +12,8 @@ export type PhotoParticlesOptions = {
   small: boolean; // celular: menos puntos y 30 cuadros por segundo
   // Se llama en cada cuadro con lo que se está mostrando (para sincronizar la foto real que aparece debajo).
   onFrame?: (f: number, intro: number) => void;
+  // El navegador se quedó sin 3D (pasa en iPhone al volver de otra app): quien lo usa vuelve a su versión sin 3D.
+  onLost?: () => void;
 };
 
 export type PhotoParticles = {
@@ -318,7 +320,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
   document.addEventListener('visibilitychange', onVis);
 
   let lost = false;
-  const onLost = (e: Event) => { e.preventDefault(); lost = true; o.canvasHost.dataset.gl = 'lost'; cancelAnimationFrame(raf); raf = 0; visible = false; };
+  const onLost = (e: Event) => { e.preventDefault(); lost = true; o.canvasHost.dataset.gl = 'lost'; cancelAnimationFrame(raf); raf = 0; visible = false; o.onLost?.(); };
   gl.canvas.addEventListener('webglcontextlost', onLost);
   o.canvasHost.dataset.gl = 'ok';
 

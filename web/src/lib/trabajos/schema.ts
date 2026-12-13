@@ -5,8 +5,9 @@ const text = z.string().min(1);
 
 // Una foto (ruta dentro de src/assets/trabajos/, Astro la optimiza) o un video (ruta dentro de public/media/, ya
 // comprimido) con su póster (foto de src/assets/trabajos/ que se ve mientras carga o con "reducir movimiento").
+const imageSchema = z.object({ type: z.literal('image'), src: text, alt: text });
 export const mediaSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('image'), src: text, alt: text }),
+  imageSchema,
   z.object({ type: z.literal('video'), src: text, poster: text, alt: text }),
 ]);
 
@@ -26,11 +27,12 @@ export const destacadoSchema = z.object({
   nombre: text,
   cliente: text.optional(),
   queHicimos: text,
-  media: z.array(mediaSchema).min(1),
+  media: z.array(mediaSchema).min(1).max(2, 'hasta 2 fotos o videos (se muestran dos, superpuestas)'),
   orden: z.number().int(),
 });
 
-export const galeriaSchema = z.array(mediaSchema);
+// La galería es de fotos: un video acá no tendría dónde verse, así que frena el build en vez de desaparecer.
+export const galeriaSchema = z.array(imageSchema);
 
 const block = z.object({ kicker: text, title: text, lead: text.optional() });
 

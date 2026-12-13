@@ -64,6 +64,35 @@ test.describe('Trabajos', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
+  // Revisión final (bitácora 21): con partículas, los rubros 2 en adelante estaban ocultos del todo (visibility) y el
+  // teclado y los lectores de pantalla solo encontraban "Remeras". Ahora todos existen; al llegar con Tab a uno, se muestra.
+  test('con partículas, todos los rubros y sus botones existen para el teclado y los lectores de pantalla', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'el teclado es de compu');
+    await page.goto('/');
+    await page.mouse.move(20, 20);
+    const sec = page.locator('[data-rubros]');
+    await expect(sec).toHaveClass(/is-dots/);
+    await expect(sec.getByRole('link', { name: /^Consultá por/ })).toHaveCount(rubros.length);
+    const tercero = sec.locator('[data-rubro]').nth(2);
+    await tercero.getByRole('link').focus();
+    await expect(tercero.getByRole('link')).toBeFocused();
+    await expect(tercero).toHaveClass(/is-on/);
+  });
+
+  test('si el navegador pierde el 3D de los rubros, vuelve la lista común', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.move(20, 20);
+    const host = page.locator('[data-dots-canvas]');
+    await expect(host).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    await page.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>('[data-dots-canvas] canvas')!;
+      const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext;
+      gl.getExtension('WEBGL_lose_context')!.loseContext();
+    });
+    await expect(page.locator('[data-rubros]')).not.toHaveClass(/is-dots/);
+    await expect(page.locator('[data-rubros]').getByRole('link', { name: /^Consultá por/ })).toHaveCount(rubros.length);
+  });
+
   test('al volver a mitad de página, los rubros se arman igual', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));

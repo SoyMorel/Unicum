@@ -4,6 +4,7 @@ import { consultaCierre, consultaDestacado, consultaRubro } from '../../src/lib/
 import { whatsappUrl } from '../../src/lib/order/whatsapp';
 
 const foto = (src: string) => ({ type: 'image', src, alt: 'Foto' });
+const video = { type: 'video', src: 'destacados/e.mp4', poster: 'e.jpg', alt: 'Video' };
 
 function base(): RawTrabajos {
   return {
@@ -13,9 +14,9 @@ function base(): RawTrabajos {
       { file: 'remeras.json', data: { slug: 'remeras', nombre: 'Remeras', texto: 't', media: foto('b.jpg'), orden: 1 } },
     ],
     destacados: [
-      { file: 'uno.json', data: { slug: 'uno', nombre: 'Uno', queHicimos: 'q', media: [foto('c.jpg')], orden: 1 } },
+      { file: 'uno.json', data: { slug: 'uno', nombre: 'Uno', queHicimos: 'q', media: [foto('c.jpg'), video], orden: 1 } },
     ],
-    galeria: [foto('d.jpg'), { type: 'video', src: 'galeria/e.mp4', poster: 'e.jpg', alt: 'Video' }],
+    galeria: [foto('d.jpg')],
   };
 }
 
@@ -53,6 +54,26 @@ describe('datos de la página Trabajos', () => {
     const raw = base();
     raw.galeria = [{ type: 'video', src: 'galeria/e.mp4', alt: 'Video' }];
     expect(errorOf(() => parseTrabajos(raw))).toContain('galeria.json');
+  });
+
+  // Revisión final (bitácora 21): datos que antes pasaban el build y no se veían en ningún lado.
+  it('la galería solo acepta fotos: un video ahí frena la validación (antes desaparecía sin aviso)', () => {
+    const raw = base();
+    raw.galeria = [foto('d.jpg'), video];
+    expect(errorOf(() => parseTrabajos(raw))).toContain('galeria.json');
+  });
+
+  it('un video que no existe en public/media frena la validación', () => {
+    const message = errorOf(() => parseTrabajos(base(), () => true, (p) => p !== 'destacados/e.mp4'));
+    expect(message).toContain('destacados/uno.json');
+    expect(message).toContain('"destacados/e.mp4"');
+    expect(message).toContain('public/media');
+  });
+
+  it('un destacado muestra hasta 2 fotos o videos: un tercero frena la validación', () => {
+    const raw = base();
+    raw.destacados[0].data = { ...(raw.destacados[0].data as object), media: [foto('c.jpg'), foto('d.jpg'), video] };
+    expect(errorOf(() => parseTrabajos(raw))).toContain('destacados/uno.json');
   });
 
   it('dos rubros con el mismo slug no son válidos', () => {

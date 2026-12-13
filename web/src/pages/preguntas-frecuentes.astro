@@ -227,7 +227,8 @@ const accent = (title: string) => titleParts(title);
 
   // Link directo a una pregunta (/preguntas-frecuentes#demora): se abre y se acerca a la vista.
   function openFromHash() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; } // link con un final roto: se ignora
     const item = id ? document.getElementById(id) : null;
     if (!(item instanceof HTMLDetailsElement)) return;
     item.open = true;

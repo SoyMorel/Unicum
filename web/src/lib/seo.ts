@@ -63,3 +63,7 @@ export function organizationJsonLd(site: Site, logo: string) {
     },
   };
 }
+
+// JSON para meter dentro de <script type="application/ld+json">: cada "<" va como su código de escape (el mismo JSON),
+// así ningún texto (por ejemplo una respuesta de Preguntas con "</script>") puede cerrar la etiqueta.
+export const jsonLdText = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
