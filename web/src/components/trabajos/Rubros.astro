@@ -147,9 +147,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   @media (prefers-reduced-motion: reduce) { .is-dots.is-swipe .rb__hint { animation: none; } }
   /* La foto también se desliza con el dedo (de costado); hacia arriba y abajo la página baja normal. */
   .is-dots.is-swipe .rb__frame { touch-action: pan-y; }
-  /* Sin lupa: formada la foto, aparece la real entera y nítida (bordes redondeados, sin la máscara de nube); los
+  /* Sin lupa: mientras los puntos llegan, nace la foto real nítida con la misma forma que la nube (su máscara); los
      puntos quedan alrededor como un aura. Los rubros sin foto, su nombre nítido en el mismo recuadro. */
-  .is-dots.is-swipe .rb__real { border-radius: 18px; box-shadow: 0 18px 50px rgba(124, 58, 237, .28); }
   /* El nombre nítido es igual al que arman los puntos: grande, con el degradé de la marca (tamaño y colores los
      pone el script, los mismos que usa la imagen de los puntos). */
   .is-dots.is-swipe .rb__word { display: grid; place-content: center; position: absolute; inset: 0; opacity: 0; text-align: center;
@@ -194,8 +193,12 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         if (frameEl.dataset.nitida !== v) frameEl.dataset.nitida = v;
         nitidas.forEach((el, i) => {
           if (!el) return;
-          const o = (settle * Math.max(0, 1 - Math.abs(f - i) * 4)).toFixed(3);
-          if (el.style.opacity !== o) el.style.opacity = o;
+          const v = settle * Math.max(0, 1 - Math.abs(f - i) * 4);
+          const o = v.toFixed(3);
+          if (el.style.opacity === o) return;
+          el.style.opacity = o;
+          // Nace desenfocada y se va enfocando, como si los puntos se fundieran en la foto.
+          el.style.filter = v > 0.995 || v < 0.005 ? '' : `blur(${((1 - v) * 5).toFixed(1)}px)`;
         });
         return;
       }
@@ -207,7 +210,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         if (el.style.opacity !== o) el.style.opacity = o;
       });
     };
-    const paint = () => dots?.set(state.f, state.intro);
+    const paint = () => dots?.set(state.f, state.intro, active);
     // Sin 3D (no se pudo armar, no cargó o el navegador lo perdió): vuelve la lista común, sin fijar la sección.
     const fallback = () => {
       st?.kill(true); st = null;
@@ -258,10 +261,11 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         paint();
         reals.forEach((el) => { if (el.dataset.src) el.setAttribute('src', el.dataset.src); });
         // Máscara de la foto real: forma de la nube ∩ (círculo de la lupa ∪ foto entera cuando ya se reveló).
-        if (!swipe) d?.masks.forEach((m, i) => {
+        // Máscara: con lupa (compu), nube ∩ (lupa ∪ foto revelada); táctil, solo la forma de la nube.
+        d?.masks.forEach((m, i) => {
           const el = reals[i];
           if (!el) return;
-          const v = `url(${m}), radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 45%, transparent 90%), linear-gradient(rgba(0,0,0,var(--rv, 0)), rgba(0,0,0,var(--rv, 0)))`;
+          const v = swipe ? `url(${m})` : `url(${m}), radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 45%, transparent 90%), linear-gradient(rgba(0,0,0,var(--rv, 0)), rgba(0,0,0,var(--rv, 0)))`;
           el.style.maskImage = v;
           el.style.setProperty('-webkit-mask-image', v);
         });
@@ -293,7 +297,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         const box = stepsEl.getBoundingClientRect();
         stepsEl.scrollTo({ left: stepsEl.scrollLeft + r.left - box.left - (box.width - r.width) / 2, behavior: 'smooth' });
       }
-      gsap.to(state, { f: i, duration: 1.1, ease: 'power2.inOut', overwrite: 'auto', onUpdate: paint });
+      gsap.to(state, { f: i, duration: swipe ? 1.5 : 1.1, ease: 'power2.inOut', overwrite: 'auto', onUpdate: paint });
     };
 
     // La nube se junta y forma la primera foto apenas la sección asoma (no hace falta seguir bajando).

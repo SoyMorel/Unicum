@@ -228,18 +228,46 @@ test.describe('Trabajos', () => {
     });
 
     // Pedido del dueño (bitácora 25): sin lupa, la foto tiene que verse 100% nítida. Las partículas arman la foto en
-    // cada cambio y, formada, aparece la foto real entera (bordes redondeados) con un aura de puntos alrededor.
+    // cada cambio y, formada, aparece la foto real con un aura de puntos alrededor.
+    // Bitácora 26: la foto tiene la misma forma (el óvalo de la nube) y nace de a poco mientras llegan los puntos.
     const opacidad = (loc: import('@playwright/test').Locator) => loc.evaluate((el) => Number(getComputedStyle(el).opacity));
-    test('formada, se ve la foto real nítida y entera, con bordes redondeados', async ({ page }) => {
+    test('formada, se ve la foto real nítida, con la misma forma de óvalo que la nube de puntos', async ({ page }) => {
       await page.goto('/#que-hacemos');
       await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
       const foto = page.locator('[data-dots-real="0"]');
       await expect.poll(() => opacidad(foto), { timeout: 6000 }).toBeGreaterThan(0.95);
       expect(await foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
       const css = await foto.evaluate((el) => { const s = getComputedStyle(el); return { mask: s.maskImage || s.webkitMaskImage, radius: s.borderRadius }; });
-      expect(css.mask).toBe('none'); // entera: sin la máscara de nube que la recorta
-      expect(parseFloat(css.radius)).toBeGreaterThan(0);
+      // Solo la forma de la nube (sin la lupa ni el recuadro): la foto ocupa el mismo óvalo que formaron los puntos.
+      expect(css.mask).toMatch(/^url\("?data:image\/png/);
+      expect(css.mask).not.toContain('gradient');
+      expect(parseFloat(css.radius)).toBe(0);
       await expect(page.locator('[data-dots-frame]')).toHaveAttribute('data-nitida', '1');
+    });
+
+    test('la foto nace de a poco mientras llegan los puntos (una sola animación)', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      await expect(page.locator('[data-dots-frame]')).toHaveAttribute('data-nitida', '1', { timeout: 8000 });
+      const destino = rubros.findIndex((r, i) => i > 0 && r.media);
+      const muestras = await page.evaluate(async (n) => {
+        const l = document.querySelector<HTMLElement>('.rb__list')!;
+        const it = l.querySelectorAll<HTMLElement>('[data-rubro]')[n];
+        l.scrollLeft += it.getBoundingClientRect().left - l.getBoundingClientRect().left;
+        const el = document.querySelector<HTMLElement>(`[data-dots-real="${n}"]`)!;
+        const out: [number, number][] = [];
+        const t0 = performance.now();
+        while (performance.now() - t0 < 5000) {
+          await new Promise((r) => setTimeout(r, 25));
+          out.push([performance.now() - t0, Number(getComputedStyle(el).opacity)]);
+          if (out.at(-1)![1] > 0.98) break;
+        }
+        return out;
+      }, destino);
+      const empieza = muestras.find(([, o]) => o > 0.05)![0];
+      const termina = muestras.find(([, o]) => o > 0.95)![0];
+      // Ni de golpe ni después: tarda en aparecer (≥ 0,6 s) y pasa por muchos puntos intermedios.
+      expect(termina - empieza).toBeGreaterThanOrEqual(600);
+      expect(muestras.filter(([, o]) => o > 0.1 && o < 0.9).length).toBeGreaterThan(8);
     });
 
     test('al pasar de rubro, la foto nítida se va, los puntos arman la nueva y vuelve nítida', async ({ page }) => {
@@ -256,6 +284,21 @@ test.describe('Trabajos', () => {
       await expect(frame).toHaveAttribute('data-nitida', '1', { timeout: 6000 });
       await expect.poll(() => opacidad(page.locator(`[data-dots-real="${destino}"]`))).toBeGreaterThan(0.95);
       expect(await opacidad(page.locator('[data-dots-real="0"]'))).toBeLessThan(0.05);
+    });
+
+    test('saltando varios rubros de una vez, las fotos del medio no aparecen', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      await expect(page.locator('[data-dots-frame]')).toHaveAttribute('data-nitida', '1', { timeout: 8000 });
+      const medio = rubros.findIndex((r, i) => i > 1 && r.media);
+      const max = await page.evaluate(async (m) => {
+        const el = document.querySelector<HTMLElement>(`[data-dots-real="${m}"]`)!;
+        document.querySelectorAll<HTMLElement>('[data-rubro-step]')[m + 3].click();
+        let top = 0;
+        const t0 = performance.now();
+        while (performance.now() - t0 < 2500) { await new Promise((r) => setTimeout(r, 20)); top = Math.max(top, Number(getComputedStyle(el).opacity)); }
+        return top;
+      }, medio);
+      expect(max).toBeLessThan(0.05);
     });
 
     test('un rubro sin foto termina con su nombre nítido (no hecho de puntos)', async ({ page }) => {

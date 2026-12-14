@@ -23,7 +23,8 @@ export type PhotoParticlesOptions = {
 export type PhotoParticles = {
   // f: posición continua entre fotos (0 = primera, 1.5 = mitad de camino entre la 2ª y la 3ª…).
   // intro: 0 = nube desarmada, 1 = foto formada.
-  set: (f: number, intro: number) => void;
+  // goal: la foto a la que se va (la foto nítida nace solo ahí, no al pasar por las del medio).
+  set: (f: number, intro: number, goal?: number) => void;
   destroy: () => void;
   // Una máscara por foto (imagen PNG): sin el fondo liso y con el mismo borde de nube que los puntos.
   // Sirve para que la foto real que aparece debajo tenga exactamente la misma forma.
@@ -322,7 +323,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
   document.addEventListener('pointerleave', onLeave);
 
   // Lo pedido por el scroll (target) y lo que se muestra (cur), que lo sigue suave.
-  const target = { f: 0, intro: 0 };
+  const target = { f: 0, intro: 0, goal: -1 };
   const cur = { f: 0, intro: 0 };
   let pair = 0; // qué par de fotos está cargado en colA / colB
   const setPair = (k: number) => {
@@ -359,17 +360,21 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
     program.uniforms.uMix.value = Math.min(1, Math.max(0, cur.f - p));
     program.uniforms.uIntro.value = cur.intro;
     program.uniforms.uTime.value = time;
-    // Quieta y formada (sin viajar entre fotos): la foto nítida aparece en ~¼ s; al empezar otro cambio se va rápido.
-    const still = cur.intro > 0.97 && Math.abs(cur.f - Math.round(cur.f)) < 0.05 && Math.abs(target.f - cur.f) < 0.05;
-    const want = o.sharp && still ? 1 : 0;
-    settle += (want - settle) * Math.min(1, dt * (want ? 0.012 : 0.025));
-    if (Math.abs(want - settle) < 0.002) settle = want;
-    program.uniforms.uSettle.value = settle;
+    // Una sola animación: la foto real nace mientras los puntos llegan a su lugar (y se deshace en puntos cuando se
+    // van). Depende de cuánto falta para llegar a una foto y de cuánto se formó la nube al entrar.
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const near = 1 - Math.min(1, Math.abs(cur.f - (target.goal < 0 ? Math.round(cur.f) : target.goal)) / 0.5);
+    const formed = Math.min(1, Math.max(0, (cur.intro - 0.55) / 0.45));
+    const want = o.sharp ? ease(near) * ease(formed) : 0;
+    // Con velocidad tope: nace en ~1 s (pareja, sin golpe) y se deshace más rápido (~0,4 s) al empezar otro cambio.
+    settle += Math.max(-dt / 400, Math.min(dt / 1000, want - settle));
+    const shown = ease(settle);
+    program.uniforms.uSettle.value = shown;
     pointer.x += (mouse.x - pointer.x) * 0.2;
     pointer.y += (mouse.y - pointer.y) * 0.2;
     program.uniforms.uMouse.value = [pointer.x, pointer.y];
     renderer.render({ scene: mesh });
-    o.onFrame?.(cur.f, cur.intro, settle);
+    o.onFrame?.(cur.f, cur.intro, shown);
     // Estado actual (lo leen las pruebas a mano en modo local; no va al sitio publicado).
     if (import.meta.env.DEV) (window as unknown as { __photoDots?: object }).__photoDots = { f: cur.f, intro: cur.intro, pair };
   };
@@ -387,10 +392,11 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
 
   return {
     masks: photos.map((p) => makeMask(p, cols, rows)),
-    set(f, intro) {
+    set(f, intro, goal = -1) {
       if (lost) return;
       target.f = f;
       target.intro = intro;
+      target.goal = goal;
       start();
     },
     destroy() {

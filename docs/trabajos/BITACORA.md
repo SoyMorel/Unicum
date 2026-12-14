@@ -896,3 +896,23 @@ partículas alrededor. Eligió la segunda, con un ajuste: los puntos siguen arma
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 200/200 (38 salteadas). Lighthouse celular Trabajos
 89 / 91 / 93 (igual que antes: Lighthouse no toca la página, así que no llega a armar las partículas y no mide el
 ahorro). No verificado en un celular de verdad.
+
+
+## 26. Rubros en celular: partículas y foto en una sola animación (13/12/2026, solo local)
+
+Devolución del dueño sobre la 25: la idea va, pero tenía que parecer todo uno (no "se forman los puntos y después
+aparece la foto") y la foto con la misma forma que el óvalo de la nube.
+
+- **Misma forma:** la foto nítida ya no es un rectángulo con bordes redondeados: usa la máscara de la nube (el mismo
+  óvalo de borde suave que forman los puntos, sin el fondo liso). Es la misma foto que se ve después de los puntos.
+- **Una sola animación:** la foto empieza a nacer cuando los puntos van por la mitad del camino. Aparece desenfocada
+  y transparente, se va enfocando mientras los puntos llegan y se apagan, y unos pocos salen a formar el aura. Tarda
+  ~1 s en aparecer (con velocidad tope, pareja, sin golpe); el cambio de rubro en celular pasa de 1,1 s a 1,5 s. Al
+  deslizar otra vez, la foto se deshace en puntos más rápido (~0,4 s).
+- **Saltando varios rubros** (tocar un nombre lejano), las fotos del medio ya no asoman: la foto nace solo en el
+  rubro de destino.
+- Pruebas nuevas: misma forma de óvalo (máscara de la nube, sin bordes redondeados); la foto nace de a poco (≥ 0,6 s y
+  muchos puntos intermedios); saltando varios rubros, las del medio no aparecen (se comprobó que falla sin el arreglo).
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 202/202 (40 salteadas). Lighthouse celular Trabajos
+92 / 89 / 91. No verificado en un celular de verdad.
