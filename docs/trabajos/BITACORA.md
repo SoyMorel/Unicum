@@ -984,3 +984,17 @@ Pedido del dueño: la animación de la Apertura (de fotos esparcidas a juntas) m
 
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 209/209 (43 salteadas). Lighthouse celular Trabajos
 92 / 93 / 93. No verificado en un celular de verdad.
+
+## 31. Apertura: velocidad intermedia y más destello (14/12/2026, solo local)
+
+Pedido del dueño: más destello y una velocidad intermedia (la de 3 s quedó muy lenta).
+
+- **Velocidad:** el gesto dura 2,2 s, entre la primera versión (1,4 s) y la anterior (3 s). Medido en la prueba de
+  compu: ~2,2 a 2,8 s desde el gesto hasta que "NUESTROS TRABAJOS" se ve del todo.
+- **Destello más fuerte:** ahora brilla por encima de la foto (no detrás). Tiene centro blanco y halo rosa y violeta,
+  es el doble de grande, llega a brillo completo y se apaga agrandándose. Se ve como un flash de luz que ilumina cada
+  foto al llegar.
+- La prueba de la ola ahora exige que el gesto tarde entre 1,6 y 2,8 s y que el destello llegue a brillar del todo.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 209/209 (43 salteadas). Lighthouse celular Trabajos
+93 / 93 / 91. No verificado en un celular de verdad.

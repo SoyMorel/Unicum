@@ -395,17 +395,28 @@ test.describe('Trabajos', () => {
       await page.waitForTimeout(500);
       await expect(page.locator('[data-ap-glow]')).toHaveCount(8);
       await page.mouse.move(700, 450);
+      // Bitácora 31: el destello se tiene que notar (llega a brillar del todo).
+      await page.evaluate(() => {
+        (window as any).__brillo = 0;
+        const glows = [...document.querySelectorAll('[data-ap-glow]')];
+        const mirar = () => { for (const g of glows) (window as any).__brillo = Math.max((window as any).__brillo, Number(getComputedStyle(g).opacity)); requestAnimationFrame(mirar); };
+        mirar();
+      });
       const t0 = Date.now();
       await page.mouse.wheel(0, 60);
       // A mitad de camino, unas fotos ya están casi en su lugar y otras todavía viajan.
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(900);
       const lejos = await page.locator('[data-ap-card]').evaluateAll((cs) => cs.map((c) => {
         const m = new DOMMatrix(getComputedStyle(c).transform);
         return Math.hypot(m.e, m.f);
       }));
       expect(Math.max(...lejos) - Math.min(...lejos)).toBeGreaterThan(40);
       await expect.poll(() => op(page, '[data-ap-after]'), { timeout: 6000, intervals: [100] }).toBeGreaterThan(0.95);
-      expect(Date.now() - t0).toBeGreaterThan(2200);
+      // Bitácora 31: velocidad intermedia, entre la primera (1,4 s) y la muy lenta (3 s).
+      const dura = Date.now() - t0;
+      expect(dura).toBeGreaterThan(1600);
+      expect(dura).toBeLessThan(2800);
+      expect(await page.evaluate(() => (window as any).__brillo)).toBeGreaterThan(0.97);
     });
 
     test('con un deslizamiento corto del dedo', async ({ page, isMobile }) => {
