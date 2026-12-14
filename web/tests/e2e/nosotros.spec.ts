@@ -121,7 +121,7 @@ test.describe('nosotros completo', () => {
     const cta = page.locator('[data-about-cta]');
     await cta.scrollIntoViewIfNeeded();
     const wa = cta.getByRole('link', { name: 'Escribinos por WhatsApp' });
-    expect(new URL((await wa.getAttribute('href'))!).searchParams.get('text')).toBe('Hola Unicum! Leí su historia y quiero armar algo con ustedes');
+    expect(new URL((await wa.getAttribute('href'))!).searchParams.get('text')).toBe('¡Hola Unicum! Leí su historia y quiero armar algo con ustedes');
     await expect(cta.getByRole('link', { name: 'Ver nuestros trabajos' })).toHaveAttribute('href', '/');
   });
 

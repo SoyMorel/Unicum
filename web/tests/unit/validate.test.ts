@@ -10,7 +10,7 @@ function base(): RawCatalog {
       colors: [{ id: 'negro', label: 'Negro', hex: '#0b0b0b' }],
       printZones: [{ id: 'frente', label: 'Frente' }],
     },
-    site: { brand: 'UNICUM', whatsapp: '5491131514981', whatsappGreeting: 'Hola Unicum!' },
+    site: { brand: 'UNICUM', whatsapp: '5491131514981', whatsappGreeting: '¡Hola Unicum!' },
   };
 }
 

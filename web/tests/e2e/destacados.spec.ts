@@ -25,7 +25,7 @@ test.describe('Destacados', () => {
       if (d.cliente) await expect(b).toContainText(d.cliente);
       await expect(b).toContainText(d.queHicimos);
       const cta = b.getByRole('link', { name: /Quiero algo así/ });
-      expect(textoDe(await cta.getAttribute('href'))).toBe(`${hola} Vi el trabajo ${d.nombre} y quiero algo así`);
+      expect(textoDe(await cta.getAttribute('href'))).toBe(`${hola} Vi el trabajo «${d.nombre}» y quiero algo así`);
       await expect(cta).toHaveAttribute('target', '_blank');
       await expect(cta).toHaveAttribute('rel', 'noopener noreferrer');
       for (const m of d.media) await expect(b.locator(`img[alt="${m.alt}"]`)).toHaveCount(1);

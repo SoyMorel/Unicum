@@ -1,7 +1,7 @@
 {
-  "kicker": "Error 404",
+  "kicker": "Uy, nos perdimos",
   "title": "Esta página *no existe*",
-  "text": "Puede que el link esté mal escrito o que la página ya no esté. Tranqui: lo bueno sigue acá.",
+  "text": "Puede que la dirección esté mal escrita o que la página ya no esté. Tranqui: lo bueno sigue acá.",
   "primary": { "label": "Ver nuestros trabajos", "href": "/" },
   "secondary": { "label": "Personalizá tu prenda", "href": "/personalizado" }
 }

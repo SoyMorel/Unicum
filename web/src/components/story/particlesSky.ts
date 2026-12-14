@@ -22,7 +22,8 @@ const SPEED = [0.08, 0.16, 0.24, 0.12, 0.14, 0.06];
 // o más abajo (−); maxW, ancho máximo (para figuras apaisadas). En celular van arriba al centro y el texto abajo.
 type Figure = { shape: Shape; name: string; side: 'left' | 'right'; dx?: number; dy?: number; maxW?: number };
 const FIGURES: Record<number, Figure> = {
-  1: { shape: IDEA, name: 'idea', side: 'right', dx: 0.38, dy: -0.4, maxW: 1.0 },
+  // Más chica y más a la derecha y abajo: con el título en dos renglones, la lamparita tapaba el texto.
+  1: { shape: IDEA, name: 'idea', side: 'right', dx: 0.47, dy: -0.3, maxW: 0.6 },
   2: { shape: TEE, name: 'tee', side: 'left' },
   3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
   4: { shape: GIFT, name: 'regalo', side: 'right' },
@@ -216,10 +217,11 @@ function init(container: HTMLElement, colors: string[], onRestored: () => void):
     const halfW = halfH * (gl.canvas.width / gl.canvas.height);
     const mobile = window.matchMedia('(max-width: 900px)').matches;
     // Lo más grande que entra en su zona: alto y ancho máximos.
-    const maxH = mobile ? halfH * 0.95 : halfH * 1.3;
+    // Celular: un poco más chica y más abajo, para que el menú de arriba no la tape en pantallas cortas.
+    const maxH = mobile ? halfH * 0.8 : halfH * 1.3;
     const maxW = mobile ? halfW * 1.7 : halfW * (figure.maxW ?? 0.78);
     const cx = mobile ? 0 : (figure.side === 'left' ? -1 : 1) * halfW * (figure.dx ?? 0.4);
-    const cy = mobile ? halfH * 0.42 : halfH * (figure.dy ?? -0.02);
+    const cy = mobile ? halfH * 0.36 : halfH * (figure.dy ?? -0.02);
     const { width: w, height: h } = figure.shape;
     const scale = Math.min(maxH / h, maxW / w);
     // Dónde está cada partícula ahora (a mitad de camino si venía viajando) → punto de partida del viaje.

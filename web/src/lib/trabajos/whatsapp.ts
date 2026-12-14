@@ -7,7 +7,7 @@ const hola = site.whatsappGreeting;
 export const consultaRubro = (nombre: string, mensaje?: string): string =>
   mensaje ?? `${hola} Quiero consultar por ${nombre.toLocaleLowerCase('es-AR')}`;
 
-export const consultaDestacado = (nombre: string): string => `${hola} Vi el trabajo ${nombre} y quiero algo así`;
+export const consultaDestacado = (nombre: string): string => `${hola} Vi el trabajo «${nombre}» y quiero algo así`;
 
 export const consultaCierre = (tipo: 'persona' | 'empresa'): string =>
   tipo === 'persona'

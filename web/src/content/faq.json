@@ -16,7 +16,13 @@
       "id": "demora",
       "category": "pedidos",
       "question": "¿Cuánto tarda mi pedido?",
-      "answer": "7 días como máximo desde que nos decís que sí. A veces, menos."
+      "answer": "7 días como máximo desde que pagás la primera parte. A veces, menos."
+    },
+    {
+      "id": "minimo",
+      "category": "pedidos",
+      "question": "¿Tengo que pedir muchas?",
+      "answer": "No. Hacemos desde una sola prenda."
     },
     {
       "id": "stock",
@@ -42,7 +48,7 @@
       "id": "cambios",
       "category": "pagos",
       "question": "¿Puedo cambiar una prenda?",
-      "answer": "Sí. Escribinos por WhatsApp, contanos qué pasó y lo arreglamos juntos."
+      "answer": "Lo vemos según el caso: escribinos por WhatsApp, contanos qué pasó y lo arreglamos juntos."
     },
     {
       "id": "enviar-diseno",

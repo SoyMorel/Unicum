@@ -113,11 +113,11 @@ describe('datos de la página Trabajos', () => {
 
 describe('mensajes de WhatsApp de Trabajos', () => {
   it('cada botón tiene su mensaje ya escrito', () => {
-    expect(consultaRubro('Gorras')).toBe('Hola Unicum! Quiero consultar por gorras');
-    expect(consultaRubro('Empresas', 'Hola Unicum! Somos una empresa')).toBe('Hola Unicum! Somos una empresa');
-    expect(consultaDestacado('Banderas del club')).toBe('Hola Unicum! Vi el trabajo Banderas del club y quiero algo así');
-    expect(consultaCierre('persona')).toBe('Hola Unicum! Quiero armar mi prenda');
-    expect(consultaCierre('empresa')).toBe('Hola Unicum! Somos una empresa y queremos consultar por prendas u objetos con nuestra marca');
+    expect(consultaRubro('Gorras')).toBe('¡Hola Unicum! Quiero consultar por gorras');
+    expect(consultaRubro('Empresas', '¡Hola Unicum! Somos una empresa')).toBe('¡Hola Unicum! Somos una empresa');
+    expect(consultaDestacado('Banderas del club')).toBe('¡Hola Unicum! Vi el trabajo «Banderas del club» y quiero algo así');
+    expect(consultaCierre('persona')).toBe('¡Hola Unicum! Quiero armar mi prenda');
+    expect(consultaCierre('empresa')).toBe('¡Hola Unicum! Somos una empresa y queremos consultar por prendas u objetos con nuestra marca');
   });
 
   it('ñ, tildes, &, # y ? viajan bien codificados en el link', () => {

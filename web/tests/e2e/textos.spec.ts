@@ -23,3 +23,33 @@ for (const url of ['/', '/destacados', '/personalizado', '/nosotros', '/pregunta
     for (const p of PROHIBIDAS) expect(texto, `${url} dice ${p}`).not.toMatch(p);
   });
 }
+
+// Bitácora 37: arreglos de la segunda revisión.
+test('preguntas frecuentes: dice que no hay mínimo', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/preguntas-frecuentes');
+  await expect(page.getByText('¿Tengo que pedir muchas?')).toBeVisible();
+});
+
+test('los mensajes de WhatsApp arrancan con "¡Hola Unicum!"', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/');
+  const textos = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.get('text') ?? ''));
+  expect(textos.length).toBeGreaterThan(3);
+  for (const t of textos) expect(t.startsWith('¡Hola Unicum!')).toBe(true);
+});
+
+test('el armador no dibuja flechitas (ni en el desplegable)', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/personalizado#armador');
+  const bg = await page.locator('.builder__select').first().evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).not.toContain('svg');
+});
+
+test('en celular, todos los pasos de "El proceso" van alineados a la izquierda', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'solo celular');
+  await prepare(page);
+  await page.goto('/personalizado');
+  const al = await page.locator('article[data-chapter]').evaluateAll((els) => els.map((e) => getComputedStyle(e).textAlign));
+  for (const a of al) expect(['left', 'start']).toContain(a);
+});

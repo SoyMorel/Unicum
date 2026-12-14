@@ -149,7 +149,7 @@ export default function CustomBuilder({ options }: Props) {
         </fieldset>
 
         <fieldset className="builder__group">
-          <legend>5. Estampa</legend>
+          <legend>5. Dónde va tu dibujo</legend>
           <div className="builder__options">
             {options.printZones.map((z) => (
               <label key={z.id} className="chip">
@@ -162,7 +162,7 @@ export default function CustomBuilder({ options }: Props) {
         </fieldset>
 
         <label className="builder__notes">
-          <span>Contanos tu idea (opcional)</span>
+          <span>Contanos tu idea (si querés)</span>
           <textarea value={notes} maxLength={MAX_NOTES} rows={3} placeholder="Ej: letras doradas, el diseño va chico arriba a la izquierda…" onChange={(e) => setNotes(e.target.value)}></textarea>
         </label>
 

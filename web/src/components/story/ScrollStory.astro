@@ -178,7 +178,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
       padding-top: calc(48px + min(100vw * 0.95, 48svh));
     }
     .story__chapter > :not(.story__num) { max-width: 100%; }
-    .story__chapter--right, .story__chapter--top-right, .story__chapter--bottom-right { justify-items: end; text-align: right; }
+    /* En celular todos los pasos van a la izquierda: se leen mejor (alineado a la derecha costaba). */
+    .story__chapter--right, .story__chapter--top-right, .story__chapter--bottom-right { justify-items: start; text-align: left; }
     /* La portada, centrada: el mismo margen a los dos lados. No tiene figura arriba, así que va en el medio de la
        pantalla (antes dejaba media pantalla vacía arriba). */
     .story__chapter--center { padding-left: calc(var(--gutter) + 22px); }

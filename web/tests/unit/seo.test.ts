@@ -3,7 +3,7 @@ import { AI_CRAWLERS, absoluteUrl, llmsTxt, organizationJsonLd, robotsTxt } from
 import { track } from '../../src/lib/analytics';
 import { siteSchema } from '../../src/lib/schema';
 
-const site = { brand: 'UNICUM', whatsapp: '5491131514981', whatsappGreeting: 'Hola Unicum!', url: 'https://unicum.com.ar', analyticsId: '', googleSiteVerification: '', instagram: '' };
+const site = { brand: 'UNICUM', whatsapp: '5491131514981', whatsappGreeting: '¡Hola Unicum!', url: 'https://unicum.com.ar', analyticsId: '', googleSiteVerification: '', instagram: '' };
 
 describe('robots.txt', () => {
   it('deja entrar a todos los buscadores y a cada IA por su nombre, y avisa dónde está el mapa del sitio', () => {

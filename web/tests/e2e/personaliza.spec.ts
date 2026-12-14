@@ -75,7 +75,7 @@ test('el diseño viaja directo a WhatsApp, sin carrito ni precios', async ({ pag
   await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
   const text = await sentMessage(page);
   expect(text).toBe(
-    'Hola Unicum! Quiero mi diseño personalizado:\n• Canguro con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi dibujo o mi logo por acá.',
+    '¡Hola Unicum! Quiero mi diseño personalizado:\n• Canguro con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi dibujo o mi logo por acá.',
   );
   expect(text).not.toContain('$');
 });

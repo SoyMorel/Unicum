@@ -71,7 +71,7 @@ test('un link directo a una pregunta la abre', async ({ page }) => {
 test('al final invita a escribir por WhatsApp', async ({ page }) => {
   await page.goto('/preguntas-frecuentes');
   const cta = page.locator('[data-faq-cta]').getByRole('link', { name: /WhatsApp/ });
-  await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=Hola%20Unicum!/);
+  await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=%C2%A1Hola%20Unicum!/);
   await expect(cta).toHaveAttribute('target', '_blank');
 });
 

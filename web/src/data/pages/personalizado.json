@@ -9,9 +9,9 @@
     ]
   },
   "intro": {
-    "kicker": "Tu diseño, en tu ropa",
+    "kicker": "Tu idea, hecha ropa",
     "title": "Personalizá",
-    "text": "Traenos tu idea y la estampamos en tu ropa, con mucho cuidado y muy buena calidad.",
+    "text": "Traenos tu idea y te hacemos la prenda con tu dibujo, con mucho cuidado y muy buena calidad.",
     "hint": "Deslizá y mirá los 4 pasos",
     "skip": "Ir directo a armarla",
     "position": "center"
@@ -24,7 +24,7 @@
     },
     {
       "title": "Armala *acá*",
-      "text": "Más abajo elegís la prenda, el color y si tu dibujo va adelante o atrás. Y ves cómo queda.",
+      "text": "Más abajo elegís la prenda, el color y si tu dibujo va adelante o atrás.",
       "position": "right"
     },
     {
@@ -33,7 +33,7 @@
       "position": "bottom-left"
     },
     {
-      "title": "La hacemos y es *tuya*",
+      "title": "La hacemos y es *tuya*",
       "text": "Si te gusta, pagás una parte para empezar y el resto cuando la recibís. En 7 días o menos la tenés.",
       "position": "left"
     }
