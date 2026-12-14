@@ -17,8 +17,34 @@
   backdrop-filter: blur(18px);
   box-shadow: var(--shadow-card);
 }
-.preview { width: min(100%, 380px); height: auto; filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.45)); }
-.preview path { transition: fill 0.35s ease; }
+/* La prenda con el dibujo puesto (bitácora 38). Mismo cuadro de 200 x 220 que el dibujo de muestra y las fotos. */
+.lienzo { position: relative; width: min(100%, 380px); aspect-ratio: 200 / 220; filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.45)); }
+.lienzo__base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; }
+.lienzo__zona { position: absolute; display: grid; place-items: center; border-radius: 3px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); }
+.lienzo.is-claro .lienzo__zona { border-color: rgba(26, 16, 48, 0.6); background: rgba(26, 16, 48, 0.06); }
+.lienzo .lienzo__zona.has-dibujo { border-color: transparent; background: none; }
+.lienzo__marca { font-size: clamp(0.62rem, 1.6vw, 0.8rem); color: #fff; opacity: 0.85; }
+.lienzo.is-claro .lienzo__marca { color: #1a1030; }
+.lienzo__dibujo { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; animation: lienzo-llega 0.35s ease-out both; }
+@keyframes lienzo-llega { from { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .lienzo__dibujo { animation: none; } }
+
+/* Subir el dibujo: un botón grande y claro, y después las opciones para cambiarlo. */
+.armador__dibujo { display: grid; gap: 10px; justify-items: center; text-align: center; width: 100%; max-width: 380px; }
+.armador__subir { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #973bed, #ff0066); color: #fff; font-weight: 700; font-size: 1.02rem; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform 0.12s ease; }
+.armador__subir:active { transform: scale(0.97); }
+.armador__subir:focus-within, .armador__mini:focus-within, button.armador__mini:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.armador__ayuda, .armador__tranqui { font-size: 0.88rem; color: rgba(255, 255, 255, 0.8); max-width: 34ch; }
+.armador__check { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.armador__check input { width: 20px; height: 20px; accent-color: #ff0066; }
+.armador__acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.armador__mini { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25); color: #fff; font: inherit; font-size: 0.92rem; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .armador__mini:hover { border-color: #ff4fa3; } }
 
 .builder__views { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25); }
 .builder__views button { border: 0; background: none; padding: 8px 18px; border-radius: var(--radius-pill); font-size: 0.9rem; color: var(--color-muted); transition: background 0.25s ease, color 0.25s ease; }
@@ -68,6 +94,6 @@
 @media (max-width: 900px) {
   .builder { grid-template-columns: 1fr; }
   .builder__preview { position: static; padding: 20px; }
-  .preview { width: min(100%, 220px); }
+  .lienzo { width: min(100%, 260px); }
   .builder__send { width: 100%; }
 }

@@ -53,7 +53,7 @@ test('mandar el diseño del armador se cuenta en Analytics (con la prenda, sin l
   const b = page.locator('[data-builder]');
   await b.scrollIntoViewIfNeeded();
   await expect(b.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr', /.*/);
-  await b.locator('label').filter({ hasText: /^Canguro$/ }).click();
+  await b.locator('label').filter({ hasText: /^Campera$/ }).click();
   await b.locator('[data-version]').selectOption({ label: 'Con cierre niño' });
   await b.locator('label').filter({ hasText: /^10$/ }).click();
   await b.getByLabel(/Contanos tu idea/).fill('Letras doradas');

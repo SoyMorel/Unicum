@@ -11,30 +11,12 @@
       "customizable": true
     },
     {
-      "id": "canguro",
-      "label": "Canguro",
-      "plural": "Canguros",
+      "id": "chomba",
+      "label": "Chomba",
+      "plural": "Chombas",
       "defaultColors": [
         "negro",
-        "gris"
-      ],
-      "customizable": true
-    },
-    {
-      "id": "jogging",
-      "label": "Jogging",
-      "plural": "Joggings",
-      "defaultColors": [
-        "negro"
-      ],
-      "customizable": false
-    },
-    {
-      "id": "buzo-cuello",
-      "label": "Buzo cuello redondo",
-      "plural": "Buzos",
-      "defaultColors": [
-        "negro"
+        "blanco"
       ],
       "customizable": true
     },
@@ -47,37 +29,66 @@
         "blanco"
       ],
       "customizable": true
+    },
+    {
+      "id": "buzo",
+      "label": "Buzo",
+      "plural": "Buzos",
+      "defaultColors": [
+        "negro"
+      ],
+      "customizable": true
+    },
+    {
+      "id": "campera",
+      "label": "Campera",
+      "plural": "Camperas",
+      "defaultColors": [
+        "negro"
+      ],
+      "customizable": true
+    },
+    {
+      "id": "short",
+      "label": "Short",
+      "plural": "Shorts",
+      "defaultColors": [
+        "negro"
+      ],
+      "customizable": true,
+      "zones": [
+        "frente",
+        "espalda"
+      ]
+    },
+    {
+      "id": "pantalon",
+      "label": "Pantalón",
+      "plural": "Pantalones",
+      "defaultColors": [
+        "negro"
+      ],
+      "customizable": true,
+      "zones": [
+        "frente",
+        "espalda"
+      ]
+    },
+    {
+      "id": "gorra",
+      "label": "Gorra",
+      "plural": "Gorras",
+      "defaultColors": [
+        "negro"
+      ],
+      "customizable": true,
+      "zones": [
+        "frente",
+        "espalda"
+      ]
     }
   ],
   "versions": {
-    "canguro": [
-      {
-        "id": "clasico",
-        "label": "Línea clásica",
-        "sizes": "adulto"
-      },
-      {
-        "id": "premium",
-        "label": "Premium adulto",
-        "sizes": "adulto",
-        "specialSizes": "especial"
-      },
-      {
-        "id": "premium-nino",
-        "label": "Premium niño",
-        "sizes": "nino"
-      },
-      {
-        "id": "cierre",
-        "label": "Con cierre adulto",
-        "sizes": "adulto"
-      },
-      {
-        "id": "cierre-nino",
-        "label": "Con cierre niño",
-        "sizes": "nino"
-      }
-    ],
     "remera": [
       {
         "id": "premium",
@@ -96,27 +107,10 @@
         "sizes": "adulto"
       }
     ],
-    "jogging": [
+    "chomba": [
       {
         "id": "adulto",
         "label": "Adulto",
-        "sizes": "adulto"
-      },
-      {
-        "id": "nino",
-        "label": "Niño",
-        "sizes": "nino"
-      }
-    ],
-    "buzo-cuello": [
-      {
-        "id": "premium-nino",
-        "label": "Premium niño",
-        "sizes": "nino"
-      },
-      {
-        "id": "premium",
-        "label": "Premium adulto",
         "sizes": "adulto"
       }
     ],
@@ -130,6 +124,77 @@
         "id": "nino",
         "label": "Niño",
         "sizes": "nino"
+      }
+    ],
+    "buzo": [
+      {
+        "id": "premium",
+        "label": "Premium adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "premium-nino",
+        "label": "Premium niño",
+        "sizes": "nino"
+      }
+    ],
+    "campera": [
+      {
+        "id": "clasico",
+        "label": "Canguro clásica",
+        "sizes": "adulto"
+      },
+      {
+        "id": "premium",
+        "label": "Canguro premium",
+        "sizes": "adulto",
+        "specialSizes": "especial"
+      },
+      {
+        "id": "premium-nino",
+        "label": "Canguro niño",
+        "sizes": "nino"
+      },
+      {
+        "id": "cierre",
+        "label": "Con cierre adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "cierre-nino",
+        "label": "Con cierre niño",
+        "sizes": "nino"
+      }
+    ],
+    "short": [
+      {
+        "id": "adulto",
+        "label": "Adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "nino",
+        "label": "Niño",
+        "sizes": "nino"
+      }
+    ],
+    "pantalon": [
+      {
+        "id": "adulto",
+        "label": "Adulto",
+        "sizes": "adulto"
+      },
+      {
+        "id": "nino",
+        "label": "Niño",
+        "sizes": "nino"
+      }
+    ],
+    "gorra": [
+      {
+        "id": "unica",
+        "label": "Talle único",
+        "sizes": "unico"
       }
     ]
   },
@@ -154,6 +219,9 @@
       "12",
       "14",
       "16"
+    ],
+    "unico": [
+      "Único"
     ]
   },
   "colors": [
@@ -166,41 +234,6 @@
       "id": "blanco",
       "label": "Blanco",
       "hex": "#f4f4f4"
-    },
-    {
-      "id": "gris",
-      "label": "Gris",
-      "hex": "#5f5f63"
-    },
-    {
-      "id": "azul",
-      "label": "Azul",
-      "hex": "#1d3fb8"
-    },
-    {
-      "id": "azul-marino",
-      "label": "Azul marino",
-      "hex": "#1b2a5c"
-    },
-    {
-      "id": "celeste",
-      "label": "Celeste",
-      "hex": "#9fd6e0"
-    },
-    {
-      "id": "rojo",
-      "label": "Rojo",
-      "hex": "#c1121f"
-    },
-    {
-      "id": "verde",
-      "label": "Verde",
-      "hex": "#1b7a3d"
-    },
-    {
-      "id": "beige",
-      "label": "Beige",
-      "hex": "#e7dcc8"
     }
   ],
   "printZones": [

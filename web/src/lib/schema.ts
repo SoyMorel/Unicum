@@ -10,6 +10,8 @@ export const optionsSchema = z.object({
     defaultColors: z.array(z.string()).min(1),
     // Se puede elegir en el armador de "Personalizá".
     customizable: z.boolean().default(false),
+    // Zonas de estampa que tiene esta prenda (ids de "printZones"). Sin esto, todas.
+    zones: z.array(slug).optional(),
   })).min(1),
   // Versiones de cada prenda (línea clásica, premium, niño…), sin precio: el precio se habla por WhatsApp.
   // sizes / specialSizes: el nombre de un grupo de "sizeSets".

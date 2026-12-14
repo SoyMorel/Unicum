@@ -1133,3 +1133,40 @@ Pendiente del dueño:
 - Confirmar la política de cambios.
 - Las preguntas que siguen ocultas (envíos, talles, tela).
 - El menú de íconos (con "ABOUT US" en inglés) es diseño anterior: se puede sumar texto si el dueño quiere.
+
+## 38. Rubros con botones en compu y el armador nuevo (14/12/2026)
+
+Pedido del dueño: "en trabajos, cada rubro debe ser un botón al igual que en mobile" y "tenemos que hacer el armador
+ahora, hacelo, quiero verlo y después te paso las fotos".
+
+- **Rubros (Trabajos):** la fila de nombres debajo de cada rubro ahora son botones también en la compu (antes solo se
+  podían tocar en el celular). Al hacer clic, la página viaja a ese rubro; con el teclado, Tab + Enter. El activo se
+  marca para los lectores de pantalla (`aria-current`) y al pasar el mouse se pone rosa.
+- **Armador (Personalizá), simple y gratis, todo en el navegador de la persona:**
+  - 8 prendas: remera, chomba, musculosa, buzo, campera, short, pantalón y gorra. Todas en negro; remera, chomba y
+    musculosa también en blanco. La gorra es talle único (no pide talle). Gorra, short y pantalón no tienen "pecho
+    chico".
+  - Botón "Poné tu dibujo": la persona elige una foto, un logo o un dibujo y lo ve puesto en la prenda, en cada zona
+    que eligió (frente, espalda, pecho chico), de frente y de espalda.
+  - Si el fondo es liso (blanco, negro o de un color), se saca solo, sin borrar lo que queda adentro del dibujo, y se
+    recorta el aire de alrededor para que ocupe toda la zona. Se puede volver a dejar el fondo ("Sacar el fondo").
+    Siempre un aviso tranquilo: "antes de estampar lo dejamos impecable". Si es una foto con un fondo de muchos colores,
+    se deja como está y se avisa que la preparamos nosotros.
+  - Al tocar "Quiero mi diseño" se guarda la foto de la prenda armada (`unicum-mi-prenda.png`, con frente y espalda
+    si lleva las dos) y se abre WhatsApp con el pedido escrito y "Te mando la foto de mi prenda armada.". El dibujo
+    no se sube a ningún servidor.
+  - Mientras no lleguen las fotos, cada prenda es un dibujo de muestra. **Para poner las fotos:** van en
+    `web/src/assets/armador/` con el nombre `prenda-color-frente.png` / `prenda-color-espalda.png` (ver el `LEEME.md`
+    de esa carpeta); el armador las usa solas. Las zonas de estampa se acomodan en `web/src/lib/armador/prendas.ts`.
+  - Avisos con palabras simples si el archivo no es una imagen o es muy pesado.
+
+`astro check` 0 errores · `npm test` 76/76 · `npm run test:e2e` 264/264 (54 salteadas). Lighthouse celular:
+Personalizá 96 / 100 y Trabajos 91 / 100 (velocidad / accesibilidad).
+
+No verificado en un celular de verdad (falta probar que en iPhone y Android se guarde la foto y se abra WhatsApp).
+
+Pendiente del dueño:
+- Las fotos de las prendas (fondo transparente, frente y espalda, negro y blanco donde corresponda). Con ellas se
+  ajustan el tamaño y el lugar de cada zona de estampa.
+- Los nombres de los modelos de cada prenda ("Premium adulto", "Oversize", "Canguro clásica", "Con cierre"…) y sus
+  talles: hoy son los que había; confirmar cuáles van.

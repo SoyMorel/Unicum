@@ -11,6 +11,11 @@ export function customizableGarments(options: Options): GarmentOption[] {
   return options.garments.filter((g) => g.customizable);
 }
 
+// Las zonas de estampa de una prenda, en el orden de options.json (la gorra no tiene "pecho chico").
+export function zonasDe(garment: Pick<GarmentOption, 'zones'>, options: Pick<Options, 'printZones'>) {
+  return options.printZones.filter((z) => !garment.zones || garment.zones.includes(z.id));
+}
+
 // El diseño validado. null si falta algo o la combinación no existe (el talle se valida contra la versión).
 export function buildCustomDesign(sel: CustomDesign, options: Options): CustomDesign | null {
   const garment = customizableGarments(options).find((g) => g.id === sel.garment);
@@ -18,7 +23,7 @@ export function buildCustomDesign(sel: CustomDesign, options: Options): CustomDe
   if (!options.colors.some((c) => c.id === sel.color)) return null;
   const version = resolveVersions(options, garment.id).find((v) => v.id === sel.version);
   if (!version || !versionSizes(version).includes(sel.size)) return null;
-  const zones = options.printZones.filter((z) => sel.zones.includes(z.id)).map((z) => z.id);
+  const zones = zonasDe(garment, options).filter((z) => sel.zones.includes(z.id)).map((z) => z.id);
   if (!zones.length) return null;
   const notes = sel.notes?.trim().slice(0, MAX_NOTES);
   return { garment: garment.id, version: version.id, color: sel.color, size: sel.size, zones, ...(notes ? { notes } : {}) };

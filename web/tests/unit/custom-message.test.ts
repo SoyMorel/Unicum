@@ -18,7 +18,15 @@ describe('mensaje de WhatsApp de Personalizá', () => {
     expect(msg).not.toContain('Notas');
   });
   it('usa los nombres legibles de prenda y versión', () => {
-    const msg = buildCustomMessage({ garment: 'canguro', version: 'cierre-nino', color: 'negro', size: '10', zones: ['frente'] }, opts, '¡Hola Unicum!');
-    expect(msg).toContain('• Canguro con cierre niño, color negro, talle 10');
+    const msg = buildCustomMessage({ garment: 'campera', version: 'cierre-nino', color: 'negro', size: '10', zones: ['frente'] }, opts, '¡Hola Unicum!');
+    expect(msg).toContain('• Campera con cierre niño, color negro, talle 10');
+  });
+  it('si armó la prenda con su dibujo, avisa que manda la foto', () => {
+    const msg = buildCustomMessage({ garment: 'remera', version: 'premium', color: 'negro', size: 'M', zones: ['frente'] }, opts, '¡Hola Unicum!', { conFoto: true });
+    expect(msg.split(String.fromCharCode(10)).at(-1)).toBe('Te mando la foto de mi prenda armada.');
+  });
+  it('la gorra no dice talle (es único)', () => {
+    const msg = buildCustomMessage({ garment: 'gorra', version: 'unica', color: 'negro', size: 'Único', zones: ['frente'] }, opts, '¡Hola Unicum!');
+    expect(msg).toContain('• Gorra, color negro, estampa: frente');
   });
 });

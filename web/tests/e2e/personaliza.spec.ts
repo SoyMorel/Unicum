@@ -67,7 +67,7 @@ const sentMessage = async (page: Page) => {
 
 test('el diseño viaja directo a WhatsApp, sin carrito ni precios', async ({ page }) => {
   const b = await openBuilder(page);
-  await option(b, 'Canguro').click();
+  await option(b, 'Campera').click();
   await b.locator('[data-version]').selectOption({ label: 'Con cierre niño' });
   await option(b, '10').click();
   await option(b, 'Espalda').click(); // "Frente" viene marcado
@@ -75,7 +75,7 @@ test('el diseño viaja directo a WhatsApp, sin carrito ni precios', async ({ pag
   await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
   const text = await sentMessage(page);
   expect(text).toBe(
-    '¡Hola Unicum! Quiero mi diseño personalizado:\n• Canguro con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi dibujo o mi logo por acá.',
+    '¡Hola Unicum! Quiero mi diseño personalizado:\n• Campera con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi dibujo o mi logo por acá.',
   );
   expect(text).not.toContain('$');
 });
@@ -95,11 +95,105 @@ test('sin zona de estampa no se puede agregar', async ({ page }) => {
 
 test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page }) => {
   const b = await openBuilder(page);
-  await option(b, 'Canguro').click();
-  await option(b, 'Gris').click();
-  await option(b, 'Buzo cuello redondo').click(); // no tiene gris, y arranca en la versión niño
+  await option(b, 'Remera').click();
+  await option(b, 'Blanco').click();
+  await option(b, 'Buzo').click(); // el buzo es solo negro
   await expect(b.getByRole('radio', { name: 'Negro' })).toBeChecked();
+  await expect(b.getByRole('radio', { name: 'Blanco' })).toHaveCount(0);
   await expect(b.getByRole('button', { name: 'Quiero mi diseño' })).toBeEnabled();
+});
+
+// Bitácora 38: el armador nuevo. La persona sube su dibujo, lo ve puesto en la prenda (con el fondo sacado si es liso),
+// y al mandarlo se guarda la foto de la prenda y se abre WhatsApp. Todo pasa en su navegador: no se sube a ningún lado.
+const PRENDAS = ['Remera', 'Chomba', 'Musculosa', 'Buzo', 'Campera', 'Short', 'Pantalón', 'Gorra'];
+
+// Un logo negro sobre fondo blanco, hecho en el navegador (PNG).
+async function logo(page: Page) {
+  const b64 = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 120; c.height = 80;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 120, 80);
+    x.fillStyle = '#000'; x.fillRect(30, 20, 60, 40);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  return { name: 'mi-logo.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') };
+}
+const subir = (b: import('@playwright/test').Locator) => b.locator('input[type="file"]');
+
+test.describe('armador con tu dibujo', () => {
+  test('ofrece las 8 prendas; negro en todas y blanco solo en remera, chomba y musculosa', async ({ page }) => {
+    const b = await openBuilder(page);
+    await expect(b.locator('input[name="custom-garment"]')).toHaveCount(PRENDAS.length);
+    for (const p of PRENDAS) {
+      await option(b, p).click();
+      await expect(b.getByRole('radio', { name: 'Negro' })).toBeVisible();
+      await expect(b.getByRole('radio', { name: 'Blanco' })).toHaveCount(['Remera', 'Chomba', 'Musculosa'].includes(p) ? 1 : 0);
+    }
+  });
+
+  test('la gorra no tiene "pecho chico" ni talle para elegir', async ({ page }) => {
+    const b = await openBuilder(page);
+    await option(b, 'Pecho chico').click();
+    await option(b, 'Gorra').click();
+    await expect(option(b, 'Pecho chico')).toHaveCount(0);
+    await expect(b.getByText('4. Talle')).toHaveCount(0);
+    await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+    expect(await sentMessage(page)).toContain('• Gorra, color negro, estampa: frente');
+  });
+
+  test('subís tu dibujo, lo ves puesto en la prenda y se le saca el fondo', async ({ page }) => {
+    const b = await openBuilder(page);
+    await subir(b).setInputFiles(await logo(page));
+    const puesto = b.locator('[data-dibujo]');
+    await expect(puesto).toHaveCount(1);
+    await expect(puesto).toBeVisible();
+    await expect(b.getByRole('checkbox', { name: 'Sacar el fondo' })).toBeChecked();
+    await expect(b.getByText(/antes de estampar/)).toBeVisible();
+    // El fondo blanco se fue y el aire de alrededor se recortó: queda justo el rectángulo negro (60 x 40).
+    const medida = await puesto.evaluate(async (img: HTMLImageElement) => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; });
+    expect(medida).toEqual([60, 40]);
+    // Con el dibujo puesto ya no se ve el marco de puntos (tampoco en la prenda blanca).
+    await option(b, 'Blanco').click();
+    await expect(b.locator('.lienzo__zona').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    // Con la espalda elegida, al ver la espalda también está puesto.
+    await option(b, 'Espalda').click();
+    await expect(b.locator('[data-dibujo]')).toHaveCount(1);
+    await expect(b.getByRole('button', { name: 'Espalda' })).toHaveAttribute('aria-pressed', 'true');
+    // Se puede volver a dejar el fondo.
+    await b.getByRole('checkbox', { name: 'Sacar el fondo' }).uncheck();
+    await expect(b.getByRole('checkbox', { name: 'Sacar el fondo' })).not.toBeChecked();
+  });
+
+  test('al mandarlo, se guarda la foto de tu prenda y WhatsApp avisa que la mandás', async ({ page }) => {
+    const b = await openBuilder(page);
+    await subir(b).setInputFiles(await logo(page));
+    await expect(b.locator('[data-dibujo]')).toHaveCount(1);
+    await expect(b.getByText(/se guarda la foto de tu prenda/)).toBeVisible();
+    const bajada = page.waitForEvent('download');
+    await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+    const d = await bajada;
+    expect(d.suggestedFilename()).toBe('unicum-mi-prenda.png');
+    const text = await sentMessage(page);
+    expect(text.split('\n').at(-1)).toBe('Te mando la foto de mi prenda armada.');
+  });
+
+  test('si el archivo no es una imagen, avisa con palabras simples', async ({ page }) => {
+    const b = await openBuilder(page);
+    await subir(b).setInputFiles({ name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') });
+    await expect(b.getByRole('alert')).toContainText('No pudimos abrir esa imagen');
+    await expect(b.locator('[data-dibujo]')).toHaveCount(0);
+  });
+
+  test('se puede sacar el dibujo y volver a empezar', async ({ page }) => {
+    const b = await openBuilder(page);
+    await subir(b).setInputFiles(await logo(page));
+    await expect(b.locator('[data-dibujo]')).toHaveCount(1);
+    await b.getByRole('button', { name: 'Sacar dibujo' }).click();
+    await expect(b.locator('[data-dibujo]')).toHaveCount(0);
+    await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+    expect((await sentMessage(page)).split('\n').at(-1)).toBe('Te paso mi dibujo o mi logo por acá.');
+  });
 });
 
 test('si el script de animación no carga, los textos igual se ven', async ({ page }) => {
