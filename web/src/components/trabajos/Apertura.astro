@@ -74,7 +74,7 @@ const { text, fotos } = Astro.props;
 
   // Las fotos arrancan desordenadas por los bordes y se ordenan en la grilla al bajar.
   if (!prefersReducedMotion()) {
-    const smooth = initSmoothScroll();
+    initSmoothScroll();
     const scatter = [[.1, .2], [.88, .18], [.07, .72], [.9, .76], [.26, .9], [.72, .9], [.3, .1], [.7, .1]];
     const cards = gsap.utils.toArray<HTMLElement>('[data-ap-card]');
     const tl = gsap.timeline({
@@ -106,81 +106,6 @@ const { text, fotos } = Astro.props;
     });
     tl.fromTo('[data-ap-after]', { opacity: 0, scale: 0.92, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', ease: 'power2.out', duration: 0.2, immediateRender: false }, 0.8);
 
-    // Un solo gesto: dentro del tramo fijo, cualquier gesto lleva solo hasta la otra punta (esparcidas ↔ juntas) con
-    // una transición; afuera del tramo, el scroll es el normal.
-    const st = tl.scrollTrigger;
-    if (smooth && st) {
-      // Pareja (casi lineal, apenas suave en las puntas): las curvas las pone cada foto, así el viaje se reparte en
-      // los 2,2 s y no se amontona en el medio. Más lenta que los pasos de Personalizado: es un momento para mirar.
-      const ease = (t: number) => 0.85 * t + 0.15 * (-(Math.cos(Math.PI * t) - 1) / 2);
-      let busy = false;
-      let lastWheel = 0;
-      const inRange = () => window.scrollY >= st.start - 2 && window.scrollY <= st.end + 2;
-      // Adónde lleva el gesto, o null si sale del tramo (ahí manda el scroll normal).
-      const target = (dir: 1 | -1) => (dir > 0 ? (window.scrollY < st.end - 2 ? st.end : null) : (window.scrollY > st.start + 2 ? st.start : null));
-      const go = (to: number) => {
-        busy = true;
-        smooth.scrollTo(to, { duration: 2.2, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
-      };
-
-      // Ruedita / trackpad: un gesto nuevo empieza tras ~180 ms quieto (así la inercia no cuenta como otro gesto).
-      window.addEventListener('wheel', (e) => {
-        const now = performance.now();
-        const fresh = now - lastWheel > 180;
-        lastWheel = now;
-        if (!inRange() || Math.abs(e.deltaY) < 1) return;
-        const to = target(e.deltaY > 0 ? 1 : -1);
-        if (to === null) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (fresh && !busy) go(to);
-      }, { capture: true, passive: false });
-
-      window.addEventListener('keydown', (e) => {
-        if (!inRange() || (e.target as HTMLElement).closest('input, textarea, select, button')) return;
-        const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
-        if (!dir) return;
-        const to = target(dir);
-        if (to === null) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (!busy) go(to);
-      }, { capture: true });
-
-      // Celular: deslizar ~30 px alcanza. La dirección se decide al empezar el gesto.
-      let touchY = 0;
-      let touchDir: 0 | 1 | -1 = 0;
-      let touchDone = false;
-      window.addEventListener('touchstart', (e) => {
-        touchY = e.touches[0]?.clientY ?? 0;
-        touchDir = 0;
-        touchDone = false;
-      }, { capture: true, passive: true });
-      window.addEventListener('touchmove', (e) => {
-        if (!inRange()) return;
-        const dy = touchY - (e.touches[0]?.clientY ?? touchY);
-        if (!touchDir && Math.abs(dy) > 6) touchDir = dy > 0 ? 1 : -1;
-        if (!touchDir) return;
-        const to = target(touchDir);
-        if (to === null) return;
-        e.preventDefault();
-        if (!touchDone && !busy && Math.abs(dy) > 30) {
-          touchDone = true;
-          go(to);
-        }
-      }, { capture: true, passive: false });
-
-      // Si el scroll queda a mitad del tramo (por ejemplo, subiendo con impulso desde más abajo), va a la punta más cercana.
-      let idle = 0;
-      smooth.on('scroll', () => {
-        if (busy) return;
-        clearTimeout(idle);
-        idle = window.setTimeout(() => {
-          if (busy || !inRange()) return;
-          const y = window.scrollY;
-          if (y > st.start + 2 && y < st.end - 2) go(y - st.start < st.end - y ? st.start : st.end);
-        }, 160);
-      });
-    }
+    // El gesto que la recorre (2,2 s, esparcidas ↔ juntas) lo maneja la página: src/lib/motion/sectionSteps.ts.
   }
 </script>

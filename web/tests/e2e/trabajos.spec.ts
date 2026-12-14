@@ -441,6 +441,107 @@ test.describe('Trabajos', () => {
     });
   });
 
+  // Pedido del dueño (bitácora 33): de una sección a la siguiente, un solo gesto. Lo único con scroll libre es la galería.
+  test.describe('un gesto por sección (la galería libre)', () => {
+    // Dónde empieza y termina cada parte (si la sección queda fija, cuenta el espacio que ocupa mientras está fija).
+    const lugares = (page: Page) => page.evaluate(() => {
+      const caja = (el: Element) => { const b = el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el; const r = b.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; };
+      const q = (s: string) => document.querySelector(s)!;
+      return {
+        apFin: caja(q('[data-apertura]'))[1] - innerHeight,
+        rubros: caja(q('[data-rubros]')),
+        galeria: caja(q('[data-galeria]'))[0],
+        galeriaFin: caja(q('.trabajos__more'))[1] - innerHeight,
+        cierre: caja(q('[data-cierre]'))[0],
+        fondo: document.documentElement.scrollHeight - innerHeight,
+        vh: innerHeight,
+      };
+    });
+    const y = (page: Page) => page.evaluate(() => Math.round(scrollY));
+    const llegaA = async (page: Page, destino: number) => {
+      await expect.poll(() => y(page), { timeout: 6000 }).toBeGreaterThan(Math.round(destino) - 4);
+      await expect.poll(() => y(page), { timeout: 6000 }).toBeLessThan(Math.round(destino) + 4);
+      await page.waitForTimeout(500);
+      expect(Math.abs((await y(page)) - destino)).toBeLessThan(4);
+    };
+    const ir = async (page: Page, destino: number) => {
+      await page.evaluate((d) => window.scrollTo(0, d), Math.round(destino));
+      await page.waitForTimeout(1500);
+    };
+
+    test('en compu: apertura → rubros → galería libre → cierre → final, de a un gesto', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'la ruedita es de compu');
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      await page.mouse.move(700, 450);
+      const rueda = async (dy: number) => { await page.mouse.wheel(0, dy); await page.waitForTimeout(100); };
+      await rueda(60);
+      let l = await lugares(page);
+      await llegaA(page, l.apFin);
+      await page.waitForTimeout(400);
+      await rueda(60);
+      l = await lugares(page);
+      await llegaA(page, l.rubros[0]);
+      // Del último rubro a la galería, un gesto.
+      await ir(page, l.rubros[1] - l.vh);
+      await rueda(60);
+      await llegaA(page, l.galeria);
+      // En la galería el scroll es libre: un poco de ruedita mueve un poco, no salta.
+      await page.waitForTimeout(400);
+      await rueda(120);
+      await page.waitForTimeout(1200);
+      const enGaleria = await y(page);
+      expect(enGaleria).toBeGreaterThan(l.galeria + 40);
+      expect(enGaleria).toBeLessThan(l.galeria + 400);
+      // Al terminar la galería, un gesto lleva al cierre y otro al final de la página.
+      await ir(page, l.galeriaFin);
+      await rueda(60);
+      await llegaA(page, l.cierre);
+      await page.waitForTimeout(400);
+      await rueda(60);
+      await llegaA(page, l.fondo);
+      // Y para arriba, de a un gesto también.
+      await page.waitForTimeout(400);
+      await rueda(-60);
+      await llegaA(page, l.cierre);
+    });
+
+    test('en celular: un deslizamiento por sección, la galería libre', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'solo celular');
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      const deslizar = (desde: number, hasta: number) => page.evaluate(([a, b]) => {
+        const t = (yy: number) => new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: yy });
+        window.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], cancelable: true, bubbles: true }));
+        const m = new TouchEvent('touchmove', { touches: [t(b)], cancelable: true, bubbles: true });
+        window.dispatchEvent(new TouchEvent('touchmove', { touches: [t((a + b) / 2)], cancelable: true, bubbles: true }));
+        window.dispatchEvent(m);
+        window.dispatchEvent(new TouchEvent('touchend', { touches: [], cancelable: true, bubbles: true }));
+        return m.defaultPrevented;
+      }, [desde, hasta]);
+      await deslizar(600, 540);
+      let l = await lugares(page);
+      await llegaA(page, l.apFin);
+      await page.waitForTimeout(400);
+      await deslizar(600, 540);
+      l = await lugares(page);
+      await llegaA(page, l.rubros[0]);
+      // Desde los rubros, cada deslizamiento lleva a la punta siguiente hasta llegar a la galería.
+      for (let i = 0; i < 3 && (await y(page)) < l.galeria - 4; i++) {
+        await page.waitForTimeout(400);
+        await deslizar(600, 540);
+        await page.waitForTimeout(1600);
+      }
+      await llegaA(page, l.galeria);
+      // En la galería, el dedo mueve la página normal (no se frena el gesto).
+      await page.waitForTimeout(400);
+      expect(await deslizar(600, 540)).toBe(false);
+      await ir(page, l.galeriaFin);
+      await deslizar(600, 540);
+      await llegaA(page, l.cierre);
+    });
+  });
+
   test('la apertura invita a deslizar y mirar con atención', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.ap__lead')).toHaveText('Deslizá y mirá con atención.');
