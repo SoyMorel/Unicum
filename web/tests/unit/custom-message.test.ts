@@ -6,9 +6,9 @@ import type { Options } from '../../src/lib/schema';
 const opts = options as unknown as Options;
 
 describe('mensaje de WhatsApp de Personalizá', () => {
-  it('describe el diseño en texto, sin precios, y pide el PNG', () => {
+  it('describe el diseño en texto, sin precios, y avisa que manda el dibujo', () => {
     const msg = buildCustomMessage({ garment: 'remera', version: 'premium', color: 'negro', size: 'M', zones: ['frente', 'espalda'], notes: 'Logo chico' }, opts, 'Hola Unicum!');
-    expect(msg).toBe('Hola Unicum! Quiero mi diseño personalizado:\n• Remera premium adulto, color negro, talle M, estampa: frente + espalda\n  Notas: Logo chico\nTe paso mi diseño en PNG por acá.');
+    expect(msg).toBe('Hola Unicum! Quiero mi diseño personalizado:\n• Remera premium adulto, color negro, talle M, estampa: frente + espalda\n  Notas: Logo chico\nTe paso mi dibujo o mi logo por acá.');
     expect(msg).not.toMatch(/\$/);
   });
   it('aclara el talle especial', () => {

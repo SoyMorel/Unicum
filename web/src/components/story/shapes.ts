@@ -154,3 +154,19 @@ function sampleText(t: NonNullable<Shape['texts']>[number], count: number): [num
   // De píxeles del lienzo a coordenadas del dibujo.
   return pts.map(([x, y]) => [t.x + (x - width / 2) / scale, t.y + (y - height / 2) / scale]);
 }
+
+// Paso 4 ("La hacemos y es tuya"): un regalo con su moño, la prenda lista para la persona.
+export const GIFT: Shape = {
+  width: 360,
+  height: 340,
+  paths: [
+    // Caja y tapa.
+    { d: 'M62 156 L298 156 L298 322 L62 322 Z' },
+    { d: 'M44 112 L316 112 L316 156 L44 156 Z' },
+    // Cinta.
+    { d: 'M180 112 L180 322', weight: 0.9 },
+    // Moño: dos lazos.
+    { d: 'M180 112 C150 52 88 56 106 96 C118 118 160 114 180 112', weight: 1 },
+    { d: 'M180 112 C210 52 272 56 254 96 C242 118 200 114 180 112', weight: 1 },
+  ],
+};

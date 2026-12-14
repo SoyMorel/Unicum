@@ -23,7 +23,7 @@ const builderLabel = plainTitle(content.builder.title);
     />
     <section class="page custom__builder" id="armador" aria-labelledby="armador-title">
       <header class="custom__head" data-reveal>
-        <span class="story__num" aria-hidden="true">{String(content.chapters.length + 1).padStart(2, '0')}</span>
+        {/* Sin número: el armador no es un paso más después del final, es donde se hace el paso 2 ("Armala acá"). */}
         <p class="story__kicker">{content.builder.kicker}</p>
         <h2 id="armador-title" class="custom__title">
           {builderTitle.map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}

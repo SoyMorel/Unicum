@@ -171,7 +171,7 @@ export default function CustomBuilder({ options }: Props) {
             <span>Quiero mi diseño</span>
           </button>
         </div>
-        <p className="builder__note">Te confirmamos el precio por WhatsApp. Después mandanos tu diseño en PNG por ahí.</p>
+        <p className="builder__note">Te respondemos por WhatsApp. Ahí nos mandás tu dibujo o tu logo, como lo tengas.</p>
       </form>
     </div>
   );

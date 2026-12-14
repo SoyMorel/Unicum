@@ -9,34 +9,38 @@
     ]
   },
   "intro": {
-    "kicker": "Diseños personalizados",
+    "kicker": "Tu diseño, en tu ropa",
     "title": "Personalizá",
-    "text": "Traenos tu idea. Nosotros le ponemos la calidad para que tu remera sea tan Unicum como vos.",
+    "text": "Traenos tu idea y la estampamos en tu ropa, con mucho cuidado y muy buena calidad.",
+    "hint": "Deslizá y mirá los 4 pasos",
+    "skip": "Ir directo a armarla",
     "position": "center"
   },
   "chapters": [
     {
-      "kicker": "Paso 1",
-      "title": "Traenos tu *idea*",
-      "text": "Mandanos tu diseño en PNG, en el tamaño real que quieras que tenga sobre la prenda.",
+      "title": "Contanos tu *idea*",
+      "text": "Puede ser un logo, un dibujo, una foto o algo que imaginaste. Para vos, para tu grupo o para tu marca.",
       "position": "top-left"
     },
     {
-      "kicker": "Paso 2",
-      "title": "Elegí tu *prenda*",
-      "text": "Remera, buzo, musculosa o buzo bebé. Color, talle y dónde va la estampa: más detallado el pedido, más fácil es.",
+      "title": "Armala *acá*",
+      "text": "Más abajo elegís la prenda, el color y si tu dibujo va adelante o atrás. Y ves cómo queda.",
       "position": "right"
     },
     {
-      "kicker": "Paso 3",
-      "title": "Y *listo*",
-      "text": "Aboná con transferencia o tarjeta y en 7 días tenés tu prenda. Algodón premium 24.1: tu diseño, nivel Unicum.",
+      "title": "Te mostramos cómo *queda*",
+      "text": "Por WhatsApp te mandamos una imagen de tu prenda, gratis. La cambiamos las veces que quieras, hasta que te encante.",
       "position": "bottom-left"
+    },
+    {
+      "title": "La hacemos y es *tuya*",
+      "text": "Si te gusta, pagás una parte para empezar y el resto cuando la recibís. En 7 días o menos la tenés.",
+      "position": "top-right"
     }
   ],
   "builder": {
     "kicker": "Tu turno",
-    "title": "Armá tu *diseño*",
-    "lead": "Elegí la prenda, el color, el talle y dónde va la estampa. Te lo mandamos armado por WhatsApp."
+    "title": "Armá tu *prenda*",
+    "lead": "Elegí la prenda, el color, el talle y dónde va tu dibujo. Después nos lo mandás por WhatsApp y te ayudamos con todo."
   }
 }

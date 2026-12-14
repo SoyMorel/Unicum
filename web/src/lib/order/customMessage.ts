@@ -15,6 +15,6 @@ export function buildCustomMessage(design: CustomDesign, options: Options, greet
   const lines = [`${greeting} Quiero mi diseño personalizado:`];
   lines.push(`• ${garment?.label ?? design.garment} ${lower(version?.label ?? design.version)}, color ${lower(colorLabel)}, talle ${design.size}${special ? ' (especial)' : ''}, estampa: ${design.zones.map((z) => lower(zoneLabel(z))).join(' + ')}`);
   if (design.notes) lines.push(`  Notas: ${design.notes}`);
-  lines.push('Te paso mi diseño en PNG por acá.');
+  lines.push('Te paso mi dibujo o mi logo por acá.');
   return lines.join('\n');
 }

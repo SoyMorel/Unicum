@@ -4,7 +4,7 @@
 // de las partículas viaja a dibujar una figura en contorno (como una constelación) y pasa de una figura a la otra.
 // Este módulo no depende de React: lo usan el componente <Particles /> de Personalizá y el cielo de Trabajos.
 import { Camera, Geometry, Mesh, Program, Renderer } from 'ogl';
-import { IDEA, samplePoints, TEE, TEE_IDEA, type Shape } from './shapes';
+import { GIFT, IDEA, samplePoints, TEE, TEE_IDEA, type Shape } from './shapes';
 
 // Cantidad de partículas (en celular, menos: la pantalla es chica y el teléfono trabaja menos).
 const COUNT = { desktop: 1150, mobile: 820 };
@@ -12,10 +12,10 @@ const COUNT = { desktop: 1150, mobile: 820 };
 // donde hacen falta casi las mismas para que el cielo no quede vacío).
 const SHAPE_SHARE = { desktop: 0.8, mobile: 0.7 };
 
-// Cómo se ve el cielo en cada paso (portada, pasos 1 a 3 y armador): qué tan abierto y qué tan rápido gira.
+// Cómo se ve el cielo en cada paso (portada, pasos 1 a 4 y armador): qué tan abierto y qué tan rápido gira.
 // En el armador se abre y se calma para no distraer.
-const SPREAD = [13, 10, 8, 7, 12];
-const SPEED = [0.08, 0.16, 0.24, 0.12, 0.06];
+const SPREAD = [13, 10, 8, 7, 7, 12];
+const SPEED = [0.08, 0.16, 0.24, 0.12, 0.14, 0.06];
 
 // Figura que dibujan las partículas en cada paso (en la portada y el armador, ninguna: cielo libre).
 // En compu: side, de qué lado queda (el libre de texto); dx, qué tan lejos del centro; dy, un poco más arriba (+)
@@ -25,6 +25,7 @@ const FIGURES: Record<number, Figure> = {
   1: { shape: IDEA, name: 'idea', side: 'right', dx: 0.38, dy: -0.4, maxW: 1.0 },
   2: { shape: TEE, name: 'tee', side: 'left' },
   3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
+  4: { shape: GIFT, name: 'regalo', side: 'left' },
 };
 
 const hexToRgb = (hex: string): [number, number, number] => {

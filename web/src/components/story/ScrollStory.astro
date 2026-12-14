@@ -9,7 +9,8 @@ import { plainTitle, titleParts } from '../../lib/ui/accent';
 // position: dónde va el texto de ese paso en compu (en celular, todos van abajo). En el título, *palabra* se
 // destaca con el degradé de la marca.
 type Position = 'center' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom-left' | 'bottom-right';
-type Chapter = { kicker?: string; title: string; text: string; position?: string };
+// hint: texto de la pista para deslizar (lo imprime la rasqueta); skip: atajo a la sección siguiente (el armador).
+type Chapter = { kicker?: string; title: string; text: string; position?: string; hint?: string; skip?: string };
 const POSITIONS: Position[] = ['center', 'top-left', 'top-right', 'left', 'right', 'bottom-left', 'bottom-right'];
 const asPos = (p: string | undefined, fallback: Position): Position => (POSITIONS.includes(p as Position) ? (p as Position) : fallback);
 interface Props {
@@ -33,8 +34,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <span class="story__dot-label">Inicio</span>
       </button>
       {chapters.map((c, i) => (
-        <button type="button" class="story__dot" data-go={i + 1} aria-label={`Ir a: ${c.kicker ? c.kicker + ', ' : ''}${plainTitle(c.title)}`}>
-          <span class="story__dot-label">{c.kicker ?? pad(i + 1)}</span>
+        <button type="button" class="story__dot" data-go={i + 1} aria-label={`Ir a: Paso ${i + 1}, ${plainTitle(c.title)}`}>
+          <span class="story__dot-label">{`Paso ${i + 1}`}</span>
         </button>
       ))}
       {next && (
@@ -52,15 +53,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
         {titleParts(intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
       </h1>
       <p class="story__text">{intro.text}</p>
-      <p class="story__hint" data-story-hint>
-        <span class="story__hint-line" aria-hidden="true"></span>
-        <span>Deslizá para ver los pasos</span>
-      </p>
+      {/* Pista para deslizar: una pasada de rasqueta (como al estampar) imprime el texto, igual que en Trabajos. */}
+      <p class="story__hint" data-story-hint><span class="story__ink">{intro.hint ?? 'Deslizá y mirá los pasos'}</span><span class="story__blade" aria-hidden="true"></span></p>
+      {next && intro.skip && <a class="story__skip" href={`#${next.id}`} data-story-skip>{intro.skip}</a>}
     </header>
     {chapters.map((c, i) => (
       <article class={`story__chapter story__chapter--${posOf(c, i)}`} data-chapter data-pos={posOf(c, i)}>
+        {/* El número grande ya dice qué paso es (con "PASO 1" encima se leía como tachado). */}
         <span class="story__num" aria-hidden="true">{pad(i + 1)}</span>
-        {c.kicker && <p class="story__kicker">{c.kicker}</p>}
         <h2 class="story__title">
           {titleParts(c.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
         </h2>
@@ -115,13 +115,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .story__chapter--bottom-left { place-content: end start; justify-items: start; text-align: left; }
   .story__chapter--bottom-right { place-content: end end; justify-items: end; text-align: right; }
 
-  /* Pista para deslizar: solo cuando la historia se maneja por pasos. */
-  .story__hint { display: none; align-items: center; gap: 12px; margin-top: 28px; font-size: 0.8rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-muted); font-family: var(--font-body); }
-  .story:global(.is-stepping) .story__hint { display: inline-flex; }
-  .story__hint-line { position: relative; width: 1px; height: 38px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
-  .story__hint-line::after { content: ""; position: absolute; left: 0; top: -40%; width: 100%; height: 40%; background: #c9a4ff; animation: hint-drop 1.8s ease-in-out infinite; }
-  @keyframes hint-drop { to { top: 100%; } }
+  /* Pista para deslizar (solo cuando la historia se maneja por pasos): una pasada de rasqueta, como al estampar, que de
+     izquierda a derecha "imprime" el texto y lo repite (la misma de los rubros de Trabajos). Sin flechas. */
+  .story__hint { display: none; position: relative; width: max-content; max-width: 100%; margin-top: 26px;
+    font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.06em; text-transform: uppercase; color: #ff4fa3; }
+  .story:global(.is-stepping) .story__hint { display: block; }
+  .story__ink { display: inline-block; animation: story-ink 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
+  .story__blade { position: absolute; inset: -6px 0; pointer-events: none; animation: story-blade 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
+  .story__blade::after { content: ""; position: absolute; top: 0; bottom: 0; left: -8px; width: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 14px rgba(255, 0, 102, .9); }
+  @keyframes story-ink { 0%, 8% { clip-path: inset(0 100% 0 0); opacity: 1; } 40%, 82% { clip-path: inset(0 0 0 0); opacity: 1; } 96%, 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+  @keyframes story-blade { 0%, 8% { transform: none; opacity: 1; } 40% { transform: translateX(100%); opacity: 1; } 48%, 100% { transform: translateX(100%); opacity: 0; } }
   .story:not([data-step="0"]) .story__hint { opacity: 0 !important; transition: opacity 0.4s ease; }
+  @media (prefers-reduced-motion: reduce) { .story__ink, .story__blade { animation: none; } .story__blade { display: none; } }
+
+  /* Atajo al armador desde la portada (para quien ya sabe lo que quiere). Los textos dejan pasar el clic; este no. */
+  .story__skip { pointer-events: auto; display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px;
+    color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: #ff0066; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .story__skip:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+  @media (hover: hover) and (pointer: fine) { .story__skip:hover { text-decoration-color: #fff; } }
+  /* Sin el último renglón con una sola palabra. */
+  .story__text { text-wrap: pretty; }
 
   /* Indicador de pasos (se puede tocar para saltar). */
   .story__rail { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); z-index: 3; display: grid; gap: 4px; }
@@ -145,10 +158,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .story__dot:focus-visible .story__dot-label { opacity: 1; transform: translate(0, -50%); }
 
   @media (max-width: 900px) {
-    .story__rail { right: 4px; gap: 2px; }
-    .story__dot { width: 26px; min-height: 26px; }
+    /* Cada punto se puede tocar cómodo (44 px), aunque lo que se ve es chiquito. */
+    .story__rail { right: 0; gap: 0; }
+    .story__dot { width: 44px; min-height: 44px; }
     .story__dot::after { width: 9px; height: 9px; }
-    .story__dot[aria-current="step"] { min-height: 32px; }
+    .story__dot[aria-current="step"] { min-height: 44px; }
     .story__dot[aria-current="step"]::after { height: 24px; }
     .story__dot-label { display: none; }
     .story__num { font-size: clamp(5rem, 26vw, 7.5rem); }
@@ -163,8 +177,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .story__chapter > :not(.story__num) { max-width: 100%; }
     .story__chapter--right, .story__chapter--top-right, .story__chapter--bottom-right { justify-items: end; text-align: right; }
-    /* La portada, centrada: el mismo margen a los dos lados. */
+    /* La portada, centrada: el mismo margen a los dos lados. No tiene figura arriba, así que va en el medio de la
+       pantalla (antes dejaba media pantalla vacía arriba). */
     .story__chapter--center { padding-left: calc(var(--gutter) + 22px); }
+    .story__chapter--intro { place-content: center; padding-top: 12vh; padding-bottom: 12vh; }
     .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
     .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
   }
@@ -185,6 +201,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
         story.querySelectorAll('[data-go]').forEach((d) => d.toggleAttribute('aria-current', d === dot));
         dot.setAttribute('aria-current', 'step');
       }));
+      // Igual se avisa qué paso está en el medio de la pantalla: las partículas dibujan su figura quieta (si no, cada
+      // paso dejaba en celular una pantalla negra vacía donde iba la figura).
+      const nextStatic = story.dataset.next ? document.getElementById(story.dataset.next) : null;
+      const stopsStatic: HTMLElement[] = nextStatic ? [...chaptersStatic, nextStatic] : chaptersStatic;
+      const io = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const i = stopsStatic.indexOf(en.target as HTMLElement);
+          if (String(i) === story.dataset.step) continue;
+          story.dataset.step = String(i);
+          window.dispatchEvent(new CustomEvent('story:step', { detail: { index: i } }));
+        }
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      stopsStatic.forEach((el) => io.observe(el));
       return;
     }
 
@@ -272,7 +302,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     // Teclado.
     window.addEventListener('keydown', (e) => {
-      if (!inStory() || (e.target as HTMLElement).closest('input, textarea, select, button')) return;
+      // En campos y botones, las teclas son de ellos (salvo las flechas sobre un punto del indicador, ya tocado).
+      const el = e.target as HTMLElement;
+      if (!inStory() || el.closest('input, textarea, select') || (el.closest('button, a') && (!el.closest('.story__dot') || e.key === ' '))) return;
       const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
       if (!dir) return;
       const next = target(dir);
@@ -320,6 +352,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     mark(current());
     dots.forEach((dot) => dot.addEventListener('click', () => { if (!busy) go(Number(dot.dataset.go)); }));
     // Botón del último paso: lleva a la sección siguiente con la misma transición.
+    // El atajo de la portada ("Ir directo a armarla") hace lo mismo.
+    story.querySelector<HTMLAnchorElement>('[data-story-skip]')?.addEventListener('click', (e) => {
+      if (!nextEl) return;
+      e.preventDefault();
+      if (!busy) go(final);
+    });
     story.querySelector<HTMLAnchorElement>('[data-story-next]')?.addEventListener('click', (e) => {
       if (!nextEl) return;
       e.preventDefault();

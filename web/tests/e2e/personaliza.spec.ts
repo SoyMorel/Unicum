@@ -1,12 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
 import { prepare, waitHydrated } from './helpers';
 
-test('la historia muestra el título y los 3 pasos', async ({ page }) => {
+// Bitácora 35: los pasos cuentan el proceso real (idea, armarla, la mostramos gratis por WhatsApp, la hacemos).
+const PASOS = ['Contanos tu idea', 'Armala acá', 'Te mostramos cómo queda', 'La hacemos y es tuya'];
+
+test('la historia muestra el título y los 4 pasos', async ({ page }) => {
   await prepare(page);
   await page.goto('/personalizado');
-  await expect(page.locator('[data-chapter]')).toHaveCount(4);
+  await expect(page.locator('[data-chapter]')).toHaveCount(5);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Personalizá');
-  for (const t of ['Traenos tu idea', 'Elegí tu prenda', 'Y listo']) {
+  for (const t of PASOS) {
     // Los que todavía no entraron en pantalla están ocultos por la animación: se buscan igual.
     await expect(page.getByRole('heading', { name: t, includeHidden: true })).toBeAttached();
   }
@@ -16,7 +19,7 @@ test('con "reducir movimiento" los pasos se ven fijos', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await prepare(page);
   await page.goto('/personalizado');
-  const step = page.getByRole('heading', { name: 'Traenos tu idea' });
+  const step = page.getByRole('heading', { name: 'Contanos tu idea' });
   await step.scrollIntoViewIfNeeded();
   await expect(step).toBeVisible();
   await expect(step).toHaveCSS('opacity', '1');
@@ -72,7 +75,7 @@ test('el diseño viaja directo a WhatsApp, sin carrito ni precios', async ({ pag
   await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
   const text = await sentMessage(page);
   expect(text).toBe(
-    'Hola Unicum! Quiero mi diseño personalizado:\n• Canguro con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi diseño en PNG por acá.',
+    'Hola Unicum! Quiero mi diseño personalizado:\n• Canguro con cierre niño, color negro, talle 10, estampa: frente + espalda\n  Notas: Letras doradas\nTe paso mi dibujo o mi logo por acá.',
   );
   expect(text).not.toContain('$');
 });
@@ -105,7 +108,7 @@ test('si el script de animación no carga, los textos igual se ven', async ({ pa
   await page.goto('/personalizado');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
-  const step = page.getByRole('heading', { name: 'Traenos tu idea' });
+  const step = page.getByRole('heading', { name: 'Contanos tu idea' });
   await step.scrollIntoViewIfNeeded();
   await expect(step).toHaveCSS('opacity', '1');
 });
@@ -176,19 +179,19 @@ test.describe('historia paso a paso', () => {
     await expect.poll(() => y(page)).toBeGreaterThan(top1 - 4);
   });
 
-  test('después de "Y listo", el siguiente gesto sale de la historia hacia el armador', async ({ page }, info) => {
+  test('después del último paso, el siguiente gesto sale de la historia hacia el armador', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
     await page.mouse.move(700, 450);
-    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1600); }
-    const top3 = await chapterTop(page, 3);
-    expect(Math.abs((await y(page)) - top3)).toBeLessThan(4);
+    for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1600); }
+    const top4 = await chapterTop(page, 4);
+    expect(Math.abs((await y(page)) - top4)).toBeLessThan(4);
     await page.mouse.wheel(0, 400);
-    await expect.poll(() => y(page)).toBeGreaterThan(top3 + 100);
+    await expect.poll(() => y(page)).toBeGreaterThan(top4 + 100);
   });
 
-  test('en "Y listo" las estrellas dibujan la remera con "tu idea" (sin foto encima)', async ({ page }, info) => {
+  test('en "Te mostramos cómo queda" las estrellas dibujan la remera con "tu idea" (sin foto encima)', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
@@ -221,7 +224,9 @@ test.describe('diseño de los pasos', () => {
     await expect(chapters.nth(1).locator('.story__num')).toHaveText('01');
     await expect(chapters.nth(1).locator('.story__accent')).toHaveText('idea');
     // La palabra destacada no rompe el título para lectores de pantalla.
-    await expect(page.getByRole('heading', { name: 'Traenos tu idea', includeHidden: true })).toBeAttached();
+    await expect(page.getByRole('heading', { name: 'Contanos tu idea', includeHidden: true })).toBeAttached();
+    // Bitácora 35: sin "PASO 1" encima del número grande (se leía como tachado): el número ya lo dice.
+    await expect(chapters.locator('.story__kicker')).toHaveCount(1); // solo el de la portada
   });
 
   test('el indicador de pasos muestra el actual y permite saltar a otro', async ({ page }) => {
@@ -229,7 +234,8 @@ test.describe('diseño de los pasos', () => {
     await page.goto('/personalizado');
     const rail = page.getByRole('navigation', { name: 'Pasos' });
     const dots = rail.getByRole('button');
-    await expect(dots).toHaveCount(5);
+    await expect(dots).toHaveCount(6);
+    await expect(dots.nth(1)).toHaveAttribute('aria-label', 'Ir a: Paso 1, Contanos tu idea');
     await expect(dots.nth(0)).toHaveAttribute('aria-current', 'step');
     await dots.nth(2).click();
     await expect.poll(() => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step)).toBe('2');
@@ -261,26 +267,26 @@ test.describe('de la historia al armador', () => {
   const builderTop = (page: Page) => page.evaluate(() => Math.round(document.getElementById('armador')!.getBoundingClientRect().top + scrollY));
   const step = (page: Page) => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step);
 
-  test('el último gesto lleva al armador y uno para arriba vuelve a "Y listo"', async ({ page }, info) => {
+  test('el último gesto lleva al armador y uno para arriba vuelve al último paso', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'la ruedita es de escritorio');
     await prepare(page);
     await page.goto('/personalizado');
     await page.mouse.move(700, 450);
-    for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1700); }
+    for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(1700); }
     const top = await builderTop(page);
     expect(Math.abs((await y(page)) - top)).toBeLessThan(4);
-    await expect.poll(() => step(page)).toBe('4');
+    await expect.poll(() => step(page)).toBe('5');
     await page.mouse.wheel(0, -60);
-    await expect.poll(() => step(page)).toBe('3');
+    await expect.poll(() => step(page)).toBe('4');
     await expect.poll(() => y(page)).toBeLessThan(top - 100);
   });
 
-  test('en "Y listo" hay un botón que lleva al armador', async ({ page }, info) => {
+  test('en el último paso hay un botón que lleva al armador', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'se usa el teclado para llegar');
     await prepare(page);
     await page.goto('/personalizado');
-    for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1600); }
-    const cta = page.getByRole('link', { name: /Armá tu diseño/ });
+    for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1600); }
+    const cta = page.getByRole('link', { name: 'Armá tu prenda' });
     await expect(cta).toBeVisible();
     await cta.click();
     await expect.poll(async () => Math.abs((await y(page)) - (await builderTop(page)))).toBeLessThan(4);
@@ -296,8 +302,9 @@ test.describe('de la historia al armador', () => {
   test('el armador comparte el fondo de partículas y el estilo de los pasos', async ({ page }) => {
     await prepare(page);
     await page.goto('/personalizado#armador');
-    await expect(page.locator('#armador .story__num')).toHaveText('04');
-    await expect(page.locator('#armador .story__accent')).toHaveText('diseño');
+    // Bitácora 35: el armador ya no es un "04" después del final: es el lugar del paso 2 ("Armala acá").
+    await expect(page.locator('#armador .story__num')).toHaveCount(0);
+    await expect(page.locator('#armador .story__accent')).toHaveText('prenda');
     const fixed = await page.locator('[data-page-particles]').evaluate((e) => getComputedStyle(e).position);
     expect(fixed).toBe('fixed');
   });
@@ -395,7 +402,7 @@ test.describe('partículas que dibujan', () => {
     await page.goto('/personalizado');
     await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
     expect(await morph(page)).toBeLessThan(0.05);
-    for (const name of ['idea', 'tee', 'tee-idea']) {
+    for (const name of ['idea', 'tee', 'tee-idea', 'regalo']) {
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(1300);
       expect(await shape(page)).toBe(name);
@@ -440,4 +447,75 @@ test('en celular, Personalizá abre sin pantalla de carga y arma el cielo al mov
   await page.mouse.wheel(0, 200);
   await page.evaluate(() => window.scrollBy(0, 200));
   await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
+});
+
+// Bitácora 35: arreglos de la revisión de "El proceso".
+test.describe('El proceso, revisado', () => {
+  test('textos simples: sin palabras técnicas ni pedir pago antes de tiempo', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const texto = await page.evaluate(() => document.body.innerText);
+    for (const palabra of [/PNG/, /contra entrega/i, /DTF/, /Aboná/, /buzo bebé/i, /tamaño real/i]) expect(texto).not.toMatch(palabra);
+    await expect(page.locator('[data-chapter]').nth(4)).toContainText('7 días');
+    await expect(page.locator('[data-chapter]').nth(3)).toContainText('gratis');
+  });
+
+  test('desde la portada se puede ir directo al armador', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const atajo = page.getByRole('link', { name: 'Ir directo a armarla' });
+    await expect(atajo).toBeVisible();
+    await expect(atajo).toHaveAttribute('href', '#armador');
+    await atajo.click();
+    await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById('armador')!.getBoundingClientRect().top))).toBeLessThan(4);
+  });
+
+  test('la pista para deslizar es la rasqueta que imprime "los 4 pasos" (sin la línea genérica)', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/personalizado');
+    const hint = page.locator('[data-story-hint]');
+    await expect(hint).toBeVisible();
+    await expect(hint).toHaveText('Deslizá y mirá los 4 pasos');
+    await expect(hint.locator('.story__blade')).toHaveCount(1);
+    await expect(page.locator('.story__hint-line')).toHaveCount(0);
+  });
+
+  test('en celular la portada no deja media pantalla vacía arriba', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'solo celular');
+    await prepare(page);
+    await page.goto('/personalizado');
+    const box = await page.locator('.story__chapter--intro .story__title').boundingBox();
+    const vh = await page.evaluate(() => innerHeight);
+    expect(box!.y + box!.height / 2).toBeLessThan(vh * 0.62);
+  });
+
+  test('en celular los puntos del indicador se pueden tocar cómodos (44 px)', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'solo celular');
+    await prepare(page);
+    await page.goto('/personalizado');
+    const sizes = await page.locator('.story__dot').evaluateAll((ds) => ds.map((d) => d.getBoundingClientRect()).map((r) => Math.min(r.width, r.height)));
+    for (const s of sizes) expect(s).toBeGreaterThanOrEqual(44);
+  });
+
+  test('con "reducir movimiento", las figuras aparecen igual (quietas) al llegar a cada paso', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'el hueco vacío se veía en celular');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.mouse.move(20, 20);
+    await page.locator('[data-chapter]').nth(1).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(page.locator('[data-page-particles] .particles')).toHaveAttribute('data-shape', 'idea', { timeout: 6000 });
+    await page.locator('[data-chapter]').nth(2).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(page.locator('[data-page-particles] .particles')).toHaveAttribute('data-shape', 'tee', { timeout: 6000 });
+  });
+
+  test('después de tocar un punto del indicador, las flechas siguen pasando de paso', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'teclado de compu');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.getByRole('navigation', { name: 'Pasos' }).getByRole('button').nth(1).click();
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step)).toBe('2');
+  });
 });
