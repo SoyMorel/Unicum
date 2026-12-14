@@ -144,13 +144,15 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     color: rgba(255, 255, 255, .85); font-size: .95rem; }
   .is-dots.is-swipe.is-last .rb__hint { visibility: hidden; }
   .is-swipe .rb__hint b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; letter-spacing: .04em;
-    text-transform: uppercase; color: #ff0066; }
+    text-transform: uppercase; color: #ff4fa3; }
   .is-swipe .rb__ink { display: inline-block; animation: rb-ink 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
   /* La rasqueta: el filo de goma visto de costado, que barre la tinta. */
   .is-swipe .rb__squeegee { position: absolute; inset: -6px 0; pointer-events: none; animation: rb-blade 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
   .is-swipe .rb__squeegee::after { content: ''; position: absolute; top: 0; bottom: 0; left: -8px; width: 4px; border-radius: 2px;
     background: #fff; box-shadow: 0 0 14px rgba(255, 0, 102, .9); }
-  @keyframes rb-ink { 0%, 8% { clip-path: inset(0 100% 0 0); opacity: 1; } 40%, 82% { clip-path: inset(0 0 0 0); opacity: 1; } 96%, 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+  /* Sin transparencias (con el texto medio transparente, el control de contraste de Lighthouse fallaba): al final del
+     ciclo la tinta se "limpia" de izquierda a derecha. */
+  @keyframes rb-ink { 0%, 8% { clip-path: inset(0 100% 0 0); } 40%, 82% { clip-path: inset(0 0 0 0); } 96%, 100% { clip-path: inset(0 0 0 100%); } }
   @keyframes rb-blade { 0%, 8% { transform: none; opacity: 1; } 40% { transform: translateX(100%); opacity: 1; } 48%, 100% { transform: translateX(100%); opacity: 0; } }
   .is-swipe.has-swiped .rb__ink, .is-swipe.has-swiped .rb__squeegee { animation: none; }
   .is-swipe.has-swiped .rb__squeegee { opacity: 0; }
