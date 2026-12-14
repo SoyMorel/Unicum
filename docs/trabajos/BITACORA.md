@@ -917,7 +917,7 @@ aparece la foto") y la foto con la misma forma que el óvalo de la nube.
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 202/202 (40 salteadas). Lighthouse celular Trabajos
 92 / 89 / 91. No verificado en un celular de verdad.
 
-## 27. Sin flechas y un aviso para deslizar propio de UNICUM
+## 27. Sin flechas y un aviso para deslizar propio de UNICUM (14/12/2026, solo local)
 
 Pedido del dueño: ninguna flecha en ninguna página, y la pastilla "Deslizá para ver más" (la tienen todas las páginas
 hechas con IA) cambiada por algo único.
@@ -927,7 +927,7 @@ hechas con IA) cambiada por algo único.
   Repite hasta que la persona desliza; después hace una sola pasada con cada rubro nuevo y en el último desaparece.
   Sin pastilla, sin fondo, sin borde. Solo opacidad, transform y recorte (barato). Con "reducir movimiento" queda quieto.
 - **Flechas quitadas:** "Mirá lo que estampamos →" y "Volver arriba ↑" (footer; el hover ahora cambia el color del
-  subrayado), "Ver destacados →" (inicio), el botón final de la historia "↓" (Personalizá) y la punta de flecha que
+  subrayado), "Ver trabajos destacados →" (inicio), el botón final de la historia "↓" (Personalizado) y la punta de flecha que
   dibujaban las partículas entre la lamparita y WhatsApp (queda el hilo que las une).
 - Apertura: "Bajá despacio." pasa a "Deslizá y mirá con atención."
 - Pruebas nuevas: el aviso imprime el rubro que sigue y desaparece en el último, sin pastilla; ninguna página
