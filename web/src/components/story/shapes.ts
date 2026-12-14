@@ -39,7 +39,8 @@ export const TEE_IDEA: Shape = {
   texts: [{ value: 'TU IDEA', x: 200, y: 222, size: 110, maxWidth: 178, share: 0.45 }],
 };
 
-// Paso 1: la lamparita de la idea (con sus rayos de luz) → una flecha → el ícono de WhatsApp.
+// Paso 1: la lamparita de la idea (con sus rayos de luz), un hilo que las une y el ícono de WhatsApp (sin flechas:
+// pedido del dueño, bitácora 27).
 const rays = [-150, -115, -90, -65, -30].map((deg) => {
   const a = (deg * Math.PI) / 180;
   const [cx, cy] = [150, 128];
@@ -61,9 +62,8 @@ export const IDEA: Shape = {
     { d: 'M128 206 L128 168 L140 148 L150 168 L160 148 L172 168 L172 206', weight: 1.1 },
     // Rayos de luz.
     ...rays,
-    // Flecha que va de la idea a WhatsApp.
+    // Hilo que une la idea con WhatsApp.
     { d: 'M300 170 C390 136 500 136 590 166', weight: 1.1 },
-    { d: 'M556 136 L594 168 L552 194', weight: 1.1 },
     // Ícono de WhatsApp: globo de diálogo redondo con la colita abajo a la izquierda…
     { d: 'M689 241 A100 100 0 1 1 726 264 L666 276 Z' },
     // …y el tubo del teléfono adentro.

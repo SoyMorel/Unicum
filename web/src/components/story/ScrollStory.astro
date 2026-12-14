@@ -68,7 +68,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
         {next && i === chapters.length - 1 && (
           <a class="story__cta glow-btn" href={`#${next.id}`} data-story-next>
             <span>{next.label}</span>
-            <span aria-hidden="true">↓</span>
           </a>
         )}
       </article>

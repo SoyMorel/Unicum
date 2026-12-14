@@ -219,12 +219,21 @@ test.describe('Trabajos', () => {
       expect(await frame.evaluate((el) => getComputedStyle(el).touchAction)).toBe('pan-y');
     });
 
-    test('"Deslizá para ver más" se ve bien y sin flecha', async ({ page }) => {
+    // Bitácora 27: nada de pastilla genérica ni flechas. El aviso es una pasada de rasqueta (como al estampar) que
+    // "imprime" el nombre del rubro que sigue; cambia con cada rubro y en el último no queda nada por deslizar.
+    test('el aviso imprime el rubro que sigue, sin pastilla ni flecha', async ({ page }) => {
       await page.goto('/#que-hacemos');
-      const hint = page.locator('[data-rubros] .rb__hint');
+      const sec = page.locator('[data-rubros]');
+      const hint = sec.locator('.rb__hint');
       await expect(hint).toBeVisible();
-      await expect(hint).toHaveText('Deslizá para ver más');
-      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+      await expect(hint).toHaveText(`Deslizá: sigue ${rubros[1].nombre}`);
+      const css = await hint.evaluate((el) => { const s = getComputedStyle(el); return { radius: s.borderRadius, bg: s.backgroundColor, border: s.borderTopWidth }; });
+      expect(css).toEqual({ radius: '0px', bg: 'rgba(0, 0, 0, 0)', border: '0px' });
+      await expect(sec.locator('.rb__squeegee')).toHaveCount(1);
+      await sec.locator('[data-rubro-step]').nth(1).click();
+      await expect(hint).toHaveText(`Deslizá: sigue ${rubros[2].nombre}`);
+      await sec.locator('[data-rubro-step]').nth(rubros.length - 1).click();
+      await expect(hint).toBeHidden();
     });
 
     // Pedido del dueño (bitácora 25): sin lupa, la foto tiene que verse 100% nítida. Las partículas arman la foto en
@@ -328,6 +337,27 @@ test.describe('Trabajos', () => {
     await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.offsetTop));
     await page.reload();
     await expect(page.locator('[data-rubros]')).toHaveClass(/is-dots/, { timeout: 5000 });
+  });
+
+  // Pedido del dueño (bitácora 27): ninguna flecha en ninguna página, ni escrita ni dibujada con CSS.
+  test('ninguna página muestra flechas', async ({ page }) => {
+    const flecha = /[←↑→↓↖↗↘↙⇐⇑⇒⇓⟵⟶⟹➔➜➝➞➟➠➡➤⬅⬆⬇»›]/;
+    for (const url of ['/', '/destacados', '/nosotros', '/personalizado', '/preguntas-frecuentes']) {
+      await page.goto(url);
+      const textos = await page.evaluate(() => {
+        const out: string[] = [document.body.innerText];
+        for (const el of document.querySelectorAll('body *')) {
+          for (const pseudo of ['::before', '::after']) out.push(getComputedStyle(el, pseudo).content);
+        }
+        return out.join(' ');
+      });
+      expect(textos.match(flecha), url).toBeNull();
+    }
+  });
+
+  test('la apertura invita a deslizar y mirar con atención', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.ap__lead')).toHaveText('Deslizá y mirá con atención.');
   });
 
   test.describe('con "reducir movimiento"', () => {

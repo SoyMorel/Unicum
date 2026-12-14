@@ -37,7 +37,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </nav>
 
   <p class="footer__more">
-    <a class="footer__see" href="/#que-hacemos">Mirá lo que estampamos <span aria-hidden="true">→</span></a>
+    <a class="footer__see" href="/#que-hacemos">Mirá lo que estampamos</a>
     {site.instagram && (
       <a class="footer__link" href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener noreferrer">Instagram @{site.instagram}</a>
     )}
@@ -45,7 +45,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
   <div class="footer__bottom">
     <p>© {year} {site.brand} · Hecho en Argentina</p>
-    <a class="footer__link footer__top" href="#">Volver arriba <span aria-hidden="true">↑</span></a>
+    <a class="footer__link footer__top" href="#">Volver arriba</a>
   </div>
 </footer>
 
@@ -72,12 +72,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .footer__link[aria-current="page"] { color: #fff; }
   .footer__more { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
   .footer__see { color: #fff; font-family: var(--font-display); letter-spacing: 0.16em; font-size: 1.05rem; text-decoration: none;
-    border-bottom: 2px solid #ff0066; padding-bottom: 2px; }
-  .footer__see span { display: inline-block; transition: transform 0.2s ease; }
+    border-bottom: 2px solid #ff0066; padding-bottom: 2px; transition: border-color 0.2s ease; }
   .footer__link:focus-visible, .footer__wa:focus-visible, .footer__see:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
   @media (hover: hover) and (pointer: fine) { .footer__link:hover { color: #fff; } }
   @media (hover: hover) and (pointer: fine) { .footer__wa:hover { transform: translateY(-2px); } }
-  @media (hover: hover) and (pointer: fine) { .footer__see:hover span { transform: translateX(4px); } }
+  @media (hover: hover) and (pointer: fine) { .footer__see:hover { border-bottom-color: #fff; } }
   .footer__bottom {
     display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; align-items: center;
     padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -91,5 +90,5 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     .footer__links { gap: 0 18px; }
     .footer__bottom { padding-right: 72px; }
   }
-  @media (prefers-reduced-motion: reduce) { .footer__wa, .footer__see span { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .footer__wa, .footer__see { transition: none; } }
 </style>
