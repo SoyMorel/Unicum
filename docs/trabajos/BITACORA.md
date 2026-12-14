@@ -946,3 +946,21 @@ Pedido del dueño: la pasada de rasqueta un poco más lenta y de izquierda a der
 - La prueba del aviso ahora revisa también el lado de arranque y la duración.
 
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 206/206 (40 salteadas). No verificado en un celular.
+
+## 29. Apertura en un solo gesto (14/12/2026, solo local)
+
+Pedido del dueño: de "Todo lo que estampamos" con las fotos esparcidas a todas juntas en el medio, un solo scroll (como
+los rubros), no bajando de a poco.
+
+- Dentro del tramo fijo de la Apertura, cualquier gesto (un poco de ruedita, un deslizamiento corto del dedo de
+  ~30 px, flecha abajo, Av Pág o espacio) lleva solo hasta la otra punta en 1,4 s: las fotos se juntan en el medio,
+  el título se va y aparece "NUESTROS TRABAJOS". Desde ahí, el gesto siguiente baja normal a los rubros.
+- Un gesto hacia arriba (estando ahí) las vuelve a esparcir. Si el scroll queda a mitad de camino (por ejemplo,
+  subiendo con impulso desde más abajo), se acomoda solo en la punta más cercana.
+- Es el mismo mecanismo de los pasos de Personalizado (ruedita, teclado y dedo). Con "reducir movimiento" no cambia
+  nada (grilla quieta, sin tramo fijo).
+- Pruebas nuevas: con un poco de ruedita (compu) y con un deslizamiento corto (celular), las fotos quedan juntas y
+  la página al final del tramo; el gesto hacia arriba las esparce otra vez.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 208/208 (42 salteadas). Lighthouse celular Trabajos
+93 / 93 / 94. No verificado en un celular de verdad.

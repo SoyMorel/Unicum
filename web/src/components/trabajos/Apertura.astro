@@ -1,6 +1,7 @@
 ---
-// 1. Apertura: el título con 8 fotos chicas que flotan desordenadas alrededor. Al bajar (la sección queda fija),
-// las fotos se ordenan en una grilla y aparece "NUESTROS TRABAJOS". Sin JS o con "reducir movimiento": la grilla
+// 1. Apertura: el título con 8 fotos chicas que flotan desordenadas alrededor. Con un solo gesto hacia abajo (ruedita,
+// dedo o tecla; la sección queda fija) las fotos se juntan en una grilla en el medio y aparece "NUESTROS TRABAJOS"; un
+// gesto hacia arriba las vuelve a esparcir (bitácora 29, igual que los pasos de Personalizado). Sin JS o con "reducir movimiento": la grilla
 // ordenada y el título, quietos.
 import { Image } from 'astro:assets';
 import type { Media, TrabajosPage } from '../../lib/trabajos/schema';
@@ -68,7 +69,7 @@ const { text, fotos } = Astro.props;
 
   // Las fotos arrancan desordenadas por los bordes y se ordenan en la grilla al bajar.
   if (!prefersReducedMotion()) {
-    initSmoothScroll();
+    const smooth = initSmoothScroll();
     const scatter = [[.1, .2], [.88, .18], [.07, .72], [.9, .76], [.26, .9], [.72, .9], [.3, .1], [.7, .1]];
     const cards = gsap.utils.toArray<HTMLElement>('[data-ap-card]');
     const tl = gsap.timeline({
@@ -86,5 +87,80 @@ const { text, fotos } = Astro.props;
     });
     tl.to('[data-ap-copy]', { opacity: 0, y: -60, scale: 0.92, ease: 'power1.in', duration: 0.5 }, 0.15)
       .to('[data-ap-after]', { opacity: 1, duration: 0.3 }, 0.75);
+
+    // Un solo gesto: dentro del tramo fijo, cualquier gesto lleva solo hasta la otra punta (esparcidas ↔ juntas) con
+    // una transición; afuera del tramo, el scroll es el normal.
+    const st = tl.scrollTrigger;
+    if (smooth && st) {
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      let busy = false;
+      let lastWheel = 0;
+      const inRange = () => window.scrollY >= st.start - 2 && window.scrollY <= st.end + 2;
+      // Adónde lleva el gesto, o null si sale del tramo (ahí manda el scroll normal).
+      const target = (dir: 1 | -1) => (dir > 0 ? (window.scrollY < st.end - 2 ? st.end : null) : (window.scrollY > st.start + 2 ? st.start : null));
+      const go = (to: number) => {
+        busy = true;
+        smooth.scrollTo(to, { duration: 1.4, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
+      };
+
+      // Ruedita / trackpad: un gesto nuevo empieza tras ~180 ms quieto (así la inercia no cuenta como otro gesto).
+      window.addEventListener('wheel', (e) => {
+        const now = performance.now();
+        const fresh = now - lastWheel > 180;
+        lastWheel = now;
+        if (!inRange() || Math.abs(e.deltaY) < 1) return;
+        const to = target(e.deltaY > 0 ? 1 : -1);
+        if (to === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (fresh && !busy) go(to);
+      }, { capture: true, passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (!inRange() || (e.target as HTMLElement).closest('input, textarea, select, button')) return;
+        const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+        if (!dir) return;
+        const to = target(dir);
+        if (to === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!busy) go(to);
+      }, { capture: true });
+
+      // Celular: deslizar ~30 px alcanza. La dirección se decide al empezar el gesto.
+      let touchY = 0;
+      let touchDir: 0 | 1 | -1 = 0;
+      let touchDone = false;
+      window.addEventListener('touchstart', (e) => {
+        touchY = e.touches[0]?.clientY ?? 0;
+        touchDir = 0;
+        touchDone = false;
+      }, { capture: true, passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!inRange()) return;
+        const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+        if (!touchDir && Math.abs(dy) > 6) touchDir = dy > 0 ? 1 : -1;
+        if (!touchDir) return;
+        const to = target(touchDir);
+        if (to === null) return;
+        e.preventDefault();
+        if (!touchDone && !busy && Math.abs(dy) > 30) {
+          touchDone = true;
+          go(to);
+        }
+      }, { capture: true, passive: false });
+
+      // Si el scroll queda a mitad del tramo (por ejemplo, subiendo con impulso desde más abajo), va a la punta más cercana.
+      let idle = 0;
+      smooth.on('scroll', () => {
+        if (busy) return;
+        clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          if (busy || !inRange()) return;
+          const y = window.scrollY;
+          if (y > st.start + 2 && y < st.end - 2) go(y - st.start < st.end - y ? st.start : st.end);
+        }, 160);
+      });
+    }
   }
 </script>

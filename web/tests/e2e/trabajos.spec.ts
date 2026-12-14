@@ -360,6 +360,52 @@ test.describe('Trabajos', () => {
     }
   });
 
+  // Pedido del dueño (bitácora 29): de las fotos esparcidas a todas juntas en el medio, con un solo gesto (como los
+  // pasos de Personalizado), no bajando de a poco. Y un gesto hacia arriba las vuelve a esparcir.
+  test.describe('apertura en un solo gesto', () => {
+    const op = (page: Page, sel: string) => page.evaluate((s) => Number(getComputedStyle(document.querySelector(s)!).opacity), sel);
+    const y = (page: Page) => page.evaluate(() => Math.round(scrollY));
+    const juntas = async (page: Page) => {
+      await expect.poll(() => op(page, '[data-ap-after]'), { timeout: 5000 }).toBeGreaterThan(0.95);
+      await expect.poll(() => y(page)).toBeGreaterThan(await page.evaluate(() => innerHeight * 1.3));
+      expect(await op(page, '[data-ap-copy]')).toBeLessThan(0.05);
+    };
+    const esparcidas = async (page: Page) => {
+      await expect.poll(() => y(page), { timeout: 5000 }).toBeLessThan(3);
+      await expect.poll(() => op(page, '[data-ap-copy]')).toBeGreaterThan(0.95);
+    };
+
+    test('con un poco de ruedita', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'la ruedita es de compu');
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      await page.mouse.move(700, 450);
+      await page.mouse.wheel(0, 60);
+      await juntas(page);
+      await page.waitForTimeout(400);
+      await page.mouse.wheel(0, -60);
+      await esparcidas(page);
+    });
+
+    test('con un deslizamiento corto del dedo', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'solo celular');
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      const deslizar = (desde: number, hasta: number) => page.evaluate(([a, b]) => {
+        const t = (yy: number) => new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: yy });
+        window.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], cancelable: true, bubbles: true }));
+        window.dispatchEvent(new TouchEvent('touchmove', { touches: [t((a + b) / 2)], cancelable: true, bubbles: true }));
+        window.dispatchEvent(new TouchEvent('touchmove', { touches: [t(b)], cancelable: true, bubbles: true }));
+        window.dispatchEvent(new TouchEvent('touchend', { touches: [], cancelable: true, bubbles: true }));
+      }, [desde, hasta]);
+      await deslizar(600, 540);
+      await juntas(page);
+      await page.waitForTimeout(400);
+      await deslizar(300, 360);
+      await esparcidas(page);
+    });
+  });
+
   test('la apertura invita a deslizar y mirar con atención', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.ap__lead')).toHaveText('Deslizá y mirá con atención.');
