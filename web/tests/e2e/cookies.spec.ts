@@ -1,0 +1,63 @@
+import { test, expect, type Page } from '@playwright/test';
+import { prepare } from './helpers';
+
+// Aviso de cookies (bitácora 34): Google Analytics arranca sin cookies (modo de consentimiento "denegado") hasta que
+// la persona acepta. La elección se guarda y se puede cambiar desde el footer ("Cookies"). El aviso aparece recién
+// cuando la persona empieza a usar la página (así no compite con la carga: Lighthouse bajaba 2 puntos).
+const consent = (page: Page) => page.evaluate(() =>
+  ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? [])
+    .map((a) => Array.from(a))
+    .filter((a) => a[0] === 'consent')
+    .map((a) => [a[1], (a[2] as Record<string, string>).analytics_storage]));
+
+test.describe('aviso de cookies', () => {
+  test.beforeEach(async ({ page }) => { await prepare(page, { cookies: 'sin-contestar' }); });
+
+  test('aparece la primera vez, recién al empezar a usar la página, y Analytics arranca sin cookies', async ({ page }) => {
+    await page.goto('/');
+    const aviso = page.getByRole('region', { name: 'Aviso de cookies' });
+    await page.waitForTimeout(2500);
+    await expect(aviso).toBeHidden();
+    await page.mouse.move(40, 40);
+    await expect(aviso).toBeVisible({ timeout: 4000 });
+    await expect(aviso.getByRole('button', { name: 'Aceptar' })).toBeVisible();
+    await expect(aviso.getByRole('button', { name: 'No, gracias' })).toBeVisible();
+    expect(await consent(page)).toEqual([['default', 'denied']]);
+  });
+
+  test('"No, gracias" lo cierra, se recuerda y Analytics sigue sin cookies', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.move(40, 40);
+    const aviso = page.getByRole('region', { name: 'Aviso de cookies' });
+    await aviso.getByRole('button', { name: 'No, gracias' }).click();
+    await expect(aviso).toBeHidden();
+    await page.reload();
+    await page.waitForTimeout(800);
+    await expect(aviso).toBeHidden();
+    expect(await consent(page)).toEqual([['default', 'denied']]);
+  });
+
+  test('"Aceptar" activa las cookies de Analytics y se recuerda', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.move(40, 40);
+    const aviso = page.getByRole('region', { name: 'Aviso de cookies' });
+    await aviso.getByRole('button', { name: 'Aceptar' }).click();
+    await expect(aviso).toBeHidden();
+    expect(await consent(page)).toEqual([['default', 'denied'], ['update', 'granted']]);
+    await page.reload();
+    await page.waitForTimeout(800);
+    await expect(aviso).toBeHidden();
+    expect(await consent(page)).toEqual([['default', 'granted']]);
+  });
+
+  test('desde el footer se puede volver a elegir', async ({ page }) => {
+    await page.goto('/preguntas-frecuentes');
+    await page.mouse.move(40, 40);
+    const aviso = page.getByRole('region', { name: 'Aviso de cookies' });
+    await aviso.getByRole('button', { name: 'No, gracias' }).click();
+    await expect(aviso).toBeHidden();
+    await page.locator('footer').getByRole('button', { name: 'Cookies' }).click();
+    await expect(aviso).toBeVisible();
+    await expect(aviso.getByRole('button', { name: 'Aceptar' })).toBeFocused();
+  });
+});

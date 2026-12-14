@@ -45,6 +45,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
   <div class="footer__bottom">
     <p>© {year} {site.brand} · Hecho en Argentina</p>
+    {site.analyticsId && import.meta.env.PROD && <button type="button" class="footer__link footer__cookies" data-cookies-open>Cookies</button>}
     <a class="footer__link footer__top" href="#">Volver arriba</a>
   </div>
 </footer>
@@ -77,6 +78,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   @media (hover: hover) and (pointer: fine) { .footer__link:hover { color: #fff; } }
   @media (hover: hover) and (pointer: fine) { .footer__wa:hover { transform: translateY(-2px); } }
   @media (hover: hover) and (pointer: fine) { .footer__see:hover { border-bottom-color: #fff; } }
+  .footer__cookies { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
   .footer__bottom {
     display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; align-items: center;
     padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08);

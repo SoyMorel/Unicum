@@ -1,0 +1,66 @@
+---
+// Aviso de cookies (bitácora 34). Google Analytics arranca sin cookies (consentimiento "denegado", ver BaseLayout):
+// cuenta visitas sin guardar nada en el navegador. Si la persona acepta, se activan las cookies de Analytics (nunca
+// las de publicidad). La elección se guarda en este navegador y se puede cambiar con "Cookies" en el footer.
+---
+<section class="ck" data-cookies aria-label="Aviso de cookies" hidden>
+  <p class="ck__text">Usamos cookies de Google Analytics para saber qué trabajos se miran más. Nada de publicidad.</p>
+  <div class="ck__actions">
+    <button type="button" class="ck__btn ck__btn--si" data-cookies-answer="si">Aceptar</button>
+    <button type="button" class="ck__btn" data-cookies-answer="no">No, gracias</button>
+  </div>
+</section>
+
+<style>
+  /* Abajo a la izquierda, sin tapar el botón de WhatsApp; no bloquea la página (se puede seguir mirando). */
+  .ck { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: var(--z-float);
+    width: min(420px, calc(100% - 32px)); display: grid; gap: 14px; padding: 16px 18px; border-radius: 18px;
+    background: rgba(12, 6, 24, .94); border: 1px solid var(--border); color: #fff;
+    animation: ck-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+  .ck[hidden] { display: none; }
+  .ck__text { font-size: .92rem; line-height: 1.45; color: rgba(255, 255, 255, .88); }
+  .ck__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ck__btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .45); background: transparent;
+    color: #fff; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform .12s ease-out, background-color .15s ease; }
+  .ck__btn--si { background: #fff; color: #0c0618; border-color: #fff; }
+  .ck__btn:active { transform: scale(.97); }
+  .ck__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) { .ck__btn:not(.ck__btn--si):hover { background: rgba(255, 255, 255, .1); } }
+  /* Celular: deja libre el botón de WhatsApp (abajo a la derecha). */
+  @media (max-width: 700px) { .ck { width: auto; right: 92px; } }
+  @keyframes ck-in { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .ck { animation: none; } }
+</style>
+
+<script>
+  const KEY = 'unicum:cookies';
+  const box = document.querySelector<HTMLElement>('[data-cookies]');
+  const leer = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const gtag = (...args: unknown[]) => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.(...args);
+
+  if (box) {
+    const abrir = (foco: boolean) => {
+      box.hidden = false;
+      if (foco) box.querySelector<HTMLElement>('[data-cookies-answer="si"]')?.focus();
+    };
+    // Aparece cuando la persona empieza a usar la página (y un momento después): así no compite con la carga ni con
+    // la primera animación (con el aviso desde el principio, Lighthouse bajaba ~2 puntos).
+    if (!leer()) {
+      const eventos = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'];
+      const empezar = () => {
+        eventos.forEach((e) => window.removeEventListener(e, empezar, true));
+        window.setTimeout(() => { if (!leer()) abrir(false); }, 1200);
+      };
+      eventos.forEach((e) => window.addEventListener(e, empezar, { capture: true, passive: true }));
+    }
+    box.querySelectorAll<HTMLButtonElement>('[data-cookies-answer]').forEach((b) => b.addEventListener('click', () => {
+      const si = b.dataset.cookiesAnswer === 'si';
+      const antes = leer();
+      try { localStorage.setItem(KEY, si ? 'si' : 'no'); } catch { /* sin guardar: vuelve a preguntar la próxima vez */ }
+      // Solo se avisa a Analytics si cambia algo respecto de lo que ya sabía (arranca en "denegado").
+      if (si || antes === 'si') gtag('consent', 'update', { analytics_storage: si ? 'granted' : 'denied' });
+      box.hidden = true;
+    }));
+    document.querySelectorAll('[data-cookies-open]').forEach((b) => b.addEventListener('click', () => abrir(true)));
+  }
+</script>

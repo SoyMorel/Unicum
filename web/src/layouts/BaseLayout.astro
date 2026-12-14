@@ -11,6 +11,7 @@ import '../styles/global.css';
 import displayFont from '@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2?url';
 import Background from '../components/Background.astro';
 import Preloader from '../components/Preloader.astro';
+import CookieNotice from '../components/CookieNotice.astro';
 import { jsonLdText } from '../lib/seo';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -64,6 +65,10 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <script is:inline define:vars={{ id: site.analyticsId }}>
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
+        // Sin cookies hasta que la persona acepta en el aviso (CookieNotice.astro); nunca cookies de publicidad.
+        var elegido = null;
+        try { elegido = localStorage.getItem('unicum:cookies'); } catch (e) {}
+        window.gtag('consent', 'default', { analytics_storage: elegido === 'si' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
         window.gtag('js', new Date());
         window.gtag('config', id);
         var loadGa = function () {
@@ -90,6 +95,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <slot />
     <Footer />
     <WhatsAppFloat />
+    {site.analyticsId && import.meta.env.PROD && <CookieNotice />}
     <script>
       import '../scripts/reveal';
       import { trackWhatsappLinks } from '../lib/analytics';

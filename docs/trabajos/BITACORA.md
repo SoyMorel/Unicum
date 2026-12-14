@@ -1009,3 +1009,40 @@ Pedido del dueño: "la veo genial, bajale un poco a los destellos".
 
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 209/209 (43 salteadas). Lighthouse no se volvió a
 medir (solo cambiaron valores de color y opacidad). No verificado en un celular de verdad.
+
+## 33. Un gesto por sección en Trabajos (14/12/2026, solo local)
+
+Pedido del dueño: de la Apertura a la sección siguiente también un solo scroll. Lo único con scroll libre es la galería.
+
+- Mecanismo común nuevo (`src/lib/motion/sectionSteps.ts`), el mismo de los pasos de Personalizado (ruedita, teclado y
+  dedo). Recorrido de Trabajos:
+  1. Apertura: un gesto junta las fotos (2,2 s); el siguiente lleva a los rubros.
+  2. Rubros: en compu, cada rubro sigue siendo un gesto (como antes). En celular se pasan de costado y la sección
+     entera es un paso.
+  3. Del último rubro a la galería, un gesto.
+  4. Galería y su botón "Ver trabajos destacados": scroll libre.
+  5. Al terminar la galería, un gesto lleva al cierre y otro al final de la página (footer). Hacia arriba, igual.
+- Si el scroll queda a mitad de un tramo (por ejemplo, con impulso del dedo desde la galería), se acomoda solo en la
+  punta más cercana. Un salto grande de una vez (un link, la tecla Fin) no se acomoda.
+- El mecanismo propio de la Apertura (bitácora 29) pasó a ser parte de este.
+- Pruebas nuevas en compu y en celular: un gesto por tramo, la galería libre y la vuelta hacia arriba.
+
+## 34. Aviso de cookies (14/12/2026, solo local)
+
+Pedido del dueño: poner el aviso de cookies.
+
+- Google Analytics arranca sin cookies (modo de consentimiento de Google en "denegado"): cuenta visitas sin guardar
+  nada en el navegador. Con "Aceptar" se activan las cookies de Analytics; las de publicidad, nunca.
+- El aviso va abajo a la izquierda, sin tapar el botón de WhatsApp ni bloquear la página. Dice: "Usamos cookies de
+  Google Analytics para saber qué trabajos se miran más. Nada de publicidad", con [Aceptar] y [No, gracias].
+- La elección se guarda en el navegador. "Cookies" en el footer permite volver a elegir.
+- Aparece recién cuando la persona empieza a usar la página (mover el mouse, tocar o deslizar), un momento después.
+  Así no compite con la carga ni con la primera animación.
+- Solo en el sitio publicado o en la vista previa, no en modo de desarrollo (igual que Analytics).
+- Pruebas nuevas (`cookies.spec.ts`): aparece al empezar a usar la página; con "No, gracias" sigue sin cookies y se
+  recuerda; con "Aceptar" se activan y se recuerda; desde el footer se vuelve a elegir. Las demás pruebas arrancan
+  con el aviso ya contestado.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 219/219 (45 salteadas). Lighthouse celular Trabajos
+(varía mucho entre corridas): con el aviso 91 / 89 / 91 / 98, sin el aviso 91 / 93 / 99 / 93 (cuesta ~1 a 2 puntos).
+No verificado en un celular de verdad.
