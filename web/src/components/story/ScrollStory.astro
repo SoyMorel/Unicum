@@ -174,7 +174,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .story__chapter {
       place-content: start;
       /* Lugar justo para la figura de arriba (con más, el último paso no entraba con su botón). */
-      padding: calc(48px + min(100vw * 0.95, 48svh)) calc(var(--gutter) + 22px) 40px var(--gutter);
+      padding: calc(48px + min(100vw * 0.95, 48vh)) calc(var(--gutter) + 22px) 40px var(--gutter);
+      padding-top: calc(48px + min(100vw * 0.95, 48svh));
     }
     .story__chapter > :not(.story__num) { max-width: 100%; }
     .story__chapter--right, .story__chapter--top-right, .story__chapter--bottom-right { justify-items: end; text-align: right; }
@@ -310,9 +311,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     // Teclado.
     window.addEventListener('keydown', (e) => {
-      // En campos y botones, las teclas son de ellos (salvo las flechas sobre un punto del indicador, ya tocado).
+      // En campos de texto las teclas son de ellos; sobre un botón o link, el espacio lo aprieta. Las flechas y Av/Re Pág
+      // siempre pasan de paso (también con el foco en el atajo de la portada o en un punto del indicador).
       const el = e.target as HTMLElement;
-      if (!inStory() || el.closest('input, textarea, select') || (el.closest('button, a') && (!el.closest('.story__dot') || e.key === ' '))) return;
+      if (!inStory() || el.closest('input, textarea, select') || (e.key === ' ' && el.closest('button, a'))) return;
       const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
       if (!dir) return;
       const next = target(dir);

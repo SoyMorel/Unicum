@@ -506,6 +506,53 @@ test.describe('Trabajos', () => {
       await llegaA(page, l.cierre);
     });
 
+    // Revisión de código (bitácora 37): si otra animación reemplaza la de un gesto (por ejemplo, los rubros se acomodan
+    // solos o el foco cae en un botón de rubro), la página no puede quedar trabada.
+    test('si otra animación interrumpe un gesto, la página no queda trabada', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'la ruedita es de compu');
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      await page.mouse.move(700, 450);
+      let l = await lugares(page);
+      await ir(page, l.rubros[1] - l.vh);
+      l = await lugares(page);
+      await page.mouse.wheel(0, 60);
+      await page.waitForTimeout(150);
+      // El foco cae en el botón del último rubro: los rubros vuelven a su lugar y cortan el gesto.
+      await page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('[data-rubro] a')]; b[b.length - 1].focus(); });
+      await page.waitForTimeout(2500);
+      const antes = await y(page);
+      await page.mouse.wheel(0, 60);
+      await page.waitForTimeout(2000);
+      expect(Math.abs((await y(page)) - antes)).toBeGreaterThan(40);
+    });
+
+    test('en celular, deslizar de costado sobre los rubros no salta de sección, y pellizcar para hacer zoom no se frena', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'solo celular');
+      await page.goto('/#que-hacemos');
+      await page.waitForTimeout(2000);
+      const antes = await y(page);
+      const gesto = (puntos: [number, number][][]) => page.evaluate((ps) => {
+        const t = (id: number, x: number, yy: number) => new Touch({ identifier: id, target: document.body, clientX: x, clientY: yy });
+        const toques = (p: [number, number][]) => p.map(([x, yy], i) => t(i + 1, x, yy));
+        window.dispatchEvent(new TouchEvent('touchstart', { touches: toques(ps[0]), cancelable: true, bubbles: true }));
+        let frenado = false;
+        for (const p of ps.slice(1)) {
+          const m = new TouchEvent('touchmove', { touches: toques(p), cancelable: true, bubbles: true });
+          window.dispatchEvent(m);
+          frenado ||= m.defaultPrevented;
+        }
+        window.dispatchEvent(new TouchEvent('touchend', { touches: [], cancelable: true, bubbles: true }));
+        return frenado;
+      }, puntos);
+      // De costado (con un poco de movimiento vertical, como un dedo real).
+      expect(await gesto([[[320, 400]], [[280, 392]], [[200, 380]], [[120, 366]]])).toBe(false);
+      // Pellizco con dos dedos.
+      expect(await gesto([[[150, 400], [250, 450]], [[140, 380], [260, 470]], [[120, 340], [280, 510]]])).toBe(false);
+      await page.waitForTimeout(1500);
+      expect(Math.abs((await y(page)) - antes)).toBeLessThan(4);
+    });
+
     test('en celular: un deslizamiento por sección, la galería libre', async ({ page, isMobile }) => {
       test.skip(!isMobile, 'solo celular');
       await page.goto('/');

@@ -36,6 +36,13 @@
   const KEY = 'unicum:cookies';
   const box = document.querySelector<HTMLElement>('[data-cookies]');
   const leer = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const borrarCookiesGa = () => {
+    const host = location.hostname;
+    const dominios = ['', host, '.' + host, '.' + host.replace(/^www\./, '')];
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('_ga')).forEach((n) => {
+      dominios.forEach((d) => { document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? '; domain=' + d : ''}`; });
+    });
+  };
   const gtag = (...args: unknown[]) => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.(...args);
 
   if (box) {
@@ -59,6 +66,8 @@
       try { localStorage.setItem(KEY, si ? 'si' : 'no'); } catch { /* sin guardar: vuelve a preguntar la próxima vez */ }
       // Solo se avisa a Analytics si cambia algo respecto de lo que ya sabía (arranca en "denegado").
       if (si || antes === 'si') gtag('consent', 'update', { analytics_storage: si ? 'granted' : 'denied' });
+      // Si antes había aceptado y ahora no, se borran las cookies que ya había dejado Analytics.
+      if (!si && antes === 'si') borrarCookiesGa();
       box.hidden = true;
     }));
     document.querySelectorAll('[data-cookies-open]').forEach((b) => b.addEventListener('click', () => abrir(true)));

@@ -403,15 +403,17 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         onEnter: (self) => { if (self.progress < 1 && !passing()) goTo(focused ?? 0); },
         onEnterBack: (self) => { if (self.progress > 0 && !passing()) goTo(focused ?? n - 1); },
         onUpdate: (self) => {
+          // El "volver al rubro" pendiente se cancela con cualquier movimiento (también al salir de la sección: si no,
+          // cortaba el gesto que lleva a la galería).
+          clearTimeout(idle);
           if (travelling || !lenis || !self.isActive || passing()) return;
           const d = self.progress * (n - 1) - active;
-          clearTimeout(idle);
           if (Math.abs(d) > 0.06 && performance.now() > restAt) {
             const to = Math.max(0, Math.min(n - 1, active + Math.sign(d)));
             if (to !== active) return goTo(to);
           }
           // Si la persona se quedó a mitad de camino, vuelve suave al rubro que está mostrando.
-          if (self.progress > 0 && self.progress < 1) idle = window.setTimeout(() => goTo(active), 160);
+          if (self.progress > 0 && self.progress < 1) idle = window.setTimeout(() => { if (st?.isActive) goTo(active); }, 160);
         },
       });
       // Con el teclado: al llegar con Tab al botón de un rubro, la página viaja a ese rubro y lo muestra.

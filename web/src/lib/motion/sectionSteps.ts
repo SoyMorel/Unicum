@@ -59,9 +59,15 @@ export function sectionSteps(smooth: Lenis, parts: Part[]) {
 
   let busy = false;
   let lastWheel = 0;
+  let trip = 0;
   const go = (s: Seg & { dest: number }) => {
     busy = true;
-    smooth.scrollTo(s.dest, { duration: s.duration, easing: s.ease, lock: true, force: true, onComplete: () => { busy = false; } });
+    const mine = ++trip;
+    const done = () => { if (trip === mine) busy = false; };
+    smooth.scrollTo(s.dest, { duration: s.duration, easing: s.ease, lock: true, force: true, onComplete: done });
+    // Si otra animación reemplaza esta (por ejemplo, los rubros se acomodan solos o el foco cae en un botón), Lenis no
+    // avisa que terminó: sin esto la página quedaba trabada para siempre.
+    window.setTimeout(done, s.duration * 1000 + 150);
   };
 
   window.addEventListener('wheel', (e) => {
@@ -88,19 +94,29 @@ export function sectionSteps(smooth: Lenis, parts: Part[]) {
     if (t && !busy) go(t);
   }, { capture: true });
 
+  let touchX = 0;
   let touchY = 0;
   let touchDir: 0 | 1 | -1 = 0;
   let touchDone = false;
   let touchStepped = false;
+  let touchFree = false;
   window.addEventListener('touchstart', (e) => {
+    touchX = e.touches[0]?.clientX ?? 0;
     touchY = e.touches[0]?.clientY ?? 0;
     touchDir = 0;
     touchDone = false;
     touchStepped = false;
+    // Con dos dedos (pellizcar para hacer zoom) el gesto es libre.
+    touchFree = e.touches.length > 1;
   }, { capture: true, passive: true });
   window.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1) { touchFree = true; touchStepped = false; }
+    if (touchFree) return;
+    const dx = (e.touches[0]?.clientX ?? touchX) - touchX;
     const dy = touchY - (e.touches[0]?.clientY ?? touchY);
-    if (!touchDir && Math.abs(dy) > 6) {
+    if (!touchDir && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
+      // De costado (por ejemplo, pasar los rubros): el gesto es libre hasta soltar.
+      if (Math.abs(dx) >= Math.abs(dy)) { touchFree = true; return; }
       touchDir = dy > 0 ? 1 : -1;
       // La decisión se toma una vez por gesto: si arrancó en un tramo libre, el dedo mueve la página normal hasta soltar.
       touchStepped = busy || target(touchDir) !== null;

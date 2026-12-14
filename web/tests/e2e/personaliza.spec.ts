@@ -518,4 +518,13 @@ test.describe('El proceso, revisado', () => {
     await page.keyboard.press('ArrowDown');
     await expect.poll(() => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step)).toBe('2');
   });
+
+  test('con el foco en el atajo de la portada, la flecha abajo igual pasa de paso', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'teclado de compu');
+    await prepare(page);
+    await page.goto('/personalizado');
+    await page.getByRole('link', { name: 'Ir directo a armarla' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => page.evaluate(() => (document.querySelector('[data-story]') as HTMLElement).dataset.step)).toBe('1');
+  });
 });
