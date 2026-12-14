@@ -1046,3 +1046,90 @@ Pedido del dueño: poner el aviso de cookies.
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 219/219 (45 salteadas). Lighthouse celular Trabajos
 (varía mucho entre corridas): con el aviso 91 / 89 / 91 / 98, sin el aviso 91 / 93 / 99 / 93 (cuesta ~1 a 2 puntos).
 No verificado en un celular de verdad.
+
+## 35. Personalizá: "El proceso" rehecho con el proceso real (14/12/2026, solo local)
+
+Revisión con las skills de diseño (Impeccable: dos revisores por separado más el revisor automático; nota 19/32,
+guardada en `.impeccable/critique/`). El dueño eligió la dirección B y confirmó el proceso real: charla por WhatsApp,
+boceto gratis con los cambios que haga falta, y si le gusta, una parte para empezar y el resto al recibirla; 7 días
+como máximo; sin mínimo.
+
+- **4 pasos con textos simples:**
+  1. Contanos tu idea
+  2. Armala acá
+  3. Te mostramos cómo queda (gratis, por WhatsApp)
+  4. La hacemos y es tuya (una parte para empezar, el resto cuando la recibís, 7 días o menos)
+- **Armador:** ya no es un "04" después del final. Se llama "Armá tu prenda" y el botón del paso 4 lleva ahí, con los
+  colores de la marca y más grande. El armador en sí no se tocó (se rehace con las fotos del dueño), solo sus textos.
+- **Arreglos de la revisión:**
+  - El número grande ya no tiene "PASO 1" encima (se leía como tachado) ni tapa el título.
+  - Atajo "Ir directo a armarla" en la portada.
+  - La pista para deslizar es la rasqueta, que imprime "Deslizá y mirá los 4 pasos".
+  - Portada centrada en celular, sin media pantalla vacía.
+  - Puntos del indicador de 44 px.
+  - Con "reducir movimiento" las figuras aparecen quietas en cada paso (antes quedaban pantallas negras).
+  - Las flechas del teclado funcionan aunque haya un botón o link con foco.
+  - "TU IDEA" en puntos se lee claro.
+  - Figura nueva en el paso 4 (un regalo).
+  - En celulares de pantalla corta cada paso entra entero.
+- **Mensaje de WhatsApp del armador:** "Te paso mi dibujo o mi logo por acá" (antes decía PNG).
+
+## 36. Textos simples en todas las páginas (14/12/2026, solo local)
+
+Pedido del dueño: que todos los textos se entiendan como para un nene de 5 años.
+
+- **Fuera:** DTF, PNG, merch, film, cabezal, adhesivo, "contra entrega", "agite", "manija", "bancar", "juega en otra
+  liga", "edición limitada" (UNICUM trabaja solo por pedido), "no se cuartea".
+- **Nosotros:** "Así estampamos" (Imprimimos, Polvo mágico, Plancha, Listo), con palabras simples.
+- **Preguntas frecuentes:** el proceso real (boceto gratis, una parte al empezar y el resto al recibirla), "mandalo
+  como lo tengas", sin "precio desde" (no hay precios en el sitio). Pregunta nueva: "¿Tengo que pedir muchas?"
+  "No. Hacemos desde una sola prenda."
+- **Arreglos:**
+  - Destacados decía "PARA HECHO EN NUESTRO TALLER"; ahora dice "PARA CADA PEDIDO".
+  - Los mensajes de WhatsApp arrancan con "¡Hola Unicum!".
+  - El nombre del trabajo va entre « ».
+  - 404: "Uy, nos perdimos".
+- **Sin cambios:** "DTF" queda solo en los datos ocultos para buscadores (la gente lo busca así).
+- **Prueba nueva (`textos.spec.ts`):** ninguna página muestra palabras técnicas ni cosas que ya no son ciertas.
+
+## 37. Revisión final con dos revisores más (14/12/2026, solo local)
+
+- **Revisor de código** (todo lo arreglado, con una prueba que primero fallaba):
+  - La página de inicio podía quedar trabada sin poder bajar si otra animación cortaba un gesto (los rubros que se
+    acomodan solos, o el foco que cae en un botón).
+  - En celular, deslizar de costado sobre los rubros podía saltar de sección.
+  - Pellizcar para hacer zoom se frenaba.
+  - Sin 3D, los rubros del medio no se podían ver.
+  - En Personalizá las flechas del teclado no andaban con el foco en el atajo.
+  - Además: respaldo para celulares viejos sin `svh`, y al rechazar las cookies después de haberlas aceptado, se borran
+    las de Analytics.
+- **Revisor de diseño y textos:**
+  - En compu, la lamparita del paso 1 tapaba el texto; ahora está más chica y a la derecha (revisado en 1024, 1280,
+    1440 y 1920).
+  - En celulares cortos, el menú tapaba el cuello de la remera.
+  - Todos los pasos van a la izquierda en celular.
+  - "ES TUYA" no se corta.
+  - El desplegable del armador tenía una flechita; ahora tiene un puntito rosa.
+  - Textos más claros: "te hacemos la prenda", aviso de cookies explicado, camperas, "banda de gira", "7 días desde que
+    pagás la primera parte", y "cambios según el caso".
+- **Accesibilidad:** la rasqueta ya no usa transparencia (Lighthouse marcaba contraste); ahora 100 en todas las
+  páginas.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 251/251 (53 salteadas). Lighthouse celular:
+| Página | Velocidad | Accesibilidad |
+|---|---|---|
+| Trabajos | 90 | 100 |
+| Personalizá | 96 | 100 |
+| Nosotros | 97 | 100 |
+| Destacados | 90 | 100 |
+| Preguntas | 98 | 100 |
+
+No verificado en un celular de verdad.
+
+Pendiente del dueño:
+- Fotos PNG de las prendas para rehacer el armador (y con eso los nombres de las versiones: "Premium adulto",
+  "Oversize", "Talles especiales").
+- Los trabajos destacados reales (hoy son de relleno).
+- Confirmar la política de cambios.
+- Las preguntas que siguen ocultas (envíos, talles, tela).
+- El menú de íconos (con "ABOUT US" en inglés) es diseño anterior: se puede sumar texto si el dueño quiere.
