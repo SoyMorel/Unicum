@@ -935,3 +935,14 @@ hechas con IA) cambiada por algo único.
 
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 206/206 (40 salteadas). Lighthouse no se volvió a
 medir (cambio chico de CSS). No verificado en un celular de verdad.
+
+## 28. Rasqueta más lenta y de izquierda a derecha (14/12/2026, solo local)
+
+Pedido del dueño: la pasada de rasqueta un poco más lenta y de izquierda a derecha.
+
+- Ahora imprime de izquierda a derecha, como se lee: el filo arranca en el borde izquierdo y la tinta aparece detrás.
+- Más lenta: la pasada que repite dura 1,5 s en vez de 1,15 s (ciclo de 4,8 s en vez de 3,6 s). La pasada única al
+  cambiar de rubro dura 1,3 s en vez de 0,9 s.
+- La prueba del aviso ahora revisa también el lado de arranque y la duración.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 206/206 (40 salteadas). No verificado en un celular.

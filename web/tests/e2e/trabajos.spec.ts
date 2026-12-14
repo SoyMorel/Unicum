@@ -230,6 +230,11 @@ test.describe('Trabajos', () => {
       const css = await hint.evaluate((el) => { const s = getComputedStyle(el); return { radius: s.borderRadius, bg: s.backgroundColor, border: s.borderTopWidth }; });
       expect(css).toEqual({ radius: '0px', bg: 'rgba(0, 0, 0, 0)', border: '0px' });
       await expect(sec.locator('.rb__squeegee')).toHaveCount(1);
+      // Bitácora 28: la rasqueta va de izquierda a derecha (empieza en el borde izquierdo) y más lenta.
+      const rasqueta = await sec.locator('.rb__squeegee').evaluate((el) => ({
+        left: getComputedStyle(el, '::after').left, dur: getComputedStyle(el).animationDuration,
+      }));
+      expect(rasqueta).toEqual({ left: '-8px', dur: '4.8s' });
       await sec.locator('[data-rubro-step]').nth(1).click();
       await expect(hint).toHaveText(`Deslizá: sigue ${rubros[2].nombre}`);
       await sec.locator('[data-rubro-step]').nth(rubros.length - 1).click();

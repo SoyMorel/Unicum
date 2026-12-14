@@ -138,26 +138,26 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     opacity: 1; transform: none; filter: none; pointer-events: auto; transition: none;
   }
   /* Aviso para deslizar (bitácora 27), propio de UNICUM y no la pastilla de siempre: una pasada de rasqueta, como al
-     estampar, que de derecha a izquierda (el mismo gesto del dedo) "imprime" el nombre del rubro que sigue. Repite
+     estampar, que de izquierda a derecha (como se lee; bitácora 28, más lenta) "imprime" el nombre del rubro que sigue. Repite
      hasta que la persona desliza; después, una sola pasada con cada rubro nuevo. En el último no hay nada que seguir. */
   .is-dots.is-swipe .rb__hint { display: block; position: relative; width: max-content; max-width: 100%; justify-self: start;
     color: rgba(255, 255, 255, .85); font-size: .95rem; }
   .is-dots.is-swipe.is-last .rb__hint { visibility: hidden; }
   .is-swipe .rb__hint b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; letter-spacing: .04em;
     text-transform: uppercase; color: #ff0066; }
-  .is-swipe .rb__ink { display: inline-block; animation: rb-ink 3.6s cubic-bezier(.6, 0, .3, 1) infinite; }
+  .is-swipe .rb__ink { display: inline-block; animation: rb-ink 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
   /* La rasqueta: el filo de goma visto de costado, que barre la tinta. */
-  .is-swipe .rb__squeegee { position: absolute; inset: -6px 0; pointer-events: none; animation: rb-blade 3.6s cubic-bezier(.6, 0, .3, 1) infinite; }
-  .is-swipe .rb__squeegee::after { content: ''; position: absolute; top: 0; bottom: 0; right: -8px; width: 4px; border-radius: 2px;
+  .is-swipe .rb__squeegee { position: absolute; inset: -6px 0; pointer-events: none; animation: rb-blade 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
+  .is-swipe .rb__squeegee::after { content: ''; position: absolute; top: 0; bottom: 0; left: -8px; width: 4px; border-radius: 2px;
     background: #fff; box-shadow: 0 0 14px rgba(255, 0, 102, .9); }
-  @keyframes rb-ink { 0%, 8% { clip-path: inset(0 0 0 100%); opacity: 1; } 40%, 82% { clip-path: inset(0 0 0 0); opacity: 1; } 96%, 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
-  @keyframes rb-blade { 0%, 8% { transform: none; opacity: 1; } 40% { transform: translateX(-100%); opacity: 1; } 48%, 100% { transform: translateX(-100%); opacity: 0; } }
+  @keyframes rb-ink { 0%, 8% { clip-path: inset(0 100% 0 0); opacity: 1; } 40%, 82% { clip-path: inset(0 0 0 0); opacity: 1; } 96%, 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+  @keyframes rb-blade { 0%, 8% { transform: none; opacity: 1; } 40% { transform: translateX(100%); opacity: 1; } 48%, 100% { transform: translateX(100%); opacity: 0; } }
   .is-swipe.has-swiped .rb__ink, .is-swipe.has-swiped .rb__squeegee { animation: none; }
   .is-swipe.has-swiped .rb__squeegee { opacity: 0; }
-  .is-swipe.has-swiped .rb__hint.is-printing .rb__ink { animation: rb-ink-once .9s cubic-bezier(.6, 0, .3, 1) both; }
-  .is-swipe.has-swiped .rb__hint.is-printing .rb__squeegee { animation: rb-blade-once .9s cubic-bezier(.6, 0, .3, 1) both; }
-  @keyframes rb-ink-once { from { clip-path: inset(0 0 0 100%); } 80%, to { clip-path: inset(0 0 0 0); } }
-  @keyframes rb-blade-once { from { transform: none; opacity: 1; } 80% { transform: translateX(-100%); opacity: 1; } to { transform: translateX(-100%); opacity: 0; } }
+  .is-swipe.has-swiped .rb__hint.is-printing .rb__ink { animation: rb-ink-once 1.3s cubic-bezier(.6, 0, .3, 1) both; }
+  .is-swipe.has-swiped .rb__hint.is-printing .rb__squeegee { animation: rb-blade-once 1.3s cubic-bezier(.6, 0, .3, 1) both; }
+  @keyframes rb-ink-once { from { clip-path: inset(0 100% 0 0); } 80%, to { clip-path: inset(0 0 0 0); } }
+  @keyframes rb-blade-once { from { transform: none; opacity: 1; } 80% { transform: translateX(100%); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .is-swipe .rb__ink, .is-swipe .rb__squeegee { animation: none !important; } .is-swipe .rb__squeegee { display: none; } }
   /* La foto también se desliza con el dedo (de costado); hacia arriba y abajo la página baja normal. */
   .is-dots.is-swipe .rb__frame { touch-action: pan-y; }
