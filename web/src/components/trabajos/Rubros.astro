@@ -57,6 +57,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   <div class="rb__frame" data-dots-frame aria-hidden="true">
     {/* Las fotos reales se piden recién cuando se arman las partículas (data-src → src). */}
     {reales.map((src, i) => src && <img class="rb__real" data-src={src} alt="" decoding="async" width="608" height="760" data-dots-real={i} />)}
+    {/* Celular: el nombre nítido de los rubros sin foto, para cuando los puntos terminan de armarlo. */}
+    {rubros.map((r, i) => !reales[i] && <span class="rb__word" data-dots-word={i}>{r.nombre}</span>)}
   </div>
 </section>
 
@@ -107,6 +109,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     -webkit-mask-size: 100% 100%, auto, auto; mask-size: 100% 100%, auto, auto; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
     -webkit-mask-composite: source-in, source-over; mask-composite: intersect, add; }
 
+  .rb__word { display: none; }
+
   /* Celular: la foto de puntos arriba y el texto abajo */
   @media (max-width: 900px) {
     .rb { padding: 12vh var(--gutter); }
@@ -143,6 +147,14 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   @media (prefers-reduced-motion: reduce) { .is-dots.is-swipe .rb__hint { animation: none; } }
   /* La foto también se desliza con el dedo (de costado); hacia arriba y abajo la página baja normal. */
   .is-dots.is-swipe .rb__frame { touch-action: pan-y; }
+  /* Sin lupa: formada la foto, aparece la real entera y nítida (bordes redondeados, sin la máscara de nube); los
+     puntos quedan alrededor como un aura. Los rubros sin foto, su nombre nítido en el mismo recuadro. */
+  .is-dots.is-swipe .rb__real { border-radius: 18px; box-shadow: 0 18px 50px rgba(124, 58, 237, .28); }
+  /* El nombre nítido es igual al que arman los puntos: grande, con el degradé de la marca (tamaño y colores los
+     pone el script, los mismos que usa la imagen de los puntos). */
+  .is-dots.is-swipe .rb__word { display: grid; place-content: center; position: absolute; inset: 0; opacity: 0; text-align: center;
+    font-family: var(--font-display); text-transform: uppercase; line-height: .92; letter-spacing: 0;
+    color: transparent; -webkit-background-clip: text; background-clip: text; }
   /* Los nombres, en un solo renglón que se desliza y sigue al rubro que se ve (13 nombres en varios renglones no
      entraban en la pantalla). */
   .is-dots.is-swipe .rb__steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
@@ -167,13 +179,26 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     sec.querySelectorAll<HTMLElement>('[data-dots-real]').forEach((el) => { reals[Number(el.dataset.dotsReal)] = el; });
     const nombres = items.map((el) => el.querySelector('h3')?.textContent ?? '');
     const frameEl = sec.querySelector<HTMLElement>('[data-dots-frame]')!;
+    const swipe = sec.classList.contains('is-swipe');
+    // Táctil: lo que aparece nítido al terminar de formarse cada rubro (su foto real, o su nombre si no tiene foto).
+    const nitidas = items.map((_, i) => reals[i] ?? sec.querySelector<HTMLElement>(`[data-dots-word="${i}"]`));
     const n = items.length;
     let active = 0;
     let dots: PhotoParticles | null = null;
     const state = { f: 0, intro: 0 };
 
     // Foto real: con los puntos ya armados, la lupa la muestra; entera recién al final de la formación.
-    const onFrame = (f: number, intro: number) => {
+    const onFrame = (f: number, intro: number, settle: number) => {
+      if (swipe) {
+        const v = settle > 0.9 ? '1' : '0';
+        if (frameEl.dataset.nitida !== v) frameEl.dataset.nitida = v;
+        nitidas.forEach((el, i) => {
+          if (!el) return;
+          const o = (settle * Math.max(0, 1 - Math.abs(f - i) * 4)).toFixed(3);
+          if (el.style.opacity !== o) el.style.opacity = o;
+        });
+        return;
+      }
       const shown = Math.pow(Math.max(0, (intro - 0.85) / 0.15), 2);
       const formed = Math.min(1, Math.max(0, (intro - 0.5) / 0.3));
       frameEl.style.setProperty('--rv', shown.toFixed(3));
@@ -207,8 +232,25 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
           sources,
           palette,
           small: matchMedia('(max-width: 900px)').matches,
+          sharp: swipe,
           onLost: () => fallback(),
         });
+      }).then((d) => {
+        // Nombre nítido: el mismo tamaño y degradé que la imagen de la que leen los puntos (ver wordImage).
+        if (d && swipe) {
+          const palette: string[] = JSON.parse(sec.dataset.colors!);
+          const w = frameEl.clientWidth, h = frameEl.clientHeight;
+          const probe = document.createElement('canvas').getContext('2d')!;
+          const family = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
+          probe.font = `100px ${family}`;
+          sec.querySelectorAll<HTMLElement>('[data-dots-word]').forEach((el) => {
+            const words = (el.textContent ?? '').toLocaleUpperCase('es-AR').split(/\s+/).filter(Boolean);
+            const widest = Math.max(...words.map((x) => probe.measureText(x).width), 1);
+            el.style.fontSize = `${Math.min(100 * (w * 0.86) / widest, (h * 0.8) / (words.length * 0.92))}px`;
+            el.style.backgroundImage = `linear-gradient(to bottom right, ${(palette.length > 1 ? palette : ['#fff', '#fff']).join(', ')})`;
+          });
+        }
+        return d;
       }).then((d) => {
         // Sin 3D de verdad (placa de video apagada, etc.): vuelve la lista común.
         if (!d) return fallback();
@@ -216,7 +258,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         paint();
         reals.forEach((el) => { if (el.dataset.src) el.setAttribute('src', el.dataset.src); });
         // Máscara de la foto real: forma de la nube ∩ (círculo de la lupa ∪ foto entera cuando ya se reveló).
-        d?.masks.forEach((m, i) => {
+        if (!swipe) d?.masks.forEach((m, i) => {
           const el = reals[i];
           if (!el) return;
           const v = `url(${m}), radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 45%, transparent 90%), linear-gradient(rgba(0,0,0,var(--rv, 0)), rgba(0,0,0,var(--rv, 0)))`;
@@ -282,7 +324,6 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
       // Si el dedo cancela el viaje en el celular (sin aviso de llegada), se libera igual.
       window.setTimeout(land, 1100);
     }
-    const swipe = sec.classList.contains('is-swipe');
     if (swipe) {
       // Táctil: el rubro que se ve es el que quedó centrado en la tira; tocar un nombre de la lista lleva a ese rubro.
       const list = sec.querySelector<HTMLElement>('.rb__list')!;

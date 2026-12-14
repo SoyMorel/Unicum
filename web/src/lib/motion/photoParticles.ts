@@ -10,8 +10,12 @@ export type PhotoParticlesOptions = {
   sources: string[]; // fotos chicas (una por rubro)
   palette: string[]; // colores de la marca para los puntos que vuelan
   small: boolean; // celular: menos puntos y 30 cuadros por segundo
+  // Táctil (sin lupa): la foto real nítida va arriba al terminar de formarse. Los puntos solo arman cada cambio, así
+  // alcanzan muchos menos; formada la foto, se apagan y unos pocos quedan alrededor como un aura.
+  sharp?: boolean;
   // Se llama en cada cuadro con lo que se está mostrando (para sincronizar la foto real que aparece debajo).
-  onFrame?: (f: number, intro: number) => void;
+  // settle: 0 = la foto es de puntos, 1 = quieta y formada (con sharp, ahí va la foto nítida).
+  onFrame?: (f: number, intro: number, settle: number) => void;
   // El navegador se quedó sin 3D (pasa en iPhone al volver de otra app): quien lo usa vuelve a su versión sin 3D.
   onLost?: () => void;
 };
@@ -40,6 +44,7 @@ const vertex = /* glsl */ `
   uniform vec2 uMouse;
   uniform float uCell;
   uniform float uDpr;
+  uniform float uSettle;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vFly;
@@ -86,6 +91,24 @@ const vertex = /* glsl */ `
     // Puntos que se tocan entre sí (foto densa); los claros apenas más grandes, como una trama.
     float size = uCell * mix(1.05, 1.45, pow(min(lum, 1.0), 0.8));
     gl_PointSize = mix(size, uCell * (0.5 + random.x * 0.7), fly) * uDpr;
+
+    // Foto nítida encima (celular): los puntos de la foto se apagan y los de "keep" salen a rodearla, girando lento
+    // apenas por fuera del borde (un aura con los colores de la marca).
+    if (uSettle > 0.0) {
+      float spin = sign(random.y - 0.5) * (0.03 + random.w * 0.05);
+      float a2 = random.z * 6.2832 + uTime * spin;
+      vec2 dir = vec2(cos(a2), sin(a2));
+      vec2 hs = uRect.zw * 0.5;
+      float t = min(hs.x / max(abs(dir.x), 0.001), hs.y / max(abs(dir.y), 0.001));
+      vec2 ring = uRect.xy + hs + dir * (t + uCell * (1.5 + random.w * 6.0));
+      ring += vec2(sin(uTime * 0.9 + random.x * 30.0), cos(uTime * 0.8 + random.y * 30.0)) * 3.0;
+      float h = uSettle * keep;
+      away = mix(away, ring, h);
+      vColor = mix(vColor, brand, h);
+      vAlpha = mix(vAlpha, 0.7 * keep, uSettle);
+      vFly = max(vFly, h);
+      gl_PointSize = mix(gl_PointSize, uCell * (0.6 + random.x * 0.6) * uDpr, h);
+    }
     gl_Position = vec4(away.x / uRes.x * 2.0 - 1.0, 1.0 - away.y / uRes.y * 2.0, 0.0, 1.0);
   }
 `;
@@ -211,7 +234,8 @@ const load = (src: string) =>
 
 // Devuelve null si el navegador no tiene WebGL (queda la foto común).
 export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<PhotoParticles | null> {
-  const cols = o.small ? 110 : 170; // más puntos = foto más nítida
+  // Más puntos = foto de puntos más nítida. Con la foto real encima (sharp) alcanzan muchos menos (~60 % menos).
+  const cols = o.sharp ? 72 : o.small ? 110 : 170;
   const rows = Math.round(cols * 1.25); // fotos 4:5
   const n = cols * rows;
 
@@ -265,6 +289,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
       uMouse: { value: [-9999, -9999] },
       uCell: { value: 4 },
       uDpr: { value: dpr },
+      uSettle: { value: 0 },
     },
   });
   const mesh = new Mesh(gl, { mode: gl.POINTS, geometry, program });
@@ -314,6 +339,7 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
   let raf = 0;
   let last = performance.now();
   let time = 0;
+  let settle = 0;
   let visible = false;
   const minFrame = o.small ? 1000 / 30 - 2 : 0;
   const frame = (t: number) => {
@@ -333,11 +359,17 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
     program.uniforms.uMix.value = Math.min(1, Math.max(0, cur.f - p));
     program.uniforms.uIntro.value = cur.intro;
     program.uniforms.uTime.value = time;
+    // Quieta y formada (sin viajar entre fotos): la foto nítida aparece en ~¼ s; al empezar otro cambio se va rápido.
+    const still = cur.intro > 0.97 && Math.abs(cur.f - Math.round(cur.f)) < 0.05 && Math.abs(target.f - cur.f) < 0.05;
+    const want = o.sharp && still ? 1 : 0;
+    settle += (want - settle) * Math.min(1, dt * (want ? 0.012 : 0.025));
+    if (Math.abs(want - settle) < 0.002) settle = want;
+    program.uniforms.uSettle.value = settle;
     pointer.x += (mouse.x - pointer.x) * 0.2;
     pointer.y += (mouse.y - pointer.y) * 0.2;
     program.uniforms.uMouse.value = [pointer.x, pointer.y];
     renderer.render({ scene: mesh });
-    o.onFrame?.(cur.f, cur.intro);
+    o.onFrame?.(cur.f, cur.intro, settle);
     // Estado actual (lo leen las pruebas a mano en modo local; no va al sitio publicado).
     if (import.meta.env.DEV) (window as unknown as { __photoDots?: object }).__photoDots = { f: cur.f, intro: cur.intro, pair };
   };

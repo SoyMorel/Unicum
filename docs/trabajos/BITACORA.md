@@ -875,3 +875,24 @@ Segunda prueba del dueño en su celular (captura: "Gorras" mostraba los almohado
   de costado (indica el gesto) hasta la primera vez que la persona desliza. Sin movimiento con "reducir movimiento".
 
 `npm test` 62/62 · `npm run test:e2e` 197/197 (35 salteadas). No verificado en un celular de verdad todavía.
+
+
+## 25. Rubros en celular: foto nítida con aura de partículas (13/12/2026, solo local)
+
+Pedido del dueño: sin lupa, en el celular la foto tiene que verse 100% nítida. Se evaluaron dos caminos: más
+partículas (nunca llega a la nitidez de una foto y cuesta batería y velocidad) o la foto real con bordes redondeados y
+partículas alrededor. Eligió la segunda, con un ajuste: los puntos siguen armando cada rubro.
+
+- **Cómo queda (solo pantallas táctiles):** al pasar de rubro, los puntos se desarman y arman el nuevo como antes;
+  quieta la foto, aparece encima la foto real entera y nítida (~¼ s, bordes redondeados, sin la máscara de nube), los
+  puntos de la foto se apagan y unos pocos (7 %) salen a rodearla girando lento, con los colores de la marca. Al
+  empezar otro cambio, la foto nítida se va rápido y los puntos vuelven a armar. De deslizar a foto nítida: ~1,4 s.
+- **Rubros sin foto:** al final queda el nombre nítido, del mismo tamaño y degradé que el que arman los puntos.
+- **Menos partículas en celular:** 72 × 90 (6.480) en vez de 110 × 138 (15.180), un 57 % menos: menos trabajo para el
+  celular y la batería. En la compu no cambia nada (ahí sigue la lupa).
+- Pruebas nuevas (fallaron primero): foto real nítida, entera y redondeada al formarse; al pasar de rubro se va y
+  vuelve; rubro sin foto termina con su nombre nítido.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 200/200 (38 salteadas). Lighthouse celular Trabajos
+89 / 91 / 93 (igual que antes: Lighthouse no toca la página, así que no llega a armar las partículas y no mide el
+ahorro). No verificado en un celular de verdad.

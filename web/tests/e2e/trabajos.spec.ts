@@ -9,7 +9,7 @@ const json = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, impor
 const carpeta = <T extends { orden: number }>(dir: string): T[] =>
   readdirSync(new URL(dir, import.meta.url)).filter((f) => f.endsWith('.json'))
     .map((f) => json<T>(`${dir}${f}`)).sort((a, b) => a.orden - b.orden);
-const rubros = carpeta<{ nombre: string; mensaje?: string; orden: number }>('../../src/content/trabajos/rubros/');
+const rubros = carpeta<{ nombre: string; mensaje?: string; orden: number; media?: unknown }>('../../src/content/trabajos/rubros/');
 const destacados = carpeta<{ media: Media[]; orden: number }>('../../src/content/trabajos/destacados/');
 const galeria = json<Media[]>('../../src/content/trabajos/galeria.json');
 const hola = json<{ whatsappGreeting: string }>('../../src/data/site.json').whatsappGreeting;
@@ -225,6 +225,50 @@ test.describe('Trabajos', () => {
       await expect(hint).toBeVisible();
       await expect(hint).toHaveText('Deslizá para ver más');
       expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+    });
+
+    // Pedido del dueño (bitácora 25): sin lupa, la foto tiene que verse 100% nítida. Las partículas arman la foto en
+    // cada cambio y, formada, aparece la foto real entera (bordes redondeados) con un aura de puntos alrededor.
+    const opacidad = (loc: import('@playwright/test').Locator) => loc.evaluate((el) => Number(getComputedStyle(el).opacity));
+    test('formada, se ve la foto real nítida y entera, con bordes redondeados', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const foto = page.locator('[data-dots-real="0"]');
+      await expect.poll(() => opacidad(foto), { timeout: 6000 }).toBeGreaterThan(0.95);
+      expect(await foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      const css = await foto.evaluate((el) => { const s = getComputedStyle(el); return { mask: s.maskImage || s.webkitMaskImage, radius: s.borderRadius }; });
+      expect(css.mask).toBe('none'); // entera: sin la máscara de nube que la recorta
+      expect(parseFloat(css.radius)).toBeGreaterThan(0);
+      await expect(page.locator('[data-dots-frame]')).toHaveAttribute('data-nitida', '1');
+    });
+
+    test('al pasar de rubro, la foto nítida se va, los puntos arman la nueva y vuelve nítida', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const frame = page.locator('[data-dots-frame]');
+      await expect(frame).toHaveAttribute('data-nitida', '1', { timeout: 6000 });
+      const destino = rubros.findIndex((r, i) => i > 0 && r.media);
+      await page.locator('[data-rubros] .rb__list').evaluate((el, n) => {
+        const item = el.querySelectorAll<HTMLElement>('[data-rubro]')[n];
+        el.scrollLeft += item.getBoundingClientRect().left - el.getBoundingClientRect().left;
+      }, destino);
+      await expect(frame).toHaveAttribute('data-nitida', '0', { timeout: 2000 });
+      await expect(frame).toHaveAttribute('data-nitida', '1', { timeout: 6000 });
+      await expect.poll(() => opacidad(page.locator(`[data-dots-real="${destino}"]`))).toBeGreaterThan(0.95);
+      expect(await opacidad(page.locator('[data-dots-real="0"]'))).toBeLessThan(0.05);
+    });
+
+    test('un rubro sin foto termina con su nombre nítido (no hecho de puntos)', async ({ page }) => {
+      await page.goto('/#que-hacemos');
+      await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+      const i = rubros.findIndex((r) => !r.media);
+      await page.locator('[data-rubros] .rb__list').evaluate((el, n) => {
+        const item = el.querySelectorAll<HTMLElement>('[data-rubro]')[n];
+        el.scrollLeft += item.getBoundingClientRect().left - el.getBoundingClientRect().left;
+      }, i);
+      const palabra = page.locator(`[data-dots-word="${i}"]`);
+      await expect(palabra).toHaveText(rubros[i].nombre);
+      await expect.poll(() => opacidad(palabra), { timeout: 6000 }).toBeGreaterThan(0.95);
     });
 
     test('sin lupa: el dedo no abre agujeros en la foto', async ({ page }) => {
