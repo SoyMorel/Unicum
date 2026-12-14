@@ -79,6 +79,28 @@ test.describe('Trabajos', () => {
     await expect(tercero).toHaveClass(/is-on/);
   });
 
+  // Pedido del dueño (bitácora 38): en la compu cada nombre de rubro también es un botón, como en el celular.
+  test('en compu, cada nombre de rubro es un botón que lleva a ese rubro', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'en celular ya se prueba tocando');
+    await page.goto('/');
+    await page.mouse.move(20, 20);
+    const sec = page.locator('[data-rubros]');
+    await expect(sec).toHaveClass(/is-dots/);
+    await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.getBoundingClientRect().top + scrollY + 2));
+    await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    const botones = sec.getByRole('button', { name: /^Ver / });
+    await expect(botones).toHaveCount(rubros.length);
+    await expect(botones.nth(4)).toHaveCSS('cursor', 'pointer');
+    await botones.nth(4).click();
+    await expect(sec.locator('[data-rubro]').nth(4)).toHaveClass(/is-on/);
+    await expect(sec.locator('[data-rubro-step]').nth(4)).toHaveClass(/is-on/);
+    await expect(botones.nth(4)).toHaveAttribute('aria-current', 'true');
+    // Y con el teclado: Enter sobre un botón también lleva.
+    await botones.nth(1).focus();
+    await page.keyboard.press('Enter');
+    await expect(sec.locator('[data-rubro]').nth(1)).toHaveClass(/is-on/);
+  });
+
   test('si el navegador pierde el 3D de los rubros, vuelve la lista común', async ({ page }) => {
     await page.goto('/');
     await page.mouse.move(20, 20);

@@ -51,8 +51,9 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     </div>
     {/* Aviso para deslizar: una pasada de rasqueta "imprime" el nombre del rubro que sigue (ver estilos). */}
     <p class="rb__hint" aria-hidden="true"><span class="rb__ink">Deslizá: sigue <b data-hint-next>{rubros[1]?.nombre}</b></span><span class="rb__squeegee"></span></p>
-    <ol class="rb__steps" aria-hidden="true">
-      {rubros.map((r, i) => <li class={i === 0 ? 'is-on' : ''} data-rubro-step>{r.nombre}</li>)}
+    {/* Cada nombre es un botón (en compu y en celular, bitácora 38): lleva a ese rubro. */}
+    <ol class="rb__steps" aria-label="Elegí un rubro">
+      {rubros.map((r, i) => <li class={i === 0 ? 'is-on' : ''} data-rubro-step><button type="button" aria-label={`Ver ${r.nombre.toLocaleLowerCase('es-AR')}`} aria-current={i === 0 ? 'true' : undefined}>{r.nombre}</button></li>)}
     </ol>
   </div>
   <div class="rb__frame" data-dots-frame aria-hidden="true">
@@ -103,6 +104,10 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   .is-dots .rb__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; font-family: var(--font-display); letter-spacing: .22em; font-size: 1rem; color: rgba(255, 255, 255, .5); }
   .rb__steps li { transition: color .3s ease; border-bottom: 2px solid transparent; padding-bottom: 2px; }
   .rb__steps li.is-on { color: #fff; border-color: #ff0066; }
+  .rb__steps button { appearance: none; background: none; border: 0; padding: 4px 0; margin: 0; color: inherit; font: inherit; letter-spacing: inherit;
+    text-transform: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .rb__steps button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
+  @media (hover: hover) and (pointer: fine) { .rb__steps li:not(.is-on) button:hover { color: #ff4fa3; } }
   .is-dots .rb__frame { display: block; position: relative; z-index: 0; height: min(70vh, 600px, 42vw); aspect-ratio: 4 / 5; }
   /* Foto real debajo de los puntos: el script le pone la misma máscara que la nube (sin fondo liso, borde de nube,
      más el círculo de la lupa) y maneja su opacidad. */
@@ -304,6 +309,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
       if (now === active) return;
       items[active].classList.remove('is-on'); steps[active].classList.remove('is-on');
       items[now].classList.add('is-on'); steps[now].classList.add('is-on');
+      steps[active].querySelector('button')?.removeAttribute('aria-current');
+      steps[now].querySelector('button')?.setAttribute('aria-current', 'true');
       active = now;
       // Táctil: el aviso pasa la rasqueta de nuevo con el nombre del rubro que sigue.
       if (swipe && hint && hintNext) {
@@ -416,6 +423,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
           if (self.progress > 0 && self.progress < 1) idle = window.setTimeout(() => { if (st?.isActive) goTo(active); }, 160);
         },
       });
+      // Cada nombre de la lista es un botón: la página viaja a ese rubro (bitácora 38).
+      steps.forEach((el, i) => el.addEventListener('click', () => goTo(i)));
       // Con el teclado: al llegar con Tab al botón de un rubro, la página viaja a ese rubro y lo muestra.
       items.forEach((el, i) => {
         el.addEventListener('focusin', () => { focused = i; if (i !== active) goTo(i); });
