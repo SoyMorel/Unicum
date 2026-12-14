@@ -964,3 +964,23 @@ los rubros), no bajando de a poco.
 
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 208/208 (42 salteadas). Lighthouse celular Trabajos
 93 / 93 / 94. No verificado en un celular de verdad.
+
+## 30. Apertura más lenta y más mágica (14/12/2026, solo local)
+
+Pedido del dueño: la animación de la Apertura (de fotos esparcidas a juntas) más lenta y más mágica.
+
+- **Más lenta:** el gesto ahora dura 3 s (antes 1,4 s), con un avance parejo. Medido en celular: el título se
+  disuelve en el primer segundo, las fotos viajan entre ~0,5 s y ~2,5 s y "NUESTROS TRABAJOS" aparece entre 2,5 s y 3 s.
+- **Más mágica (coreografía):**
+  - El título se disuelve: se desenfoca, sube y se achica mientras se apaga.
+  - Las fotos llegan en ola, de a una, con pausas que se acortan (no todas a la vez como antes).
+  - Cada una viaja por un camino curvo y gira hasta quedar derecha, con un pequeño rebote.
+  - Cada foto tiene un destello rosa y violeta al llegar a su lugar.
+  - Al final "NUESTROS TRABAJOS" se enfoca (de desenfocado a nítido).
+  - Solo se anima transform, opacidad y un desenfoque chico (6 a 8 px).
+- Hacia arriba la ola se deshace en el orden inverso. Con "reducir movimiento" sigue quieta.
+- Prueba nueva: tarda más de 2,2 s, a mitad de camino unas fotos ya llegaron y otras siguen viajando, y cada foto
+  tiene su destello.
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 209/209 (43 salteadas). Lighthouse celular Trabajos
+92 / 93 / 93. No verificado en un celular de verdad.

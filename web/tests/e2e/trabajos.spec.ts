@@ -387,6 +387,27 @@ test.describe('Trabajos', () => {
       await esparcidas(page);
     });
 
+    // Bitácora 30: más lenta y más mágica. Las fotos llegan de a una (en ola, no todas juntas) por caminos curvos, cada
+    // una con un destello al llegar, y "NUESTROS TRABAJOS" aparece al final.
+    test('más lenta, en ola y con destello al llegar', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'la ruedita es de compu');
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      await expect(page.locator('[data-ap-glow]')).toHaveCount(8);
+      await page.mouse.move(700, 450);
+      const t0 = Date.now();
+      await page.mouse.wheel(0, 60);
+      // A mitad de camino, unas fotos ya están casi en su lugar y otras todavía viajan.
+      await page.waitForTimeout(1200);
+      const lejos = await page.locator('[data-ap-card]').evaluateAll((cs) => cs.map((c) => {
+        const m = new DOMMatrix(getComputedStyle(c).transform);
+        return Math.hypot(m.e, m.f);
+      }));
+      expect(Math.max(...lejos) - Math.min(...lejos)).toBeGreaterThan(40);
+      await expect.poll(() => op(page, '[data-ap-after]'), { timeout: 6000, intervals: [100] }).toBeGreaterThan(0.95);
+      expect(Date.now() - t0).toBeGreaterThan(2200);
+    });
+
     test('con un deslizamiento corto del dedo', async ({ page, isMobile }) => {
       test.skip(!isMobile, 'solo celular');
       await page.goto('/');
