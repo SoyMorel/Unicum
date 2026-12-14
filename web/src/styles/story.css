@@ -11,7 +11,8 @@
   .story__num {
     font-family: var(--font-display); font-size: clamp(7rem, 16vw, 15rem); line-height: 0.8; letter-spacing: 0.02em;
     color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, 0.55);
-    margin-bottom: -0.42em; user-select: none; pointer-events: none;
+    /* Apenas detrás del título (más abajo tapaba las letras: se leía mal). */
+    margin-bottom: -0.14em; user-select: none; pointer-events: none;
   }
   /* Palabra destacada del título: el degradé de la marca. */
   .story__accent {
@@ -28,3 +29,6 @@
   margin-top: 18px; min-height: 52px; padding: 0 28px;
   text-decoration: none; font-weight: 700; letter-spacing: 0.04em;
 }
+/* Es el paso a la acción más importante de la historia: más grande y con los colores de la marca (no el gris oscuro). */
+.story__cta.glow-btn { flex: none; min-height: 56px; padding: 0 32px; font-size: 1.05rem; border-color: transparent;
+  background: linear-gradient(90deg, #973bed, #ff0066); box-shadow: 0 14px 34px rgba(255, 0, 102, 0.28); }

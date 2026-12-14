@@ -36,7 +36,7 @@ export const TEE: Shape = { width: 400, height: 440, paths: TEE_PATHS };
 // La misma remera con "TU IDEA" en el pecho: el diseño ya puesto en la prenda.
 export const TEE_IDEA: Shape = {
   ...TEE,
-  texts: [{ value: 'TU IDEA', x: 200, y: 222, size: 110, maxWidth: 178, share: 0.45 }],
+  texts: [{ value: 'TU IDEA', x: 200, y: 222, size: 110, maxWidth: 196, share: 0.5 }],
 };
 
 // Paso 1: la lamparita de la idea (con sus rayos de luz), un hilo que las une y el ícono de WhatsApp (sin flechas:
@@ -123,17 +123,25 @@ function sampleText(t: NonNullable<Shape['texts']>[number], count: number): [num
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx || count <= 0) return [];
   const font = (size: number) => `${size * scale}px "Bebas Neue", Impact, sans-serif`;
+  // Aire entre letras para que, hechas de puntos, no se peguen (bitácora 35: "TU IDEA" se leía borroso). Se mide con
+  // el aire puesto: si no, la palabra quedaba más ancha que el lienzo y se cortaban la primera y la última letra.
+  const spacing = 0.1;
   ctx.font = font(t.size);
+  ctx.letterSpacing = `${Math.round(t.size * scale * spacing)}px`;
   const size = Math.min(t.size, (t.size * t.maxWidth) / Math.max(1, ctx.measureText(t.value).width / scale));
-  canvas.width = Math.ceil(t.maxWidth * scale * 1.1);
+  canvas.width = Math.ceil(t.maxWidth * scale * 1.15);
   canvas.height = Math.ceil(size * scale * 1.3);
   ctx.font = font(size);
-  // Un poco de aire entre letras para que, hechas de puntos, no se peguen.
-  ctx.letterSpacing = `${Math.round(size * scale * 0.06)}px`;
+  ctx.letterSpacing = `${Math.round(size * scale * spacing)}px`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
   ctx.fillText(t.value, canvas.width / 2, canvas.height / 2);
+  // Letras un poco más gruesas: entran más puntos en cada trazo y la palabra se lee clara.
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = size * scale * 0.05;
+  ctx.lineJoin = 'round';
+  ctx.strokeText(t.value, canvas.width / 2, canvas.height / 2);
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const ink = (x: number, y: number) => data[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 128;
   let inkCount = 0;
@@ -144,8 +152,9 @@ function sampleText(t: NonNullable<Shape['texts']>[number], count: number): [num
   const pts: [number, number][] = [];
   for (let y = step / 2; y < height; y += step) {
     for (let x = step / 2; x < width; x += step) {
-      const px = Math.min(width - 1, Math.max(0, x + (Math.random() - 0.5) * step * 0.6));
-      const py = Math.min(height - 1, Math.max(0, y + (Math.random() - 0.5) * step * 0.6));
+      // Poco azar: con mucho, los bordes de las letras quedaban desparejos.
+      const px = Math.min(width - 1, Math.max(0, x + (Math.random() - 0.5) * step * 0.3));
+      const py = Math.min(height - 1, Math.max(0, y + (Math.random() - 0.5) * step * 0.3));
       if (ink(px, py)) pts.push([px, py]);
     }
   }

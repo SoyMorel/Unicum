@@ -165,7 +165,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .story__dot[aria-current="step"] { min-height: 44px; }
     .story__dot[aria-current="step"]::after { height: 24px; }
     .story__dot-label { display: none; }
-    .story__num { font-size: clamp(5rem, 26vw, 7.5rem); }
+    .story__num { font-size: clamp(4.5rem, 21vw, 6.5rem); }
     /* Arriba queda libre para las figuras de las partículas; el texto va abajo, sobre una sombra que lo hace legible. */
     .story__veil {
       background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 52%, var(--story-veil-bottom) 78%, var(--story-veil-bottom) 100%);
@@ -173,7 +173,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     /* Todos los pasos van abajo (alternando la alineación) y dejan lugar al indicador de pasos a la derecha. */
     .story__chapter {
       place-content: start;
-      padding: calc(56px + 100vw * 1.12) calc(var(--gutter) + 22px) 40px var(--gutter);
+      /* Lugar justo para la figura de arriba (con más, el último paso no entraba con su botón). */
+      padding: calc(48px + min(100vw * 0.95, 48svh)) calc(var(--gutter) + 22px) 40px var(--gutter);
     }
     .story__chapter > :not(.story__num) { max-width: 100%; }
     .story__chapter--right, .story__chapter--top-right, .story__chapter--bottom-right { justify-items: end; text-align: right; }
@@ -183,6 +184,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .story__chapter--intro { place-content: center; padding-top: 12vh; padding-bottom: 12vh; }
     .story__title { font-size: clamp(2.3rem, 11vw, 3.4rem); }
     .story__title--intro { font-size: clamp(2.8rem, 14vw, 4.2rem); }
+  }
+  /* Celulares de pantalla corta (por ejemplo iPhone SE): sin el número grande y con letra un poco más chica, así cada
+     paso entra entero y no queda debajo del botón de WhatsApp. */
+  @media (max-width: 900px) and (max-height: 740px) {
+    .story__chapter:not(.story__chapter--intro) .story__num { display: none; }
+    .story__title:not(.story__title--intro) { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+    .story__text { font-size: 0.95rem; line-height: 1.45; }
   }
 </style>
 

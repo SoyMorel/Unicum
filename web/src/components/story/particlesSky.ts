@@ -25,7 +25,7 @@ const FIGURES: Record<number, Figure> = {
   1: { shape: IDEA, name: 'idea', side: 'right', dx: 0.38, dy: -0.4, maxW: 1.0 },
   2: { shape: TEE, name: 'tee', side: 'left' },
   3: { shape: TEE_IDEA, name: 'tee-idea', side: 'right', dx: 0.47, dy: 0.04 },
-  4: { shape: GIFT, name: 'regalo', side: 'left' },
+  4: { shape: GIFT, name: 'regalo', side: 'right' },
 };
 
 const hexToRgb = (hex: string): [number, number, number] => {
