@@ -10,26 +10,26 @@
       "id": "como-pedir",
       "category": "pedidos",
       "question": "¿Cómo hago un pedido?",
-      "answer": "Escribinos por WhatsApp contándonos qué querés, o armá tu diseño en Personalizá y tocá «Quiero mi diseño»: te llega el mensaje armado con todo el detalle y ahí coordinamos el resto."
+      "answer": "Escribinos por WhatsApp y contanos qué querés. O armá tu prenda en Personalizá y tocá «Quiero mi diseño»: el mensaje te llega ya escrito y seguimos por ahí."
     },
     {
       "id": "demora",
       "category": "pedidos",
       "question": "¿Cuánto tarda mi pedido?",
-      "answer": "Unos 7 días desde que confirmamos el pedido. Vale para todos los pedidos, también los diseños personalizados."
+      "answer": "7 días como máximo desde que nos decís que sí. A veces, menos."
     },
     {
       "id": "stock",
       "category": "pedidos",
-      "question": "¿Las ediciones son limitadas?",
-      "answer": "Cada edición tiene su propia tirada. Si una prenda o un talle se agota, avisanos por WhatsApp y te contamos si vuelve.",
+      "question": "¿Tienen ropa lista para comprar?",
+      "answer": "No: hacemos cada prenda cuando nos la pedís, con tu diseño. Por eso es única.",
       "pending": true
     },
     {
       "id": "pagos",
       "category": "pagos",
       "question": "¿Cómo puedo pagar?",
-      "answer": "Por transferencia o con tarjeta. Cuando confirmamos tu pedido por WhatsApp te pasamos los datos para pagar."
+      "answer": "Por transferencia o con tarjeta. Primero te mostramos gratis cómo queda. Si te gusta, pagás una parte para empezar y el resto cuando la recibís."
     },
     {
       "id": "entrega",
@@ -42,19 +42,19 @@
       "id": "cambios",
       "category": "pagos",
       "question": "¿Puedo cambiar una prenda?",
-      "answer": "Sí. Los cambios los vemos caso por caso: escribinos por WhatsApp contándonos qué pasó y lo resolvemos juntos."
+      "answer": "Sí. Escribinos por WhatsApp, contanos qué pasó y lo arreglamos juntos."
     },
     {
       "id": "enviar-diseno",
       "category": "personalizados",
       "question": "¿Cómo les mando mi diseño?",
-      "answer": "Mandanos tu diseño en PNG por WhatsApp, en el tamaño real que quieras que tenga sobre la prenda. Si tenés solo una idea o una referencia, también nos sirve: te ayudamos a bajarla."
+      "answer": "Por WhatsApp, como lo tengas: un logo, un dibujo, una foto o solo la idea. Nosotros lo dejamos listo para estampar."
     },
     {
       "id": "zonas",
       "category": "personalizados",
-      "question": "¿Dónde puede ir la estampa? ¿Cuánto sale?",
-      "answer": "Puede ir en el frente, en la espalda o chiquita en el pecho, y podés combinar varias. En el armador de Personalizá ves el precio desde el que arranca cada prenda; el precio final te lo confirmamos por WhatsApp según tu diseño."
+      "question": "¿Dónde puede ir el dibujo? ¿Cuánto sale?",
+      "answer": "Adelante, atrás o chiquito en el pecho, y podés combinar. El precio te lo decimos por WhatsApp, según tu dibujo. Antes te mandamos gratis una imagen de cómo queda."
     },
     {
       "id": "talles",
@@ -67,7 +67,7 @@
       "id": "tela-cuidado",
       "category": "prendas",
       "question": "¿De qué tela son y cómo las cuido?",
-      "answer": "Trabajamos con algodón premium 24.1. Para que la estampa dure, lavala del revés, con agua fría y sin secarropas.",
+      "answer": "Usamos algodón grueso y suave. Para que el dibujo dure, lavala del revés, con agua fría y sin secarropas.",
       "pending": true
     }
   ]

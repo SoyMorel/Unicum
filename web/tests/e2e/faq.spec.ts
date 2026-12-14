@@ -55,7 +55,7 @@ test('las categorías filtran y se pueden combinar con la búsqueda', async ({ p
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   await expect(visibleItems(page)).toHaveCount(answered.filter((i) => i.category === 'personalizados').length);
-  await page.getByRole('searchbox', { name: /Buscar/ }).fill('png');
+  await page.getByRole('searchbox', { name: /Buscar/ }).fill('logo');
   await expect(visibleItems(page)).toHaveCount(1);
   await page.getByRole('button', { name: 'Todas' }).click();
   await expect(chip).toHaveAttribute('aria-pressed', 'false');
