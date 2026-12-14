@@ -1,9 +1,21 @@
 {
   "categories": [
-    { "id": "pedidos", "label": "Pedidos" },
-    { "id": "pagos", "label": "Pagos y entregas" },
-    { "id": "personalizados", "label": "Personalizados" },
-    { "id": "prendas", "label": "Prendas" }
+    {
+      "id": "pedidos",
+      "label": "Pedidos"
+    },
+    {
+      "id": "pagos",
+      "label": "Pagos y entregas"
+    },
+    {
+      "id": "personalizados",
+      "label": "Personalizados"
+    },
+    {
+      "id": "prendas",
+      "label": "Prendas"
+    }
   ],
   "items": [
     {
@@ -25,6 +37,12 @@
       "answer": "No. Hacemos desde una sola prenda."
     },
     {
+      "id": "horario",
+      "category": "pedidos",
+      "question": "¿Cuándo me contestan?",
+      "answer": "Apenas vemos tu mensaje. Del otro lado estamos nosotros con el celu en la mano, no un robot, así que a veces tardamos un ratito."
+    },
+    {
       "id": "stock",
       "category": "pedidos",
       "question": "¿Tienen ropa lista para comprar?",
@@ -35,14 +53,19 @@
       "id": "pagos",
       "category": "pagos",
       "question": "¿Cómo puedo pagar?",
-      "answer": "Por transferencia o con tarjeta. Primero te mostramos gratis cómo queda. Si te gusta, pagás una parte para empezar y el resto cuando la recibís."
+      "answer": "Con transferencia, Mercado Pago o en efectivo. No tenemos posnet, pero si querés usar tu tarjeta de crédito o débito, la podés usar para transferirnos. Primero te mandamos gratis una imagen de cómo queda. Si te gusta, pagás una parte para arrancar y el resto cuando la retirás."
     },
     {
       "id": "entrega",
       "category": "pagos",
-      "question": "¿Cómo recibo mi pedido? ¿Hacen envíos?",
-      "answer": "Por ahora lo retirás en persona: coordinamos por WhatsApp el día, el horario y el lugar.",
-      "pending": true
+      "question": "¿Dónde retiro mi pedido? ¿Hacen envíos?",
+      "answer": "Lo retirás vos en Villa Crespo, a unas cuadras del Movistar Arena. El día y la hora los arreglamos por WhatsApp. ¿Preferís que te lo mandemos? También se puede, y el envío lo pagás vos."
+    },
+    {
+      "id": "factura",
+      "category": "pagos",
+      "question": "¿Hacen factura?",
+      "answer": "Sí. Pedila cuando hagas el pedido y te la preparamos."
     },
     {
       "id": "cambios",
@@ -63,18 +86,34 @@
       "answer": "Adelante, atrás o chiquito en el pecho, y podés combinar. El precio te lo decimos por WhatsApp, según tu dibujo. Antes te mandamos gratis una imagen de cómo queda."
     },
     {
+      "id": "colores",
+      "category": "personalizados",
+      "question": "¿Mi dibujo puede tener muchos colores?",
+      "answer": "Sí, todos los que quieras. También fotos y degradés."
+    },
+    {
+      "id": "prenda-propia",
+      "category": "personalizados",
+      "question": "¿Puedo traer mi propia prenda?",
+      "answer": "Sí. Contanos qué prenda es y la vemos juntos. En ese caso te cobramos solo el estampado."
+    },
+    {
+      "id": "bordado",
+      "category": "personalizados",
+      "question": "¿Hacen bordados?",
+      "answer": "No, no bordamos. Todo lo nuestro es estampado: el dibujo se pega a la tela con calor y queda suave."
+    },
+    {
       "id": "talles",
       "category": "prendas",
       "question": "¿Qué talles tienen?",
-      "answer": "Del S al XXXL, según la prenda. Muy pronto sumamos la guía de talles con las medidas de cada una.",
-      "pending": true
+      "answer": "Del S al 5XL: 8 talles. Todavía no tenemos la tabla con las medidas. Si dudás, medí una remera tuya que te quede bien, mandanos esas medidas y te decimos qué talle pedir. ¿Es para un chico o una chica? Preguntanos y lo vemos."
     },
     {
       "id": "tela-cuidado",
       "category": "prendas",
       "question": "¿De qué tela son y cómo las cuido?",
-      "answer": "Usamos algodón grueso y suave. Para que el dibujo dure, lavala del revés, con agua fría y sin secarropas.",
-      "pending": true
+      "answer": "Siempre de algodón. Para que tu dibujo dure mucho, esperá 24 horas antes de lavarla por primera vez. Lavala del revés, con agua fría o tibia (30 grados como mucho), sin lavandina ni suavizante. Secala colgada, mejor que en el secarropas. Y si la planchás, que sea del revés, nunca arriba del dibujo."
     }
   ]
 }

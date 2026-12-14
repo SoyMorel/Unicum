@@ -1191,3 +1191,24 @@ celular: Trabajos 95 / 100, Nosotros 97 / 100, Personalizá 98 / 100.
 
 Pendiente del dueño: respuestas para las preguntas frecuentes (envíos, talles, tela, etc.), los trabajos destacados
 reales, las fotos de las prendas del armador y el aviso para publicar. Cambios: queda "lo vemos según el caso".
+
+## 40. Preguntas frecuentes con las respuestas del dueño (14/12/2026)
+
+El dueño contestó y pidió no copiar sus respuestas tal cual sino escribirlas mejor, con tono de persona (skill
+ig-human: sin muletillas de IA, con datos concretos; su medidor está pensado para inglés, así que la parte de "voz" no
+aplica al castellano).
+
+- **Retiro y envíos:** se retira en Villa Crespo, a unas cuadras del Movistar Arena; también se puede enviar y el envío
+  lo paga el cliente.
+- **Pagos:** transferencia, Mercado Pago o efectivo. Sin posnet, pero se puede transferir usando la tarjeta.
+- **Talles:** del S al 5XL (antes decía XXXL). El armador ahora ofrece 3XL, 4XL y 5XL en las prendas de adulto. Sin
+  tabla de medidas todavía: se sugiere mandar las medidas de una remera propia. Talles de chicos: "preguntanos".
+- **Tela y cuidado:** siempre algodón; cuidado según las recomendaciones más repetidas para estampado por calor
+  (esperar 24 h antes del primer lavado, del revés, agua fría o tibia hasta 30 grados, sin lavandina ni suavizante,
+  secar colgada, planchar del revés sin pasar por el dibujo).
+- **Nuevas:** ¿Cuándo me contestan?, ¿Hacen factura? (sí), ¿Hacen bordados? (no, todo estampado), ¿Mi dibujo puede
+  tener muchos colores? (sí), ¿Puedo traer mi propia prenda? (sí, se cobra solo el estampado).
+- La duración del estampado no se menciona (el dueño no la sabe). La foto de relleno de la galería ya no dice
+  "bordada".
+
+`npm test` 76/76 · e2e 273 (55 salteadas).

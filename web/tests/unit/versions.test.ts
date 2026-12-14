@@ -14,9 +14,9 @@ describe('versiones de cada prenda (sin precios)', () => {
   });
   it('los talles salen del grupo de options.json y los especiales van al final', () => {
     const premium = resolveVersions(opts, 'remera')[0];
-    expect(premium.sizes).toEqual(['S', 'M', 'L', 'XL', 'XXL']);
+    expect(premium.sizes).toEqual(['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL']);
     expect(premium.specialSizes).toEqual(['6', '8', '10']);
-    expect(versionSizes(premium)).toEqual(['S', 'M', 'L', 'XL', 'XXL', '6', '8', '10']);
+    expect(versionSizes(premium)).toEqual(['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6', '8', '10']);
     expect(isSpecialSize(premium, '8')).toBe(true);
     expect(isSpecialSize(premium, 'M')).toBe(false);
   });

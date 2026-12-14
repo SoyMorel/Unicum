@@ -54,3 +54,26 @@ test('en celular, todos los pasos de "El proceso" van alineados a la izquierda',
   const al = await page.locator('article[data-chapter]').evaluateAll((els) => els.map((e) => getComputedStyle(e).textAlign));
   for (const a of al) expect(['left', 'start']).toContain(a);
 });
+
+// Bitácora 40: respuestas del dueño, escritas simples y con tono de persona.
+test('preguntas frecuentes: retiro, pagos, talles, cuidado y las nuevas', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/preguntas-frecuentes');
+  for (const q of ['¿Dónde retiro mi pedido? ¿Hacen envíos?', '¿Qué talles tienen?', '¿De qué tela son y cómo las cuido?',
+    '¿Hacen bordados?', '¿Puedo traer mi propia prenda?', '¿Mi dibujo puede tener muchos colores?', '¿Hacen factura?', '¿Cuándo me contestan?']) {
+    await expect(page.getByText(q, { exact: true })).toBeVisible();
+  }
+  const texto = await page.locator('main').evaluate((m) => m.textContent ?? '');
+  expect(texto).toContain('Villa Crespo');
+  expect(texto).toContain('No tenemos posnet');
+  expect(texto).toContain('5XL');
+  expect(texto).not.toMatch(/XXXL/);
+});
+
+test('el armador ofrece talles hasta el 5XL', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/personalizado#armador');
+  const b = page.locator('[data-builder]');
+  await b.scrollIntoViewIfNeeded();
+  for (const t of ['3XL', '4XL', '5XL']) await expect(b.locator('label').filter({ hasText: new RegExp(`^${t}$`) })).toHaveCount(1);
+});

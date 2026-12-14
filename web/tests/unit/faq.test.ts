@@ -32,10 +32,10 @@ describe('parseFaq', () => {
     expect(message).toContain('items.2.question');
   });
 
-  it('el archivo real de preguntas es válido y tiene unas 10', () => {
+  it('el archivo real de preguntas es válido y tiene entre 8 y 18 (bitácora 40: 16)', () => {
     const faq = parseFaq(faqData);
     expect(faq.items.length).toBeGreaterThanOrEqual(8);
-    expect(faq.items.length).toBeLessThanOrEqual(12);
+    expect(faq.items.length).toBeLessThanOrEqual(18);
   });
 });
 
