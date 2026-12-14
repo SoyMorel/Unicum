@@ -88,6 +88,8 @@ test.describe('Trabajos', () => {
     await expect(sec).toHaveClass(/is-dots/);
     await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('[data-rubros]')!.getBoundingClientRect().top + scrollY + 2));
     await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    // Se espera a que la página termine de acomodarse al entrar en la sección (si no, el clic cae a mitad del viaje).
+    await page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(scrollY === y), 400); }));
     const botones = sec.getByRole('button', { name: /^Ver / });
     await expect(botones).toHaveCount(rubros.length);
     await expect(botones.nth(4)).toHaveCSS('cursor', 'pointer');

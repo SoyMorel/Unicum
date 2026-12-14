@@ -407,8 +407,9 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
         // Al entrar (bajando o volviendo desde abajo) se frena la inercia en el primer o el último rubro.
         // Si se llegó con el teclado, al rubro que tiene el foco (si no, la entrada lo devolvía al primero).
         // Si la página pasó de largo de un salto (tecla Fin o Inicio, un link a otra sección), no se la frena.
-        onEnter: (self) => { if (self.progress < 1 && !passing()) goTo(focused ?? 0); },
-        onEnterBack: (self) => { if (self.progress > 0 && !passing()) goTo(focused ?? n - 1); },
+        // Si la página ya va camino a un rubro (por ejemplo, tocaron su botón), no se la desvía al primero.
+        onEnter: (self) => { if (self.progress < 1 && !passing() && !travelling) goTo(focused ?? 0); },
+        onEnterBack: (self) => { if (self.progress > 0 && !passing() && !travelling) goTo(focused ?? n - 1); },
         onUpdate: (self) => {
           // El "volver al rubro" pendiente se cancela con cualquier movimiento (también al salir de la sección: si no,
           // cortaba el gesto que lleva a la galería).

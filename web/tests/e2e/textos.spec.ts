@@ -18,7 +18,8 @@ for (const url of ['/', '/destacados', '/personalizado', '/nosotros', '/pregunta
     const texto = await page.evaluate(() => {
       document.querySelectorAll('details').forEach((d) => { d.open = true; });
       const ocultos = [...document.querySelectorAll('[hidden]')].map((e) => e.textContent ?? '').join(' ');
-      return [document.body.innerText, document.title, document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '', ocultos].join('\n');
+      // El usuario de Instagram (unicum.merch) es un nombre, no un texto de la página: no cuenta.
+      return [document.body.innerText.replace(/@?unicum\.merch/gi, ''), document.title, document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '', ocultos].join('\n');
     });
     for (const p of PROHIBIDAS) expect(texto, `${url} dice ${p}`).not.toMatch(p);
   });

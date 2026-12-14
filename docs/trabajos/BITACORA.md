@@ -1170,3 +1170,24 @@ Pendiente del dueño:
   ajustan el tamaño y el lugar de cada zona de estampa.
 - Los nombres de los modelos de cada prenda ("Premium adulto", "Oversize", "Canguro clásica", "Con cierre"…) y sus
   talles: hoy son los que había; confirmar cuáles van.
+
+## 39. Menú con palabras, Instagram y un arreglo de los rubros (14/12/2026)
+
+Pedido del dueño: "el usuario es Unicum.merch" y "ponele palabras en español" al menú de íconos.
+
+- **Instagram:** el pie de página ahora muestra "Instagram @unicum.merch" (lleva a instagram.com/unicum.merch). La
+  prueba de palabras simples no cuenta el nombre de usuario (dice "merch", pero es un nombre, no un texto).
+- **Menú:** cada ícono tiene su palabra debajo, siempre a la vista (antes se veía solo al pasar el mouse en compu, y
+  en celular nunca): Trabajos, Destacados, Personalizá, Nosotros, Preguntas. El ícono de Nosotros era una imagen que
+  decía "ABOUT US" en inglés: ahora es un dibujo de dos personas. En celular los 5 botones se reparten en todo el
+  ancho (revisado también en iPhone SE, con letra un poco más chica). El menú de compu ya no se agranda al pasar el
+  mouse (las palabras ya están).
+- **Rubros:** si alguien tocaba el botón de un rubro justo mientras la página se acomodaba al entrar en la sección, la
+  página lo llevaba al primero. Ahora, si ya va camino a un rubro, no se la desvía (se encontró con la prueba de los
+  botones, bajo carga).
+
+`astro check` 0 errores · `npm test` 76/76 · e2e completas 268 + la de los botones repetida 24/24. Lighthouse
+celular: Trabajos 95 / 100, Nosotros 97 / 100, Personalizá 98 / 100.
+
+Pendiente del dueño: respuestas para las preguntas frecuentes (envíos, talles, tela, etc.), los trabajos destacados
+reales, las fotos de las prendas del armador y el aviso para publicar. Cambios: queda "lo vemos según el caso".
