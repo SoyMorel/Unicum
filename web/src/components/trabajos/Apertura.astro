@@ -45,9 +45,9 @@ const { text, fotos } = Astro.props;
   .ap__grid { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(10px, 1.6vw, 22px); }
   .ap__card { position: relative; width: clamp(72px, 14vw, 200px); aspect-ratio: 4 / 5; }
   /* Destello al llegar cada foto a su lugar: brilla por encima de la foto (centro blanco, halo rosa y violeta) y se
-     apaga agrandándose (bitácora 31: más fuerte). Solo se anima la opacidad y el tamaño. */
-  .ap__glow { position: absolute; z-index: 1; inset: -30%; border-radius: 50%; opacity: 0; pointer-events: none; mix-blend-mode: screen;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 0, 102, .7) 35%, rgba(151, 59, 237, .45) 65%, transparent); }
+     apaga agrandándose (bitácora 31: más fuerte; bitácora 32: un poco más suave). Solo se anima la opacidad y el tamaño. */
+  .ap__glow { position: absolute; z-index: 1; inset: -24%; border-radius: 50%; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(255, 0, 102, .6) 35%, rgba(151, 59, 237, .4) 65%, transparent); }
   .ap__float { width: 100%; height: 100%; border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
     box-shadow: 0 20px 40px rgba(0, 0, 0, .45), 0 0 40px rgba(151, 59, 237, .18); animation: ap-float 6s ease-in-out infinite; }
   .ap__card:nth-child(2n) .ap__float { animation-delay: -2s; animation-duration: 7s; }
@@ -100,7 +100,7 @@ const { text, fotos } = Astro.props;
         .from(card, { rotation: (i % 2 ? 1 : -1) * (14 + (i * 5) % 9), scale: 0.6 + ((i * 7) % 5) / 10, ease: 'back.out(1.6)', duration: travel }, at);
       const glow = card.querySelector('[data-ap-glow]');
       if (glow) {
-        tl.fromTo(glow, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.15, ease: 'power2.out', duration: 0.07, immediateRender: false }, at + travel - 0.06)
+        tl.fromTo(glow, { opacity: 0, scale: 0.4 }, { opacity: 0.72, scale: 1.1, ease: 'power2.out', duration: 0.07, immediateRender: false }, at + travel - 0.06)
           .to(glow, { opacity: 0, scale: 1.6, ease: 'power1.out', duration: 0.14 }, at + travel + 0.01);
       }
     });

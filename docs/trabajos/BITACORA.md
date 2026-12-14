@@ -998,3 +998,14 @@ Pedido del dueño: más destello y una velocidad intermedia (la de 3 s quedó mu
 
 `astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 209/209 (43 salteadas). Lighthouse celular Trabajos
 93 / 93 / 91. No verificado en un celular de verdad.
+
+## 32. Apertura: destello un poco más suave (14/12/2026, solo local)
+
+Pedido del dueño: "la veo genial, bajale un poco a los destellos".
+
+- El destello llega a 72 % de brillo (antes 100 %), con un centro blanco más tenue, y es un poco más chico (sobresale
+  24 % de la foto en vez de 30 %). La velocidad (2,2 s) y la ola quedan iguales.
+- La prueba ahora pide que el destello se note (más de 60 %) sin llegar a brillo completo (menos de 80 %).
+
+`astro check` 0 errores · `npm test` 62/62 · `npm run test:e2e` 209/209 (43 salteadas). Lighthouse no se volvió a
+medir (solo cambiaron valores de color y opacidad). No verificado en un celular de verdad.

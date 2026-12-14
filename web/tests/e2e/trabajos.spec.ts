@@ -395,7 +395,7 @@ test.describe('Trabajos', () => {
       await page.waitForTimeout(500);
       await expect(page.locator('[data-ap-glow]')).toHaveCount(8);
       await page.mouse.move(700, 450);
-      // Bitácora 31: el destello se tiene que notar (llega a brillar del todo).
+      // El destello se tiene que notar (bitácora 31), sin exagerar (bitácora 32).
       await page.evaluate(() => {
         (window as any).__brillo = 0;
         const glows = [...document.querySelectorAll('[data-ap-glow]')];
@@ -416,7 +416,10 @@ test.describe('Trabajos', () => {
       const dura = Date.now() - t0;
       expect(dura).toBeGreaterThan(1600);
       expect(dura).toBeLessThan(2800);
-      expect(await page.evaluate(() => (window as any).__brillo)).toBeGreaterThan(0.97);
+      // Bitácora 32: un poco menos de destello (se nota, pero sin llegar a brillo completo).
+      const brillo = await page.evaluate(() => (window as any).__brillo);
+      expect(brillo).toBeGreaterThan(0.6);
+      expect(brillo).toBeLessThan(0.8);
     });
 
     test('con un deslizamiento corto del dedo', async ({ page, isMobile }) => {
