@@ -19,7 +19,7 @@ test.describe('pantalla de carga', () => {
       await expect(pl).toBeVisible();
       await expect(pl.locator('[data-pl-u] path.pl__trazo').first()).toBeAttached();
       await expect(pl.locator('[data-pl-palabra]')).toBeAttached();
-      await expect(pl.locator('canvas[data-pl-spray]')).toBeAttached();
+      await expect(pl.locator('[data-pl-spray]')).toBeAttached();
       await expect(pl).toHaveClass(/is-hidden/, { timeout: 4000 });
       expect(Date.now() - t0).toBeLessThan(4500);
     });
@@ -50,6 +50,32 @@ test.describe('pantalla de carga', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await abrir(page, '/preguntas-frecuentes');
     await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 1800 });
+  });
+
+  // Bitácora 44: en la compu del dueño iba a saltos ("solo veo fotos"): las manchas se volvían a pintar en cada cuadro.
+  // Ahora cada mancha se pinta una sola vez y lo que se anima es solo su posición, tamaño y transparencia (eso lo hace
+  // la placa de video y no se traba aunque la página de atrás esté cargando).
+  test('es liviana: las manchas y los brillos solo animan posición, tamaño y transparencia', async ({ page }) => {
+    await abrir(page, '/preguntas-frecuentes');
+    await expect(page.locator('[data-pl-spray] > *').first()).toBeAttached();
+    const props = await page.evaluate(() => {
+      const el = document.getElementById('preloader')!;
+      const anims = [...el.querySelectorAll('[data-pl-spray] *, .pl__brillo-u *, .pl__palabra, .pl__destello')].flatMap((e) => e.getAnimations());
+      return [...new Set(anims.flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))))]
+        .filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k));
+    });
+    expect(props.length).toBeGreaterThan(0);
+    for (const p of props) expect(['transform', 'opacity', 'scale', 'rotate', 'translate']).toContain(p);
+    // Nada de lienzos del tamaño de la pantalla que se repinten en cada cuadro.
+    expect(await page.locator('#preloader canvas').evaluateAll((cs) => cs.filter((c) => (c as HTMLCanvasElement).width >= innerWidth && (c as HTMLCanvasElement).height >= innerHeight).length)).toBe(0);
+  });
+
+  test('se puede volver a ver cuando quieras con ?carga', async ({ page }) => {
+    await abrir(page, '/preguntas-frecuentes');
+    await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 4000 });
+    await page.goto('/nosotros?carga');
+    await expect(page.locator('#preloader')).toBeVisible();
+    await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 4000 });
   });
 
   test('Destacados no tiene pantalla de carga', async ({ page }) => {

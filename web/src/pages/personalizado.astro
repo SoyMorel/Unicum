@@ -87,7 +87,17 @@ const builderLabel = plainTitle(content.builder.title);
       host.appendChild(box);
       mountParticles(box, JSON.parse(host.dataset.colors!));
     });
-    if (window.matchMedia('(min-width: 901px)').matches) mount();
+    // Con la pantalla de carga a la vista, el cielo se arma cuando se va (bitácora 44: armarlo debajo trababa la
+    // animación del logo); igual aparece con su fundido.
+    // (Se mira la página y no una marca del script de la carga: los dos scripts pueden correr en cualquier orden.)
+    const conCarga = () => {
+      const pl = document.getElementById('preloader');
+      return !!pl && !document.documentElement.classList.contains('seen') && !pl.classList.contains('is-hidden') && getComputedStyle(pl).display !== 'none';
+    };
+    if (window.matchMedia('(min-width: 901px)').matches) {
+      if (conCarga()) window.addEventListener('preloader:fin', () => mount(), { once: true });
+      else mount();
+    }
     else startOnEngage(mount);
   }
 </script>

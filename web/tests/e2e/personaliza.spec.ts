@@ -495,13 +495,16 @@ test.describe('carga del fondo', () => {
   // En compu el fondo se arma enseguida y la pantalla de carga lo espera. En celular, ver el test de abajo.
   test.beforeEach(({ isMobile }) => { test.skip(isMobile, 'en celular el fondo se arma al primer movimiento'); });
 
-  test('en la primera visita el loader espera a que las partículas estén listas', async ({ page }) => {
+  // Bitácora 44: al revés que antes. Armar el cielo debajo de la pantalla de carga trababa la animación del logo; ahora
+  // se arma cuando la pantalla de carga se va (y aparece con su fundido).
+  test('en la primera visita el cielo se arma cuando se va la pantalla de carga', async ({ page }) => {
     // Sin prepare(): es la primera visita de la sesión, así que aparece el loader.
     await page.goto('/personalizado');
     await expect(page.locator('#preloader')).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(await page.locator('[data-page-particles] canvas').count()).toBe(0);
     await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 6000 });
-    // Cuando el loader se va, el fondo ya está dibujado.
-    expect(await page.locator('[data-page-particles] .particles.is-ready').count()).toBe(1);
+    await expect(page.locator('[data-page-particles] .particles.is-ready')).toHaveCount(1, { timeout: 6000 });
   });
 
   test('las partículas arrancan enseguida (sin espera artificial)', async ({ page }) => {

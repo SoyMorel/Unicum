@@ -21,7 +21,7 @@ import { absoluteUrl } from '../lib/seo';
 
 // image: la foto para cuando se comparte el link (por defecto, el logo sobre el degradé de la marca).
 // jsonLd: datos estructurados de la página para Google y las IA.
-// preloader: la pantalla de carga con el logo (en Trabajos no va: la Apertura la reemplaza; 'compu': solo en compu).
+// preloader: la pantalla de carga con el logo ('compu': solo en compu; Destacados no la usa).
 interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[]; preloader?: boolean | 'compu' }
 const {
   title,
@@ -85,7 +85,8 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <slot name="head" />
     <script is:inline>
       document.documentElement.classList.add('js');
-      try { if (sessionStorage.getItem('unicum:seen')) document.documentElement.classList.add('seen'); } catch (e) {}
+      // ?carga en la dirección: la pantalla de carga se vuelve a ver aunque ya se haya visto (bitácora 44).
+      try { if (sessionStorage.getItem('unicum:seen') && !/[?&]carga\b/.test(location.search)) document.documentElement.classList.add('seen'); } catch (e) {}
     </script>
   </head>
   <body>

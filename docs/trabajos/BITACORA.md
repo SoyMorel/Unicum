@@ -1287,3 +1287,29 @@ plateado con destello (2a), las partículas se juntan, la U se dibuja y aparece 
 compu fallan a veces solo con la compu muy cargada (ya pasaba antes). Lighthouse celular: Personalizá 95, Nosotros 94,
 Preguntas 96 (accesibilidad 100); Trabajos 89, igual que antes de este cambio (lo demora el arranque de sus
 animaciones, no la pantalla de carga): queda pendiente mejorarlo.
+
+## 44. La pantalla de carga, liviana (15/12/2026)
+
+El dueño: "no carga, anda exageradamente lagueado, solo veo fotos, no veo nada de la animación, carga una sola vez,
+no puedo verlo directamente".
+
+Reproducido con la CPU 4 veces más lenta: la pantalla de carga iba a 4-9 cuadros por segundo. Causas: las manchas se
+repintaban partícula por partícula (~4.000) en cada cuadro sobre un lienzo del tamaño de la pantalla (el navegador
+pasaba más tiempo limpiando memoria que animando), una sombra con filtro sobre la U, y la animación arrancaba mientras
+la página de atrás todavía cargaba (corría "a ciegas" y se veía a saltos).
+
+- Cada mancha se pinta una sola vez en su propio lienzo chico y lo que se anima con CSS es solo su posición, tamaño y
+  transparencia (lo hace la placa de video). Los chorreados bajan moviéndose (no se estiran). La franja de luz de la U
+  y la palabra también se animan solo con movimiento. Sin la sombra con filtro.
+- La animación arranca recién cuando la página terminó de arrancar y el navegador ya dibuja cuadros seguidos; desde
+  ahí dura ~2,2 s (nunca más de 3; salida de emergencia a los 4,5 s en total).
+- En Personalizá, el cielo de partículas (lo más pesado) se arma cuando se va la pantalla de carga (antes la pantalla
+  lo esperaba y se trababa); aparece con su fundido.
+- **Para volver a verla:** agregar `?carga` a cualquier dirección (por ejemplo `/?carga`), solo en compu.
+- Resultado con la CPU 4 veces más lenta, durante la animación: Trabajos 35, Personalizá 37 y Nosotros 39 cuadros por
+  segundo (antes 4-9); en una compu común tiene que ir más fluido (no medido en una compu real). Duración total medida:
+  2,3 a 3 s.
+- Arreglado de paso: la prueba "la foto nace de a poco" (celular) fallaba a veces con la compu cargada: ahora mide por
+  tiempo y no por cantidad de muestras.
+
+`npm test` 76/76 · e2e 309 + las de la pantalla de carga, Personalizá y Trabajos repetidas aparte.

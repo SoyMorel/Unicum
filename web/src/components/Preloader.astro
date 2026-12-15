@@ -22,9 +22,11 @@ const TRAZOS = [
   { d: 'M302 238 L 380 172 C 440 125 540 150 548 225 C 552 290 510 330 478 336', w: 22, t: 0.95, d2: 0.5, pasa: true },
   { d: 'M218 170 L 372 318', w: 22, t: 1.2, d2: 0.28, pasa: true },
 ];
+// La forma de la U como máscara (para la franja de luz que la cruza, animada solo con movimiento: bitácora 44).
+const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 525" fill="none">${TRAZOS.map((p) => `<path d="${p.d}" stroke="#fff" stroke-width="${p.w}"/>`).join('')}</svg>`)}")`;
 ---
 <div id="preloader" class:list={[{ 'preloader--desktop': soloCompu }]} aria-hidden="true">
-  <canvas class="pl__spray" data-pl-spray></canvas>
+  <div class="pl__spray" data-pl-spray></div>
   <div class="pl__logo">
     <div class="pl__marca">
       <svg class="pl__u" data-pl-u viewBox="0 0 600 525" fill="none" stroke-linecap="butt" stroke-linejoin="round">
@@ -36,14 +38,6 @@ const TRAZOS = [
             <stop offset="0.74" stop-color="#f3f5ff" />
             <stop offset="1" stop-color="#b4b8c6" />
           </linearGradient>
-          <linearGradient id="pl-brillo-g" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#fff" stop-opacity="0" />
-            <stop offset="0.5" stop-color="#fff" stop-opacity="0.95" />
-            <stop offset="1" stop-color="#fff" stop-opacity="0" />
-          </linearGradient>
-          <mask id="pl-u-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="525">
-            {TRAZOS.map((p) => <path d={p.d} stroke="#fff" stroke-width={p.w} />)}
-          </mask>
         </defs>
         {TRAZOS.map((p) => (
           <>
@@ -51,8 +45,8 @@ const TRAZOS = [
             <path class="pl__trazo" d={p.d} pathLength="1" stroke="url(#pl-plata)" stroke-width={p.w} style={`--t:${p.t}s;--d:${p.d2}s`} />
           </>
         ))}
-        <g mask="url(#pl-u-mask)"><rect class="pl__brillo" x="-200" y="-60" width="200" height="645" fill="url(#pl-brillo-g)" /></g>
       </svg>
+      <span class="pl__brillo-u" style={`--mascara-u:${mascaraU}`}><i></i></span>
       <span class="pl__destello"></span>
     </div>
     <div class="pl__palabra" data-pl-palabra style={`--palabra:url(${palabra.src})`}></div>
@@ -66,33 +60,56 @@ const TRAZOS = [
     position: fixed; inset: 0; z-index: var(--z-preloader);
     display: grid; place-items: center; overflow: hidden;
     background: #050308;
-    /* Salida de emergencia: si el script no carga, igual se va a los 3,4 s. */
+    /* Salida de emergencia: si el script no carga, igual se va a los 3,4 s (con el script, la maneja el script). */
     animation: pl-salida 0.5s ease 3.4s forwards;
     transition: opacity 0.5s ease, visibility 0s linear 0.5s;
   }
   :global(.js.seen) #preloader { display: none; }
+  /* Con el script andando, la salida la maneja el script (la de emergencia de CSS queda solo para cuando no carga). */
+  #preloader.is-script { animation: none; }
+  /* Todo quieto hasta que el script da la largada (bitácora 44). Las manchas las agrega el script justo antes. */
+  #preloader:not(.is-go) * { animation-play-state: paused !important; }
   #preloader.is-hidden { opacity: 0; visibility: hidden; }
   @media (max-width: 900px) { :global(.js) #preloader.preloader--desktop { display: none; } }
 
-  .pl__spray { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pl__spray { position: absolute; inset: 0; overflow: hidden; }
+  /* Manchas de grafiti (las arma grafiti.ts, pintadas una sola vez): aparecen como un disparo de aerosol, con solo
+     movimiento, tamaño y transparencia (bitácora 44: así no se traba). */
+  .pl__spray :global(canvas) { position: absolute; }
+  .pl__spray :global(.pl__mancha) { opacity: 0; transform-origin: 20% 50%; animation: pl-mancha 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .pl__spray :global(.pl__rocio) { opacity: 0; transform-origin: 0% 50%; animation: pl-rocio 0.7s cubic-bezier(0.15, 0.85, 0.25, 1) both; }
+  @keyframes pl-mancha { from { opacity: 0; transform: translateX(-10%) scale(0.35); } to { opacity: 1; transform: none; } }
+  @keyframes pl-rocio { from { opacity: 0; transform: translateX(-35%) scale(0.2); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+  /* Chorreados: la pintura baja despacio dentro de su "tubo" (solo se mueve, no se estira). */
+  .pl__spray :global(.pl__chorro) { position: absolute; overflow: hidden; }
+  .pl__spray :global(.pl__chorro i) { position: absolute; inset: 0; border-radius: 0 0 999px 999px; opacity: 0.9;
+    transform: translateY(-100%); animation: pl-chorro 1.1s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+  @keyframes pl-chorro { to { transform: none; } }
+  .pl__spray :global(.pl__flotan) { left: 0; top: 0; opacity: 0; animation: pl-flotan 3s linear both; }
+  @keyframes pl-flotan { 15% { opacity: 1; } to { opacity: 1; transform: translateY(-40px); } }
   .pl__logo { position: relative; display: grid; justify-items: center; gap: clamp(14px, 2.6vh, 26px); }
   .pl__marca { position: relative; width: clamp(190px, 23vw, 350px); }
-  .pl__u { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55)); }
+  /* Sin sombra con filtro: obligaba a recalcularla en cada cuadro mientras la U se dibuja. */
+  .pl__u { display: block; width: 100%; height: auto; overflow: visible; }
 
   /* La U se dibuja trazo por trazo (pathLength = 1). */
   .pl__trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-dibujo var(--d) cubic-bezier(0.55, 0, 0.25, 1) var(--t) forwards; }
   @keyframes pl-dibujo { to { stroke-dashoffset: 0; } }
 
-  /* Destello: una franja de luz cruza la U y después la palabra. */
-  .pl__brillo { transform-box: fill-box; transform: translateX(0); animation: pl-brillo 0.55s ease-in-out 1.6s forwards; }
-  @keyframes pl-brillo { to { transform: translateX(400%); } }
+  /* Destello: una franja de luz cruza la U (con la forma de la U como máscara) y después la palabra. */
+  .pl__brillo-u { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    -webkit-mask: var(--mascara-u) center / 100% 100% no-repeat; mask: var(--mascara-u) center / 100% 100% no-repeat; }
+  .pl__brillo-u i { position: absolute; top: 0; bottom: 0; left: 0; width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+    transform: translateX(-110%); animation: pl-brillo 0.55s ease-in-out 1.6s forwards; }
+  @keyframes pl-brillo { to { transform: translateX(300%); } }
 
   /* "UNICUM" sólido y plateado: la forma de las letras es una máscara sobre un degradé de plata. */
   .pl__palabra {
     position: relative; width: clamp(250px, 32vw, 480px); aspect-ratio: 1400 / 251;
     background: linear-gradient(180deg, #ffffff 0%, #dfe2ea 40%, #a5aaba 60%, #f2f4fc 82%, #c2c6d2 100%);
     -webkit-mask: var(--palabra) center / contain no-repeat; mask: var(--palabra) center / contain no-repeat;
-    clip-path: inset(0 100% 0 0); opacity: 0.2;
+    opacity: 0; transform: translateY(10px) scale(0.97);
     animation: pl-palabra 0.55s cubic-bezier(0.3, 0, 0.2, 1) 1.2s forwards;
     overflow: hidden;
   }
@@ -101,7 +118,7 @@ const TRAZOS = [
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
     transform: translateX(-120%); animation: pl-brillo-palabra 0.6s ease-in-out 1.75s forwards;
   }
-  @keyframes pl-palabra { to { clip-path: inset(0 0 0 0); opacity: 1; } }
+  @keyframes pl-palabra { to { opacity: 1; transform: none; } }
   @keyframes pl-brillo-palabra { to { transform: translateX(320%); } }
 
   /* El destello en la punta de arriba a la derecha de la U (como en el video). */
@@ -121,43 +138,52 @@ const TRAZOS = [
   /* Reducir movimiento: el logo quieto, sin dibujarse ni destellos. */
   @media (prefers-reduced-motion: reduce) {
     .pl__trazo { animation: none; stroke-dashoffset: 0; }
-    .pl__palabra { animation: none; clip-path: none; opacity: 1; }
-    .pl__palabra::after, .pl__brillo, .pl__destello { animation: none; display: none; }
+    .pl__palabra { animation: none; opacity: 1; transform: none; }
+    .pl__palabra::after, .pl__brillo-u, .pl__destello { animation: none; display: none; }
   }
 </style>
 
 <script>
+  import { armarGrafiti } from './preloader/grafiti';
+
   const el = document.getElementById('preloader');
   // Solo si se ve (no se vio en esta visita y no es un celular): en celular no se gasta nada.
   if (el && !document.documentElement.classList.contains('seen') && getComputedStyle(el).display !== 'none') {
+    const w = window as unknown as { __plActivo?: boolean };
+    w.__plActivo = true;
+    el.classList.add('is-script');
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const inicio = performance.now();
     let vivo = true;
     const ocultar = () => {
       if (!vivo) return;
       vivo = false;
       el.classList.add('is-hidden');
+      w.__plActivo = false;
       try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* modo privado */ }
+      // Lo pesado de la página que esperó (por ejemplo, el cielo de partículas de Personalizá) arranca ahora.
+      window.dispatchEvent(new Event('preloader:fin'));
     };
+    // Salida de emergencia por si algo se traba: nunca más de 4,5 s en total.
+    setTimeout(ocultar, 4500);
 
-    // Lo justo: el logo termina de dibujarse a los ~2,2 s; si la página todavía carga, espera, pero nunca más de 3 s.
-    const minimo = new Promise((r) => setTimeout(r, quieto ? 600 : 2250));
-    const fuentes = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
-    const fondo = document.querySelector('[data-page-particles]')
-      ? new Promise<void>((r) => {
-        if ((window as unknown as { __particlesReady?: boolean }).__particlesReady) r();
-        else window.addEventListener('particles:ready', () => r(), { once: true });
-      })
-      : Promise.resolve();
-    Promise.all([minimo, fuentes, fondo]).then(ocultar);
-    setTimeout(ocultar, 3000);
-
-    if (!quieto) {
-      import('./preloader/grafiti').then(({ pintarGrafiti }) => {
-        const canvas = el.querySelector<HTMLCanvasElement>('[data-pl-spray]');
-        const marca = el.querySelector<HTMLElement>('.pl__marca');
-        if (canvas && marca) pintarGrafiti(canvas, marca, inicio, () => vivo);
-      });
-    }
+    // Bitácora 44: la animación arranca recién cuando la página terminó de arrancar y el navegador ya dibuja cuadros
+    // seguidos. Si arrancaba antes, en una compu común corría "a ciegas" mientras la página cargaba y se veía a saltos.
+    const arrancar = () => {
+      if (!vivo) return;
+      const capa = el.querySelector<HTMLElement>('[data-pl-spray]');
+      const marca = el.querySelector<HTMLElement>('.pl__marca');
+      if (!quieto && capa && marca) armarGrafiti(capa, marca, performance.now());
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.classList.add('is-go');
+        // Desde acá: el logo termina de dibujarse a los ~2,2 s; si las letras todavía no llegaron, espera, pero el
+        // logo nunca queda más de 3 s.
+        const minimo = new Promise((r) => setTimeout(r, quieto ? 600 : 2250));
+        const fuentes = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
+        Promise.all([minimo, fuentes]).then(ocultar);
+        setTimeout(ocultar, 3000);
+      }));
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(arrancar, 0), { once: true });
+    else setTimeout(arrancar, 0);
   }
 </script>

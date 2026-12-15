@@ -306,7 +306,10 @@ test.describe('Trabajos', () => {
       const termina = muestras.find(([, o]) => o > 0.95)![0];
       // Ni de golpe ni después: tarda en aparecer (≥ 0,6 s) y pasa por muchos puntos intermedios.
       expect(termina - empieza).toBeGreaterThanOrEqual(600);
-      expect(muestras.filter(([, o]) => o > 0.1 && o < 0.9).length).toBeGreaterThan(8);
+      // (Por tiempo y no por cantidad de muestras: con la compu cargada se toman menos muestras y fallaba sin motivo.)
+      const medio = muestras.filter(([, o]) => o > 0.1 && o < 0.9);
+      expect(medio.length).toBeGreaterThan(3);
+      expect(medio.at(-1)![0] - medio[0][0]).toBeGreaterThanOrEqual(300);
     });
 
     test('al pasar de rubro, la foto nítida se va, los puntos arman la nueva y vuelve nítida', async ({ page }) => {
