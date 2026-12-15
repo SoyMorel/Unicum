@@ -50,10 +50,11 @@ const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
     display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 2vw, 26px); align-items: start;
     padding: clamp(22px, 2.6vw, 34px);
     border-radius: var(--radius-lg); border: 1px solid var(--border);
+    /* Sin vidrio esmerilado (bitácora 42): las tarjetas vuelan y el navegador tenía que volver a desenfocar el fondo
+       en cada cuadro (la animación iba a 26 cuadros por segundo). Un fondo apenas más opaco se ve igual. */
     background:
       radial-gradient(circle at 100% 0%, rgba(151, 59, 237, 0.28), transparent 55%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
-    backdrop-filter: blur(16px);
+      linear-gradient(180deg, rgba(40, 28, 60, 0.92), rgba(20, 13, 32, 0.9));
     box-shadow: var(--shadow-card);
   }
   .distinct__num { font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.4rem); line-height: 0.9; color: transparent; -webkit-text-stroke: 1.4px #d4b8ff; }
@@ -65,7 +66,7 @@ const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
     position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: -1;
     background: linear-gradient(90deg, #ffb347, #ff0066, #973bed, #007cff);
     box-shadow: 0 0 24px rgba(255, 0, 102, 0.6);
-    transform-origin: left; transform: scaleX(var(--heat, 1));
+    transform-origin: left;
   }
   @media (max-width: 900px) {
     .distinct { padding: 12vh var(--gutter); align-content: start; }
@@ -95,11 +96,13 @@ const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
       // Llega volando, grande y apagada; se asienta con un golpe (la plancha) y se enciende la franja de calor.
       const landing = (tl: gsap.core.Timeline, card: HTMLElement, at: number, mobile: boolean) => {
         const o = offset(card.dataset.from ?? '', mobile);
+        // La franja se anima sola (solo su ancho): antes era una variable de la tarjeta y cada cuadro recalculaba todo.
+        const heat = card.querySelector('.distinct__heat');
         tl.fromTo(card,
-          { x: () => o.x * window.innerWidth, y: () => o.y * window.innerHeight, rotation: o.r, scale: 1.12, opacity: 0, '--heat': 0 },
+          { x: () => o.x * window.innerWidth, y: () => o.y * window.innerHeight, rotation: o.r, scale: 1.12, opacity: 0 },
           { x: 0, y: 0, rotation: 0, scale: 1.04, opacity: 1, duration: 1, ease: 'power3.out' }, at);
         tl.to(card, { scale: 1, duration: 0.25, ease: 'power2.in' }, at + 1);
-        tl.to(card, { '--heat': 1, duration: 0.35, ease: 'power2.out' }, at + 1.05);
+        if (heat) tl.fromTo(heat, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: 'power2.out' }, at + 1.05);
       };
 
       const mm = gsap.matchMedia();
@@ -107,17 +110,18 @@ const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
       mm.add('(min-width: 901px)', () => {
         const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: section, start: 'top top', end: '+=220%', pin: true, scrub: 0.6, invalidateOnRefresh: true,
+            // Bitácora 42: con menos recorrido (antes 220 %) y siguiendo más pegado al scroll (antes 0,6).
+            trigger: section, start: 'top top', end: '+=150%', pin: true, scrub: 0.3, invalidateOnRefresh: true,
             onRefresh: (st) => { section.dataset.start = String(Math.round(st.start)); section.dataset.run = String(Math.round(st.end - st.start)); },
           },
         });
-        cards.forEach((card, i) => landing(tl, card, i * 1.4, false));
+        cards.forEach((card, i) => landing(tl, card, i * 1.1, false));
         tl.to({}, { duration: 0.4 });
       });
       // Celular: una debajo de otra; cada una entra cuando llega a la pantalla.
       mm.add('(max-width: 900px)', () => {
         cards.forEach((card) => {
-          const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 55%', scrub: 0.5 } });
+          const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 98%', end: 'top 75%', scrub: 0.3 } });
           landing(tl, card, 0, true);
         });
       });

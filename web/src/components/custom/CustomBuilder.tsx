@@ -55,6 +55,15 @@ export default function CustomBuilder({ options }: Props) {
   // La foto de la prenda armada, lista para guardar al tocar "Quiero mi diseño".
   const [foto, setFoto] = useState<string | null>(null);
   const urls = useRef<string[]>([]);
+  // Cartel que avisa que la foto quedó guardada, antes de abrir WhatsApp (bitácora 42).
+  const [cartel, setCartel] = useState(false);
+  const cartelRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = cartelRef.current;
+    if (!d) return;
+    if (cartel && !d.open) d.showModal();
+    if (!cartel && d.open) d.close();
+  }, [cartel]);
 
   const dibujoUrl = dibujo ? (sinFondo && dibujo.sinFondo) || dibujo.original : null;
   const zonasPrenda = garment ? zonasDe(garment, options) : [];
@@ -138,18 +147,26 @@ export default function CustomBuilder({ options }: Props) {
     }
   }
 
-  // Se guarda la foto (si hay dibujo) y se abre WhatsApp, todo en el mismo toque (si no, el navegador bloquea la ventana).
+  // Con dibujo: se guarda la foto y aparece el cartel; WhatsApp se abre con el botón del cartel (cada toque abre una
+  // sola cosa, así el navegador no bloquea la ventana). Sin dibujo: WhatsApp directo.
   function send() {
     if (!design) return;
-    const conFoto = !!(dibujoUrl && foto);
-    if (conFoto) {
+    if (dibujoUrl && foto) {
       const a = document.createElement('a');
-      a.href = foto!;
+      a.href = foto;
       a.download = 'unicum-mi-prenda.png';
       document.body.appendChild(a);
       a.click();
       a.remove();
+      setCartel(true);
+      return;
     }
+    abrirWhatsapp(false);
+  }
+
+  function abrirWhatsapp(conFoto: boolean) {
+    if (!design) return;
+    setCartel(false);
     window.open(whatsappUrl(site.whatsapp, buildCustomMessage(design, options, site.whatsappGreeting, { conFoto })), '_blank', 'noopener');
     trackWhatsapp({ boton: 'Quiero mi diseño', seccion: 'armador', prenda: garment!.id });
   }
@@ -294,6 +311,15 @@ export default function CustomBuilder({ options }: Props) {
             : 'Te respondemos por WhatsApp. Ahí nos mandás tu dibujo o tu logo, como lo tengas.'}
         </p>
       </form>
+
+      <dialog ref={cartelRef} className="armador__cartel" aria-labelledby="cartel-titulo" onClose={() => setCartel(false)}>
+        {foto && <img src={foto} alt="Tu prenda armada" className="armador__cartel-foto" />}
+        <h3 id="cartel-titulo">¡La foto de tu prenda ya está guardada!</h3>
+        <p>La encontrás en la galería de tu celular (en la compu, en Descargas).</p>
+        <p>Ahora abrimos WhatsApp: tocá el clip y mandanos esa foto.</p>
+        <button type="button" className="glow-btn armador__cartel-ir" onClick={() => abrirWhatsapp(true)} autoFocus><span>Ir a WhatsApp</span></button>
+        <button type="button" className="armador__mini" onClick={() => setCartel(false)}>Cerrar</button>
+      </dialog>
     </div>
   );
 }

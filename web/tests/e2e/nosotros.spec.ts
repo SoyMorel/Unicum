@@ -150,3 +150,35 @@ test('en celular, Nosotros abre sin pantalla de carga y con el fondo quieto', as
     await expect(page.locator('.bg__blob').first()).toBeVisible();
   }
 });
+
+// Bitácora 42: las tarjetas de "Lo que nos hace distintos" se trababan. Sin vidrio esmerilado (había que volver a
+// desenfocar el fondo en cada cuadro mientras volaban) y la franja de calor se anima sola (antes una variable de la
+// tarjeta obligaba a recalcular toda la tarjeta en cada cuadro).
+test('las tarjetas de "Lo que nos hace distintos" se mueven livianas', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/nosotros');
+  await page.mouse.move(10, 10);
+  const card = page.locator('[data-distinct-card]').first();
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  expect(await card.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+  expect(await card.evaluate((el) => el.style.getPropertyValue('--heat'))).toBe('');
+});
+
+test('las tarjetas se arman sin tener que bajar tanto', async ({ page }, info) => {
+  await prepare(page);
+  await page.goto('/nosotros');
+  await page.mouse.move(20, 20);
+  if (info.project.name === 'desktop') {
+    await page.locator('[data-distinct]').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-distinct]')).toHaveAttribute('data-run', /\d+/);
+    const [run, vh] = await page.locator('[data-distinct]').evaluate((el) => [Number(el.dataset.run), innerHeight]);
+    expect(run).toBeLessThanOrEqual(vh * 1.6); // antes: 2,2 pantallas
+  } else {
+    await page.waitForTimeout(300);
+    const card = page.locator('[data-distinct-card]').first();
+    // Con la tarjeta entrando apenas (su borde de arriba a 3/4 de la pantalla) ya está armada.
+    await card.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.66));
+    await expect.poll(() => card.evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 3000 }).toBeGreaterThan(0.95);
+  }
+});

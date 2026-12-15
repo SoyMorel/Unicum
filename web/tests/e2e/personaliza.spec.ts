@@ -174,8 +174,35 @@ test.describe('armador con tu dibujo', () => {
     await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
     const d = await bajada;
     expect(d.suggestedFilename()).toBe('unicum-mi-prenda.png');
+    // Bitácora 42: antes de abrir WhatsApp, un cartel avisa que la foto quedó guardada para mandarla por el chat.
+    const cartel = page.getByRole('dialog', { name: /foto de tu prenda/i });
+    await expect(cartel).toBeVisible();
+    await expect(cartel).toContainText(/galería/);
+    await expect(cartel.locator('img')).toHaveAttribute('src', /^blob:/);
+    expect(await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toHaveLength(0);
+    await cartel.getByRole('button', { name: 'Ir a WhatsApp' }).click();
+    await expect(cartel).toBeHidden();
     const text = await sentMessage(page);
     expect(text.split('\n').at(-1)).toBe('Te mando la foto de mi prenda armada.');
+  });
+
+  test('el cartel se puede cerrar sin ir a WhatsApp', async ({ page }) => {
+    const b = await openBuilder(page);
+    await subir(b).setInputFiles(await logo(page));
+    await expect(b.locator('[data-dibujo]')).toHaveCount(1);
+    await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+    const cartel = page.getByRole('dialog', { name: /foto de tu prenda/i });
+    await expect(cartel).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(cartel).toBeHidden();
+    expect(await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toHaveLength(0);
+  });
+
+  test('sin dibujo no hay cartel: va directo a WhatsApp', async ({ page }) => {
+    const b = await openBuilder(page);
+    await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect((await sentMessage(page)).split('\n').at(-1)).toBe('Te paso mi dibujo o mi logo por acá.');
   });
 
   test('si el archivo no es una imagen, avisa con palabras simples', async ({ page }) => {

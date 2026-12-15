@@ -1236,3 +1236,28 @@ bajar o tarjetas que todavía están entrando con su animación.
 `npm test` 76/76 · e2e 291 (73 salteadas). Lighthouse celular: Personalizá 97, Nosotros 95, Preguntas 95, Destacados
 90, Trabajos 87-90 según la corrida (accesibilidad 100 en todas). Trabajos queda justo en el límite: la letra del
 título tarda en pintarse; para revisar si vuelve a bajar.
+
+## 42. Cartel antes de WhatsApp y tarjetas de Nosotros sin trabas (15/12/2026)
+
+Pedidos del dueño: "en el armador, antes de mandarte al WhatsApp, debe saltar un cartel que diga que la imagen de la
+prenda que armó se queda guardada en la galería para que nos la manden" y "en Nosotros, lo que nos hace distintos es
+muy lenta la formación de las tarjetas, va con mucho lag".
+
+- **Cartel del armador:** con un dibujo puesto, "Quiero mi diseño" guarda la foto y muestra un cartel con la foto,
+  "¡La foto de tu prenda ya está guardada!", dónde encontrarla (galería del celular o Descargas en la compu) y cómo
+  mandarla (el clip de WhatsApp). WhatsApp se abre con el botón verde "Ir a WhatsApp" del cartel (cada toque abre una
+  sola cosa, así el navegador no lo bloquea). Se cierra con "Cerrar" o la tecla Escape. Sin dibujo, va directo a
+  WhatsApp como antes. Ojo: en iPhone, Safari guarda las descargas en la app Archivos, no en Fotos; el cartel lo dice
+  de forma general. No probado en un celular de verdad.
+- **Tarjetas de Nosotros:** cada tarjeta tenía vidrio esmerilado (el navegador desenfocaba el fondo de nuevo en cada
+  cuadro mientras volaba) y la franja de colores se animaba con una variable de la tarjeta (recalculaba toda la
+  tarjeta). Ahora el fondo es apenas más opaco (se ve igual) y la franja se anima sola. Medido con el procesador 4
+  veces más lento: compu de 26 a 42 cuadros por segundo, celular de 49 a 59. Además se arman con menos recorrido (en
+  compu 1,5 pantallas en vez de 2,2; en celular, apenas la tarjeta entra) y siguen más pegadas al scroll. Lo que queda
+  en compu es el fondo de luces de la ciudad (no las tarjetas).
+- **Pantalla de carga nueva:** el dueño mandó un video de referencia (3 s: manchas de pintura, la U se dibuja, el
+  infinito, UNICUM con un destello). Pidió que no se programe todavía; recomendación: hacerla con código (ver la
+  respuesta en el chat).
+
+`npm test` 76/76 · e2e 294 + 9 repetidas aparte (fallaban solo con la compu cargada). Lighthouse celular: Nosotros 96 /
+100, Personalizá 98 / 100.
