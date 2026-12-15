@@ -90,6 +90,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     .footer { padding: 36px var(--gutter) calc(20px + env(safe-area-inset-bottom, 0px)); gap: 18px; }
     .footer__brand { font-size: 1.7rem; }
     .footer__links { gap: 0 18px; }
+    /* Cómodos para el dedo (bitácora 41). */
+    .footer__link { min-height: 44px; }
     .footer__bottom { padding-right: 72px; }
   }
   @media (prefers-reduced-motion: reduce) { .footer__wa, .footer__see { transition: none; } }

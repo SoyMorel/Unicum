@@ -181,6 +181,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
   .is-swipe .rb__steps::-webkit-scrollbar { display: none; }
   .is-swipe .rb__steps li { cursor: pointer; flex: none; }
+  /* Cómodos para el dedo (bitácora 41). */
+  .is-swipe .rb__steps button { min-height: 44px; min-width: 44px; }
 </style>
 
 <script>

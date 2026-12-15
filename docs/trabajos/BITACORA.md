@@ -1212,3 +1212,27 @@ aplica al castellano).
   "bordada".
 
 `npm test` 76/76 · e2e 273 (55 salteadas).
+
+## 41. Revisión de todas las páginas en celular (14/12/2026)
+
+Pedido del dueño: "revisá todas las páginas una por una en mobile: todo en orden, bien centrado, nada pisado y con
+buena lectura".
+
+Revisión automática (scroll de a 80 % de pantalla en Pixel 7, iPhone SE e iPhone grande, buscando scroll de costado,
+textos pisados o cortados, letra chica, botones chicos y cosas tapadas por el menú o el botón de WhatsApp) más
+capturas de cada pantalla, miradas una por una. Arreglado (con pruebas nuevas en `celular.spec.ts`):
+
+- **Preguntas:** el punto del "?" gigante caía sobre la frase de abajo del título; en celular está más suave y más
+  arriba.
+- **Página de error (404):** el "404" de fondo hacía difícil leer el texto; en celular es más suave.
+- **Botones para el dedo (44 px):** los links del pie de página, Frente/Espalda del armador y los nombres de los rubros.
+- **Menú:** palabras un poco más grandes (11,5 px; 10 px en el iPhone SE).
+- **Textos:** el dueño no sabe cuánto dura el estampado, así que se sacaron las promesas de duración ("aguanta lavado
+  tras lavado", "dura mucho", "no se deforma ni pierde el color").
+
+Revisado y sin problema: lo que se ve "pisado" en las capturas es contenido que pasa por detrás del menú fijo al
+bajar o tarjetas que todavía están entrando con su animación.
+
+`npm test` 76/76 · e2e 291 (73 salteadas). Lighthouse celular: Personalizá 97, Nosotros 95, Preguntas 95, Destacados
+90, Trabajos 87-90 según la corrida (accesibilidad 100 en todas). Trabajos queda justo en el límite: la letra del
+título tarda en pintarse; para revisar si vuelve a bajar.

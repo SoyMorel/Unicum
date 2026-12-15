@@ -44,6 +44,8 @@ import '../styles/glow-button.css';
     pointer-events: none; user-select: none;
   }
   @keyframes nf-float { 50% { transform: translate(-50%, -57%) rotate(3deg); } }
+  /* Celular: el número queda detrás del texto; más suave para que el texto se lea bien (bitácora 41). */
+  @media (max-width: 900px) { .nf__mark { opacity: 0.4; } }
   .nf__copy { display: grid; justify-items: center; gap: 16px; max-width: 760px; }
   .nf__copy .story__kicker { margin-right: -0.3em; } /* descuenta el hueco del espaciado entre letras */
   .nf__title {

@@ -49,6 +49,7 @@
 .builder__views { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25); }
 .builder__views button { border: 0; background: none; padding: 8px 18px; border-radius: var(--radius-pill); font-size: 0.9rem; color: var(--color-muted); transition: background 0.25s ease, color 0.25s ease; }
 .builder__views button[aria-pressed="true"] { background: #fff; color: #0b0612; }
+.builder__views button { min-height: 44px; min-width: 88px; touch-action: manipulation; }
 
 .builder__form {
   display: grid; gap: 22px;

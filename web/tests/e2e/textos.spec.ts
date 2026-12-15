@@ -8,6 +8,8 @@ const PROHIBIDAS: RegExp[] = [
   /\bDTF\b/, /\bPNG\b/, /contra entrega/i, /\bmerch\b/i, /\bfilm\b/i, /cabezal/i, /adhesivo/i, /escatim/i, /plasmando/i,
   /mutaron/i, /ediciones? limitadas?/i, /para hecho en/i, /tiempo récord/i, /cuartea/i, /precio desde/i, /tamaño real/i,
   /\bmanija/i, /\bagite\b/i, /otra liga/i, /bancar/i, /descartable/i,
+  // Bitácora 41: el dueño no sabe cuánto dura el estampado, así que la página no lo promete.
+  /aguanta lavado/i, /dura mucho/i, /no se deforma/i,
 ];
 
 for (const url of ['/', '/destacados', '/personalizado', '/nosotros', '/preguntas-frecuentes', '/no-existe']) {

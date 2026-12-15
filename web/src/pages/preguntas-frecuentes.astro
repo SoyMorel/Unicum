@@ -168,7 +168,8 @@ const accent = (title: string) => titleParts(title);
     .faq { padding: 110px var(--gutter) 64px; }
     .faq__head { padding: 3vh 0 7vh; }
     /* Sin resplandor en celular: dibujar un drop-shadow de 50px sobre un "?" tan grande costaba hasta 1,2 s (bitácora 21). */
-    .faq__mark { filter: none; }
+    /* Más suave y más arriba: el punto del "?" caía sobre la frase de abajo del título (bitácora 41). */
+    .faq__mark { filter: none; opacity: 0.4; top: 30%; }
     /* Sin vidrio esmerilado en celular: el "?" se mueve debajo y cada cuadro obligaba a volver a desenfocar
        todo lo que tiene encima. El fondo de las tarjetas queda apenas más opaco y se ve igual (bitácora 21). */
     .faq__search, .faq__cta, .faq :global(.faq-item) { backdrop-filter: none; }
