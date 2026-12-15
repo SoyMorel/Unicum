@@ -1261,3 +1261,29 @@ muy lenta la formación de las tarjetas, va con mucho lag".
 
 `npm test` 76/76 · e2e 294 + 9 repetidas aparte (fallaban solo con la compu cargada). Lighthouse celular: Nosotros 96 /
 100, Personalizá 98 / 100.
+
+## 43. Pantalla de carga nueva (15/12/2026)
+
+Pedido del dueño, sobre su video de referencia: hecha con código, la U y "UNICUM" sólidos, partículas de fondo y
+manchas de pintura estilo grafiti (parte de lo que caracteriza a UNICUM). Respuestas: U redibujada en limpio (1a),
+plateado con destello (2a), las partículas se juntan, la U se dibuja y aparece UNICUM (3a), unos 2 s y nunca más de
+3 (4a), como hasta ahora y también en Trabajos (5a).
+
+- **La U con el infinito:** el PDF del logo la tenía como una imagen chica (600 × 525) con manchas pegadas. Se
+  redibujó en SVG, trazo por trazo (la U de afuera, las dos líneas de adentro con sus colas, las serifas y el infinito
+  que pasa por encima y por debajo, con un borde oscuro donde se cruzan). Se dibuja sola en ~1,5 s y es plateada.
+- **"UNICUM":** sale del PDF en alta calidad; se usa solo la forma de las letras (sin la sombra) como máscara sobre un
+  degradé de plata. Aparece de izquierda a derecha y le pasa una franja de luz. Destello en la punta de la U.
+- **Manchas de grafiti:** canvas 2D: cinco manchas (violeta, azul con chorreados, verde agua, rosa con chorreados y
+  azul oscuro) hechas de partículas que salen como un aerosol: centro tapado de pintura, cuerpo y rociado en los
+  bordes, más unas partículas que flotan de fondo. Cuando se asientan se guardan en una imagen (cada cuadro dibuja
+  poco). La mancha rosa quedó más arriba para que sus chorreados no caigan sobre la palabra.
+- **Cuándo:** una vez por visita, solo en compu, en Trabajos, Personalizá, Nosotros y Preguntas. Se va a los ~2,3 s
+  (si la página todavía carga, espera, pero nunca más de 3 s). Con "reducir movimiento", el logo quieto y se va
+  enseguida. En celular no se muestra ni se baja nada (probado). Archivos: `Preloader.astro`,
+  `preloader/grafiti.ts`, `assets/brand/unicum-palabra.png`.
+
+`npm test` 76/76 · e2e 304 + las que fallaron con la compu cargada, repetidas aparte (21/21). Las tres de cookies en
+compu fallan a veces solo con la compu muy cargada (ya pasaba antes). Lighthouse celular: Personalizá 95, Nosotros 94,
+Preguntas 96 (accesibilidad 100); Trabajos 89, igual que antes de este cambio (lo demora el arranque de sus
+animaciones, no la pantalla de carga): queda pendiente mejorarlo.

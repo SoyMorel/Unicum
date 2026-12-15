@@ -27,9 +27,10 @@ async function waLinks(page: Page, scope: string) {
 test.describe('Trabajos', () => {
   test.beforeEach(async ({ page }) => { await prepare(page); });
 
-  test('sin pantalla de carga, con el título real', async ({ page }) => {
+  // Bitácora 43: Trabajos también tiene la pantalla de carga (solo en compu y una vez por visita; acá ya se vio).
+  test('la pantalla de carga no tapa el título real', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#preloader')).toHaveCount(0);
+    await expect(page.locator('#preloader')).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Todo lo que\s*estampamos/i);
   });
 

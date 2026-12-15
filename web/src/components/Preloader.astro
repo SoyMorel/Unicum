@@ -1,11 +1,62 @@
 ---
-// soloCompu: en celular no se muestra (en páginas pesadas, la animación encima del fondo trababa el celular ~1 s).
+// Pantalla de carga (bitácora 43, sobre el video que mandó el dueño): manchas de pintura estilo grafiti hechas con
+// partículas, la U con el infinito que se dibuja sola (plateada y sólida), "UNICUM" que aparece debajo y un destello.
+// Unos 2 s y nunca más de 3. Una vez por visita y solo en compu: en celular frenaba la página (bitácora 21).
+// La U está redibujada en limpio a partir del logo (el PDF del dueño la tenía como imagen chica con manchas pegadas).
+import { getImage } from 'astro:assets';
+import palabraSrc from '../assets/brand/unicum-palabra.png';
+
 interface Props { soloCompu?: boolean }
 const { soloCompu = false } = Astro.props;
-const letters = 'UNICUM'.split('');
+const palabra = await getImage({ src: palabraSrc, width: 1400, format: 'webp', quality: 90 });
+
+// Trazos de la U (cuadro de 600 x 525). "pasa": va por encima de otro trazo y lleva un borde oscuro que lo separa.
+// Orden = orden de dibujo (el último queda arriba). t: cuándo empieza a dibujarse (s); d: cuánto tarda.
+const TRAZOS = [
+  { d: 'M80 43 H205', w: 14, t: 0.25, d2: 0.3 },
+  { d: 'M386 44 H512', w: 16, t: 0.3, d2: 0.3 },
+  { d: 'M100 50 Q128 60 131 105 V330 Q138 430 225 468 Q300 495 360 455 Q398 420 398 330 V180 Q399 120 404 50', w: 22, t: 0.3, d2: 0.8 },
+  { d: 'M194 50 V345 Q200 425 280 455', w: 19, t: 0.42, d2: 0.55 },
+  { d: 'M478 50 Q452 70 458 135 V330 Q455 420 395 455 Q360 476 330 484', w: 20, t: 0.48, d2: 0.6 },
+  { d: 'M110 150 C 55 170 35 250 60 300 C 85 345 170 352 215 328 L 278 268', w: 22, t: 0.78, d2: 0.5, pasa: true },
+  { d: 'M302 238 L 380 172 C 440 125 540 150 548 225 C 552 290 510 330 478 336', w: 22, t: 0.95, d2: 0.5, pasa: true },
+  { d: 'M218 170 L 372 318', w: 22, t: 1.2, d2: 0.28, pasa: true },
+];
 ---
 <div id="preloader" class:list={[{ 'preloader--desktop': soloCompu }]} aria-hidden="true">
-  <p class="preloader__word">{letters.map((l) => <span>{l}</span>)}</p>
+  <canvas class="pl__spray" data-pl-spray></canvas>
+  <div class="pl__logo">
+    <div class="pl__marca">
+      <svg class="pl__u" data-pl-u viewBox="0 0 600 525" fill="none" stroke-linecap="butt" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="pl-plata" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="0.38" stop-color="#d7dae4" />
+            <stop offset="0.55" stop-color="#9da2b2" />
+            <stop offset="0.74" stop-color="#f3f5ff" />
+            <stop offset="1" stop-color="#b4b8c6" />
+          </linearGradient>
+          <linearGradient id="pl-brillo-g" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#fff" stop-opacity="0.95" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+          <mask id="pl-u-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="525">
+            {TRAZOS.map((p) => <path d={p.d} stroke="#fff" stroke-width={p.w} />)}
+          </mask>
+        </defs>
+        {TRAZOS.map((p) => (
+          <>
+            {p.pasa && <path class="pl__trazo pl__borde" d={p.d} pathLength="1" stroke="#0b0612" stroke-width={p.w + 12} style={`--t:${p.t}s;--d:${p.d2}s`} />}
+            <path class="pl__trazo" d={p.d} pathLength="1" stroke="url(#pl-plata)" stroke-width={p.w} style={`--t:${p.t}s;--d:${p.d2}s`} />
+          </>
+        ))}
+        <g mask="url(#pl-u-mask)"><rect class="pl__brillo" x="-200" y="-60" width="200" height="645" fill="url(#pl-brillo-g)" /></g>
+      </svg>
+      <span class="pl__destello"></span>
+    </div>
+    <div class="pl__palabra" data-pl-palabra style={`--palabra:url(${palabra.src})`}></div>
+  </div>
 </div>
 
 <style>
@@ -13,51 +64,100 @@ const letters = 'UNICUM'.split('');
   #preloader { display: none; }
   :global(.js) #preloader {
     position: fixed; inset: 0; z-index: var(--z-preloader);
-    display: grid; place-items: center;
-    /* Salida de emergencia: si el script del preloader no carga, igual se va a los 4 s. */
-    animation: preloader-failsafe 0.6s ease 4s forwards;
-    background: var(--grad-preloader);
-    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+    display: grid; place-items: center; overflow: hidden;
+    background: #050308;
+    /* Salida de emergencia: si el script no carga, igual se va a los 3,4 s. */
+    animation: pl-salida 0.5s ease 3.4s forwards;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
   }
   :global(.js.seen) #preloader { display: none; }
   #preloader.is-hidden { opacity: 0; visibility: hidden; }
   @media (max-width: 900px) { :global(.js) #preloader.preloader--desktop { display: none; } }
-  .preloader__word {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 10vw, 5rem);
-    letter-spacing: 0.25em;
-    background: var(--grad-brand);
-    background-size: 400%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: gradient-move 6s linear infinite, pulse 2s ease-in-out infinite;
+
+  .pl__spray { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pl__logo { position: relative; display: grid; justify-items: center; gap: clamp(14px, 2.6vh, 26px); }
+  .pl__marca { position: relative; width: clamp(190px, 23vw, 350px); }
+  .pl__u { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55)); }
+
+  /* La U se dibuja trazo por trazo (pathLength = 1). */
+  .pl__trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-dibujo var(--d) cubic-bezier(0.55, 0, 0.25, 1) var(--t) forwards; }
+  @keyframes pl-dibujo { to { stroke-dashoffset: 0; } }
+
+  /* Destello: una franja de luz cruza la U y después la palabra. */
+  .pl__brillo { transform-box: fill-box; transform: translateX(0); animation: pl-brillo 0.55s ease-in-out 1.6s forwards; }
+  @keyframes pl-brillo { to { transform: translateX(400%); } }
+
+  /* "UNICUM" sólido y plateado: la forma de las letras es una máscara sobre un degradé de plata. */
+  .pl__palabra {
+    position: relative; width: clamp(250px, 32vw, 480px); aspect-ratio: 1400 / 251;
+    background: linear-gradient(180deg, #ffffff 0%, #dfe2ea 40%, #a5aaba 60%, #f2f4fc 82%, #c2c6d2 100%);
+    -webkit-mask: var(--palabra) center / contain no-repeat; mask: var(--palabra) center / contain no-repeat;
+    clip-path: inset(0 100% 0 0); opacity: 0.2;
+    animation: pl-palabra 0.55s cubic-bezier(0.3, 0, 0.2, 1) 1.2s forwards;
+    overflow: hidden;
   }
-  @keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
-  @keyframes gradient-move { to { background-position: 400%; } }
-  @keyframes pulse {
-    50% { transform: scale(1.06); filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.4)); }
+  .pl__palabra::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+    transform: translateX(-120%); animation: pl-brillo-palabra 0.6s ease-in-out 1.75s forwards;
+  }
+  @keyframes pl-palabra { to { clip-path: inset(0 0 0 0); opacity: 1; } }
+  @keyframes pl-brillo-palabra { to { transform: translateX(320%); } }
+
+  /* El destello en la punta de arriba a la derecha de la U (como en el video). */
+  .pl__destello {
+    position: absolute; left: 84%; top: 6%; width: 34%; aspect-ratio: 1; translate: -50% -50%;
+    background:
+      linear-gradient(90deg, transparent 0 49%, #fff 49.5% 50.5%, transparent 51%) center / 100% 6% no-repeat,
+      linear-gradient(0deg, transparent 0 49%, #fff 49.5% 50.5%, transparent 51%) center / 6% 100% no-repeat,
+      radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 6%, rgba(190, 210, 255, 0.45) 14%, transparent 42%);
+    scale: 0; opacity: 0; pointer-events: none;
+    animation: pl-destello 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 1.8s forwards;
+  }
+  @keyframes pl-destello { 35% { scale: 1.1; opacity: 1; rotate: 20deg; } to { scale: 0.75; opacity: 0.85; rotate: 45deg; } }
+
+  @keyframes pl-salida { to { opacity: 0; visibility: hidden; } }
+
+  /* Reducir movimiento: el logo quieto, sin dibujarse ni destellos. */
+  @media (prefers-reduced-motion: reduce) {
+    .pl__trazo { animation: none; stroke-dashoffset: 0; }
+    .pl__palabra { animation: none; clip-path: none; opacity: 1; }
+    .pl__palabra::after, .pl__brillo, .pl__destello { animation: none; display: none; }
   }
 </style>
 
 <script>
   const el = document.getElementById('preloader');
-  if (el && !document.documentElement.classList.contains('seen')) {
-    const minTime = new Promise((r) => setTimeout(r, 700));
-    const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
-    // Páginas con fondo de partículas: el loader se va recién cuando el fondo está dibujado (máximo 3,5 s).
-    const background = document.querySelector('[data-page-particles]')
-      ? Promise.race([
-          new Promise<void>((r) => {
-            if ((window as unknown as { __particlesReady?: boolean }).__particlesReady) r();
-            else window.addEventListener('particles:ready', () => r(), { once: true });
-          }),
-          new Promise((r) => setTimeout(r, 3500)),
-        ])
-      : Promise.resolve();
-    Promise.all([minTime, fonts, background]).then(() => {
+  // Solo si se ve (no se vio en esta visita y no es un celular): en celular no se gasta nada.
+  if (el && !document.documentElement.classList.contains('seen') && getComputedStyle(el).display !== 'none') {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const inicio = performance.now();
+    let vivo = true;
+    const ocultar = () => {
+      if (!vivo) return;
+      vivo = false;
       el.classList.add('is-hidden');
       try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* modo privado */ }
-    });
+    };
+
+    // Lo justo: el logo termina de dibujarse a los ~2,2 s; si la página todavía carga, espera, pero nunca más de 3 s.
+    const minimo = new Promise((r) => setTimeout(r, quieto ? 600 : 2250));
+    const fuentes = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
+    const fondo = document.querySelector('[data-page-particles]')
+      ? new Promise<void>((r) => {
+        if ((window as unknown as { __particlesReady?: boolean }).__particlesReady) r();
+        else window.addEventListener('particles:ready', () => r(), { once: true });
+      })
+      : Promise.resolve();
+    Promise.all([minimo, fuentes, fondo]).then(ocultar);
+    setTimeout(ocultar, 3000);
+
+    if (!quieto) {
+      import('./preloader/grafiti').then(({ pintarGrafiti }) => {
+        const canvas = el.querySelector<HTMLCanvasElement>('[data-pl-spray]');
+        const marca = el.querySelector<HTMLElement>('.pl__marca');
+        if (canvas && marca) pintarGrafiti(canvas, marca, inicio, () => vivo);
+      });
+    }
   }
 </script>
