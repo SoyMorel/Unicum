@@ -1523,3 +1523,18 @@ llama 'shorts' va en el rubro shorts".
   los rubros que todavía no tienen foto (musculosas, pantalones y gorras). En celular no hace falta: ahí la foto queda
   nítida sola.
 - Pruebas: las que usaban "Toallas" y el rubro 12 ahora usan Gorras y el último rubro; una nueva para el aviso.
+
+## 56. Aviso del mouse sin pastilla; fotos de gorras y musculosas (16/12/2026)
+
+El dueño: "No quiero ningún tipo de pastillas como 'acercá el mouse a la foto para ver el detalle', buscá un estilo
+congruente con la página, subí foto de gorras y musculosas, falta solo de pantalones".
+
+- **Aviso del mouse:** sin fondo ni borde. Ahora usa la misma rasqueta que el aviso para deslizar del celular (bitácora
+  27): una pasada de izquierda a derecha "imprime" el texto arriba de la foto: "Acercá el MOUSE a la foto y mirá el
+  detalle" ("mouse" en rosa, con la letra de los títulos). La pasada se repite hasta que la persona acerca el mouse a
+  la foto; después el texto queda impreso y quieto. Se apaga en el rubro sin foto.
+- **Musculosas:** Musculosa.jpg (musculosa negra de COMU), achicada a 1800 px.
+- **Gorras:** gorras.jpeg (gorras de M.O. Electroservice). Es una foto apaisada: se recortó vertical, con las gorras del
+  medio y sin el texto de abajo ("GORRAS PERSONALIZADAS"), que el recuadro cortaba a la mitad.
+- Solo **Pantalones** sigue sin foto (las partículas arman su nombre). Las pruebas del rubro sin foto ahora usan
+  Pantalones.

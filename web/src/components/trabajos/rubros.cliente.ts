@@ -115,6 +115,8 @@ export function iniciar() {
     sec.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       const r = frameEl.getBoundingClientRect();
+      // La primera vez que el mouse llega a la foto, el aviso deja de repetir la rasqueta.
+      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) sec.classList.add('has-lupa');
       frameEl.style.setProperty('--mx', `${e.clientX - r.left}px`);
       frameEl.style.setProperty('--my', `${e.clientY - r.top}px`);
     }, { passive: true });

@@ -2,5 +2,10 @@
   "slug": "musculosas",
   "nombre": "Musculosas",
   "texto": "Para el gimnasio, el verano o el recital. Livianas y con un dibujo que no se rompe.",
-  "orden": 4
+  "orden": 4,
+  "media": {
+    "type": "image",
+    "src": "real/musculosa-comu.jpg",
+    "alt": "Musculosa negra con el logo de COMU en amarillo"
+  }
 }

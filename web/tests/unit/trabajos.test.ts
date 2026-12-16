@@ -33,7 +33,7 @@ describe('datos de la página Trabajos', () => {
     ]);
   });
 
-  // Algunos rubros (gorras, musculosas…) todavía no tienen foto: el rubro se muestra igual (con su nombre en lugar de la foto).
+  // Algunos rubros (pantalones…) todavía no tienen foto: el rubro se muestra igual (con su nombre en lugar de la foto).
   it('un rubro sin foto es válido', () => {
     const raw = base();
     raw.rubros[0].data = { slug: 'toallas', nombre: 'Toallas', texto: 't', orden: 2 };

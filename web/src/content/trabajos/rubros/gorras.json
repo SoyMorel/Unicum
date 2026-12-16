@@ -2,5 +2,10 @@
   "slug": "gorras",
   "nombre": "Gorras",
   "texto": "Tu logo o tu dibujo estampado adelante: gorras para usar todos los días.",
-  "orden": 8
+  "orden": 8,
+  "media": {
+    "type": "image",
+    "src": "real/gorras-electroservice.jpg",
+    "alt": "Gorras azules con el logo de M.O. Electroservice"
+  }
 }

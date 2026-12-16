@@ -122,14 +122,21 @@ test.describe('Trabajos', () => {
     const sec = page.locator('[data-rubros]');
     await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
     const aviso = sec.locator('.rb__lupa');
-    await expect(aviso).toHaveText('Acercá el mouse a la foto para ver el detalle');
+    await expect(aviso).toHaveText('Acercá el mouse a la foto y mirá el detalle');
     await expect.poll(async () => Number(await aviso.evaluate((el) => getComputedStyle(el).opacity)), { timeout: 6000 }).toBeGreaterThan(0.95);
+    // Sin pastilla (bitácora 56): ni fondo ni borde; la rasqueta lo imprime, como el aviso del celular.
+    await expect(aviso).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(aviso).toHaveCSS('border-top-width', '0px');
+    await expect(aviso.locator('.rb__lupa-ink')).not.toHaveCSS('animation-name', 'none');
     // Está arriba de la foto, sin taparla.
     const a = (await aviso.boundingBox())!, f = (await sec.locator('[data-dots-frame]').boundingBox())!;
     expect(a.y + a.height).toBeLessThanOrEqual(f.y);
-    // Musculosas todavía no tiene foto: ahí no hay nada que acercar.
+    // Al acercar el mouse a la foto, el texto queda impreso y quieto.
+    await page.mouse.move(f.x + f.width / 2, f.y + f.height / 2);
+    await expect(aviso.locator('.rb__lupa-ink')).toHaveCSS('animation-name', 'none');
+    // Pantalones todavía no tiene foto: ahí no hay nada que acercar.
     await page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(scrollY === y), 400); }));
-    await sec.getByRole('button', { name: 'Ver musculosas' }).click();
+    await sec.getByRole('button', { name: 'Ver pantalones' }).click();
     await expect.poll(async () => Number(await aviso.evaluate((el) => getComputedStyle(el).opacity)), { timeout: 4000 }).toBeLessThan(0.05);
   });
 
@@ -679,10 +686,10 @@ test.describe('Trabajos', () => {
 
     test('un rubro sin foto muestra su nombre en el recuadro de la foto', async ({ page }) => {
       await page.goto('/');
-      const gorras = page.locator('[data-rubro]', { has: page.getByRole('heading', { name: 'Gorras', exact: true }) });
-      await gorras.scrollIntoViewIfNeeded();
-      await expect(gorras.locator('[data-sin-foto]')).toBeVisible();
-      await expect(gorras.locator('img')).toHaveCount(0);
+      const pantalones = page.locator('[data-rubro]', { has: page.getByRole('heading', { name: 'Pantalones', exact: true }) });
+      await pantalones.scrollIntoViewIfNeeded();
+      await expect(pantalones.locator('[data-sin-foto]')).toBeVisible();
+      await expect(pantalones.locator('img')).toHaveCount(0);
     });
   });
 
