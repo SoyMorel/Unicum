@@ -1,6 +1,7 @@
 ---
 // Final de Destacados: sigue la numeración de los trabajos ("04") con un lugar vacío para el de quien lee.
 // Mismo armado que un destacado (foto de un lado, texto del otro), pero la foto es un marco punteado esperando.
+// Bitácora 45: el marco es un link al armador de Personalizá y se enciende al pasar el mouse.
 import type { TrabajosPage } from '../../lib/trabajos/schema';
 import { conSaludo } from '../../lib/trabajos/whatsapp';
 import { whatsappUrl } from '../../lib/order/whatsapp';
@@ -11,10 +12,11 @@ interface Props { text: TrabajosPage['destacadosCierre']; numero: number; flip: 
 const { text, numero, flip } = Astro.props;
 ---
 <section class={`dc${flip ? ' dc--flip' : ''}`} data-destacados-cierre aria-labelledby="dc-title">
-  <div class="dc__frame" aria-hidden="true">
-    <span class="dc__plus"></span>
-    <span class="dc__hint">Tu trabajo acá</span>
-  </div>
+  <a class="dc__frame" href="/personalizado#armador" aria-label="Tu trabajo acá: armá tu prenda en Personalizá">
+    <span class="dc__plus" aria-hidden="true"></span>
+    <span class="dc__hint" aria-hidden="true">Tu trabajo acá</span>
+    <span class="dc__go" aria-hidden="true">Armá tu prenda</span>
+  </a>
   <div class="dc__copy" data-reveal>
     <span class="dc__num" aria-hidden="true">{String(numero).padStart(2, '0')}</span>
     <p class="story__kicker">{text.kicker}</p>
@@ -33,12 +35,31 @@ const { text, numero, flip } = Astro.props;
   /* El lugar vacío: mismo tamaño que la foto de un destacado, con borde punteado que "late" despacio. */
   .dc__frame { position: relative; width: min(100%, 420px); aspect-ratio: 4 / 5; justify-self: center; border-radius: 24px;
     border: 2px dashed rgba(201, 164, 255, .45); background: radial-gradient(closest-side, rgba(151, 59, 237, .16), transparent);
-    display: grid; place-content: center; justify-items: center; gap: 14px; animation: dc-breathe 3.2s ease-in-out infinite; }
-  .dc__plus { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5); }
+    display: grid; place-content: center; justify-items: center; gap: 14px; animation: dc-breathe 3.2s ease-in-out infinite;
+    color: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background .35s ease; }
+  .dc__plus { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s ease, border-color .3s ease; }
   .dc__plus::before, .dc__plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 1.5px; background: #fff; transform: translate(-50%, -50%); }
   .dc__plus::after { transform: translate(-50%, -50%) rotate(90deg); }
   .dc__hint { font-family: var(--font-display); letter-spacing: .25em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
   @keyframes dc-breathe { 50% { border-color: rgba(255, 77, 148, .6); } }
+  /* "Armá tu prenda" aparece debajo al encenderse (en celular se ve siempre: no hay mouse). */
+  .dc__go { font-size: .9rem; font-weight: 700; color: #fff; padding: 8px 16px; border-radius: 999px;
+    background: linear-gradient(135deg, #973bed, #ff0066); opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1); }
+  /* Encendido: el borde se completa en rosa, brilla con los colores de la marca, el + gira y se llena. */
+  @media (hover: hover) and (pointer: fine) {
+    .dc__frame:hover { animation: none; border-style: solid; border-color: #ff4d94; transform: translateY(-6px);
+      background: radial-gradient(closest-side, rgba(255, 0, 102, .22), rgba(151, 59, 237, .12) 70%, transparent);
+      box-shadow: 0 24px 60px rgba(151, 59, 237, .35), 0 0 0 6px rgba(255, 77, 148, .12); }
+    .dc__frame:hover .dc__plus { transform: rotate(90deg) scale(1.08); background: #ff0066; border-color: #ff0066; }
+    .dc__frame:hover .dc__hint { color: #fff; }
+    .dc__frame:hover .dc__go { opacity: 1; transform: none; }
+  }
+  .dc__frame:active { transform: scale(.98); }
+  .dc__frame:focus-visible { outline: 2px solid #fff; outline-offset: 6px; animation: none; border-style: solid; border-color: #ff4d94; }
+  .dc__frame:focus-visible .dc__go { opacity: 1; transform: none; }
+  @media (hover: none) { .dc__go { opacity: 1; transform: none; } }
 
   .dc__copy { display: grid; gap: 12px; justify-items: start; }
   .dc__num { font-family: var(--font-display); font-size: clamp(4rem, 8vw, 7rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 77, 148, .8); }
@@ -55,5 +76,9 @@ const { text, numero, flip } = Astro.props;
     .dc--flip .dc__frame { order: 0; }
     .dc__frame { width: 62vw; max-width: 300px; }
   }
-  @media (prefers-reduced-motion: reduce) { .dc__frame { animation: none; } .dc__cta { transition: none; } .dc__cta:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dc__frame, .dc__plus, .dc__go { animation: none; transition: none; }
+    .dc__frame:hover, .dc__frame:active { transform: none; }
+    .dc__cta { transition: none; } .dc__cta:hover { transform: none; }
+  }
 </style>

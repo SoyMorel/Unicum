@@ -54,3 +54,42 @@ test.describe('Destacados', () => {
     });
   });
 });
+
+// Pedido del dueño (bitácora 45): el recuadro "Tu trabajo acá" del final reacciona al pasar el mouse, como el resto de
+// la página, y al tocarlo lleva al armador de Personalizá.
+test.describe('el lugar vacío "Tu trabajo acá"', () => {
+  test.beforeEach(async ({ page }) => { await prepare(page); });
+
+  test('es un link al armador, con un nombre que se entiende', async ({ page }) => {
+    await page.goto('/destacados');
+    const hueco = page.locator('[data-destacados-cierre]').getByRole('link', { name: /armá tu prenda/i });
+    await expect(hueco).toHaveAttribute('href', '/personalizado#armador');
+    await hueco.scrollIntoViewIfNeeded();
+    await hueco.click();
+    await expect(page).toHaveURL(/\/personalizado#armador$/);
+    await expect(page.locator('#armador')).toBeInViewport({ timeout: 6000 });
+  });
+
+  test('al pasar el mouse se enciende (borde lleno, más brillo y el + gira)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'el mouse es de compu');
+    await page.goto('/destacados');
+    const hueco = page.locator('.dc__frame');
+    await hueco.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const antes = await hueco.evaluate((el) => getComputedStyle(el).borderTopStyle);
+    expect(antes).toBe('dashed');
+    await hueco.hover();
+    await expect.poll(() => hueco.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
+    await expect.poll(() => hueco.locator('.dc__plus').evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+    await expect(hueco).toHaveCSS('cursor', 'pointer');
+  });
+
+  test('con el teclado también se llega y se ve dónde está', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'el teclado es de compu');
+    await page.goto('/destacados');
+    const hueco = page.locator('.dc__frame');
+    await hueco.focus();
+    await expect(hueco).toBeFocused();
+    expect(await hueco.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  });
+});

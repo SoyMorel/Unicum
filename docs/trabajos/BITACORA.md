@@ -1313,3 +1313,19 @@ la página de atrás todavía cargaba (corría "a ciegas" y se veía a saltos).
   tiempo y no por cantidad de muestras.
 
 `npm test` 76/76 · e2e 309 + las de la pantalla de carga, Personalizá y Trabajos repetidas aparte.
+
+## 45. "Tu trabajo acá" lleva al armador (16/12/2026)
+
+Pedido del dueño: en Destacados, en "¿Y si el próximo es el tuyo?", el recuadro del + con "Tu trabajo acá" tiene que
+tener un efecto al pasar el mouse acorde a la página y, al tocarlo, llevar al armador.
+
+- El recuadro ahora es un link a `/personalizado#armador` (para lectores de pantalla: "Tu trabajo acá: armá tu prenda
+  en Personalizá").
+- Al pasar el mouse se "enciende": el borde punteado se completa en rosa, sube un poco, brilla con los colores de la
+  marca, el + gira y se pinta de rosa, y aparece debajo el botón "Armá tu prenda" (degradé violeta-rosa, como el resto
+  del sitio). Al tocar se achica apenas. Con el teclado también se enciende y se ve el foco.
+- En celular (sin mouse) el botón "Armá tu prenda" se ve siempre, para que se entienda que se puede tocar.
+- Con "reducir movimiento", sin movimientos.
+
+Pruebas nuevas en `destacados.spec.ts` (link, efecto con el mouse, teclado). 51 pruebas de Destacados, finales,
+Analytics y textos pasan.
