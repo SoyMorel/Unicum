@@ -1375,4 +1375,4 @@ contenedor (--approach y --show) en cada cuadro, y eso recalculaba cada luz y ca
 - Pruebas nuevas en `fluidez.spec.ts` (celular): las 5 páginas bajando con el dedo ≥ 40 cuadros por segundo, y las
   luces sin variable de CSS. La prueba vieja de Nosotros ahora mira la ciudad (que se apaga al acercarse las luces).
 
-Pendiente: correr todas las pruebas juntas, Lighthouse y la revisión a ojo en celular de Nosotros.
+Revisado: `npm test` 76/76, `astro check` 0 errores, e2e 330 (87 salteadas), incluidas las de fluidez en compu y celular. A ojo en celular, Nosotros se ve igual (las luces crecen al bajar y la ciudad se apaga). Lighthouse celular: Trabajos 90, Destacados 90, Personalizá 95-96 (a veces 80: el título grande tarda en dibujarse, ya pasaba antes), Nosotros 95, Preguntas 99; accesibilidad 100 en todas.
