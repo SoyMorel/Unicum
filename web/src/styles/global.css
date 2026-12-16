@@ -54,6 +54,26 @@ h2 { font-family: var(--font-serif); font-weight: 400; }
   .page { padding: 110px var(--gutter) 64px; }
 }
 
+/* Entrada suave de las páginas sin pantalla de carga (bitácora 50): cada pieza sube un poco y aparece, en orden de
+   lectura (--i: 0, 1, 2…; las pausas se acortan, así se siente como una ola y no como una fila). Solo transform y
+   opacity (lo hace la placa de video). Arranca casi invisible (0,01) y no en 0, para no demorar lo que mide Google
+   como "contenido principal pintado". Con "reducir movimiento" no hay animación. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-entra] {
+    animation: entra 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc((0.05 + 0.09 * var(--i, 0) - 0.006 * var(--i, 0) * var(--i, 0)) * 1s);
+  }
+}
+@keyframes entra { from { opacity: 0.01; transform: translateY(16px); } }
+
+/* Cambio entre páginas: la que se va se desvanece suave sobre la nueva (en vez de un corte seco). Lo hace el propio
+   navegador (Chrome, Edge, Opera, Safari); en los que no lo tienen, el cambio es como siempre. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
 /* Entrada con scroll: solo si hay JS, así sin JS todo se ve igual. */
 .js [data-reveal] {
   opacity: 0;

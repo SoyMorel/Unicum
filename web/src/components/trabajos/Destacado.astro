@@ -16,7 +16,8 @@ const id = `dest-${d.slug}`;
 const posters = await Promise.all([main, extra].map(async (m) =>
   m?.type === 'video' ? (await getImage({ src: mediaImage(m), width: 960, format: 'webp', quality: 80 })).src : undefined));
 ---
-<article class={`ds${index % 2 ? ' ds--flip' : ''}`} data-destacado aria-labelledby={id}>
+{/* El primero entra suave junto con el título de la página (bitácora 50); los demás aparecen al bajar. */}
+<article class={`ds${index % 2 ? ' ds--flip' : ''}`} data-destacado aria-labelledby={id} data-entra={index === 0 ? '' : undefined} style={index === 0 ? '--i:4' : undefined}>
   <div class="ds__media">
     {[main, extra].filter(Boolean).map((m, i) => (
       <figure class={`ds__photo ds__photo--${i ? 'extra' : 'main'}`} data-ds-photo={i}>

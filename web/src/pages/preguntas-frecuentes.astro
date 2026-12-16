@@ -24,14 +24,14 @@ const accent = (title: string) => titleParts(title);
   <main class="page faq">
     <header class="faq__head">
       <span class="faq__mark" aria-hidden="true">?</span>
-      <p class="story__kicker">{content.intro.kicker}</p>
-      <h1 class="faq__title">
+      <p class="story__kicker" data-entra style="--i:0">{content.intro.kicker}</p>
+      <h1 class="faq__title" data-entra style="--i:1">
         {accent(content.intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
       </h1>
-      <p class="faq__lead">{content.intro.lead}</p>
+      <p class="faq__lead" data-entra style="--i:2">{content.intro.lead}</p>
     </header>
 
-    <div class="faq__body">
+    <div class="faq__body" data-entra style="--i:3">
       {import.meta.env.DEV && pendingCount > 0 && (
         <aside class="faq__draft" role="note">
           <strong>Solo lo ves vos (modo local):</strong>
@@ -40,7 +40,7 @@ const accent = (title: string) => titleParts(title);
       )}
 
       <!-- Buscador y categorías: solo con JavaScript (sin JS, la lista se ve completa igual). -->
-      <div class="faq__tools" data-reveal>
+      <div class="faq__tools">
         <label class="faq__search">
           <span class="sr-only">{content.search.label}</span>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
@@ -86,10 +86,7 @@ const accent = (title: string) => titleParts(title);
   .faq__head { position: relative; display: grid; justify-items: center; gap: 14px; text-align: center; padding: 6vh 0 9vh; }
   /* Entra sola con CSS apenas se dibuja la página (solo opacidad y movimiento): es lo primero que se ve y no
      conviene que espere al script de entrada ni que use desenfoque sobre el "?" gigante (bitácora 21). */
-  .faq__head > :not(.faq__mark) { animation: faq-in 0.8s var(--ease-out) both; }
-  .faq__head > :nth-child(3) { animation-delay: 0.08s; }
-  .faq__head > :nth-child(4) { animation-delay: 0.16s; }
-  @keyframes faq-in { from { opacity: 0; transform: translateY(24px); } }
+  /* La entrada del título, la bajada y el buscador es la general de las páginas sin pantalla de carga ([data-entra]). */
   .faq__head .story__kicker { margin-right: -0.3em; } /* descuenta el hueco del espaciado entre letras */
   .faq__mark {
     position: absolute; left: 50%; top: 50%; z-index: -1;

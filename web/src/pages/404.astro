@@ -11,12 +11,12 @@ import '../styles/glow-button.css';
   <main class="nf">
     <span class="nf__mark" aria-hidden="true">404</span>
     <div class="nf__copy">
-      <p class="story__kicker">{content.kicker}</p>
-      <h1 class="nf__title">
+      <p class="story__kicker" data-entra style="--i:0">{content.kicker}</p>
+      <h1 class="nf__title" data-entra style="--i:1">
         {titleParts(content.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
       </h1>
-      <p class="nf__text">{content.text}</p>
-      <div class="nf__actions">
+      <p class="nf__text" data-entra style="--i:2">{content.text}</p>
+      <div class="nf__actions" data-entra style="--i:3">
         <a class="glow-btn nf__btn" href={content.primary.href}><span>{content.primary.label}</span></a>
         <a class="nf__btn nf__btn--ghost" href={content.secondary.href}>{content.secondary.label}</a>
       </div>

@@ -19,10 +19,11 @@ const text = page.destacados;
   <Cielo colors={personalizado.particles.colors} />
   <main class="dst">
     <header class="dst__head">
-      <p class="story__kicker">{text.kicker}</p>
-      <h1 class="dst__title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h1>
-      {text.lead && <p class="dst__lead">{text.lead}</p>}
-      <span class="dst__hint" aria-hidden="true"></span>
+      {/* Entrada suave en orden de lectura (bitácora 50). */}
+      <p class="story__kicker" data-entra style="--i:0">{text.kicker}</p>
+      <h1 class="dst__title" data-entra style="--i:1">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h1>
+      {text.lead && <p class="dst__lead" data-entra style="--i:2">{text.lead}</p>}
+      <span class="dst__hint" aria-hidden="true" data-entra style="--i:3"></span>
     </header>
     {destacados.map((d, i) => <Destacado d={d} index={i} />)}
     <!-- Final propio: el "próximo destacado" es el de quien lee (cada página termina distinto, todas en WhatsApp). -->

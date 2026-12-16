@@ -1416,3 +1416,21 @@ tardar más en cargar".
 
 `npm test` 76/76 · e2e 334 (89 salteadas). Lighthouse celular: Trabajos 88-91, Destacados 90, Personalizá 94-97,
 Nosotros 91-93, Preguntas 95-97; accesibilidad 100.
+
+## 50. Entrada suave y fundido entre páginas (16/12/2026)
+
+El dueño: "hagamos una animación suave entre cambios de pantalla que no tengan pantalla de carga, para que aparezcan
+suavemente los textos y el contenido y no sea tan brusco".
+
+- **Fundido entre páginas:** al pasar de una página a otra, la que se va se desvanece suave sobre la nueva (0,28 s)
+  en vez de un corte seco. Lo hace el propio navegador (`@view-transition`, en `global.css`): Chrome, Edge, Opera y
+  Safari; en Firefox el cambio queda como siempre. Con "reducir movimiento", sin fundido.
+- **Entrada del contenido** en las páginas sin pantalla de carga (Destacados, Preguntas y la de error): cada pieza
+  (`data-entra`, con su orden en `--i`) sube 16 px y aparece, en orden de lectura (primero el título, después la
+  bajada y el resto), con pausas que se acortan (como una ola); todo en menos de 1 s. Solo transform y opacity.
+  Arranca casi invisible (0,01) y no en 0, para no demorar lo que mide Google como contenido principal pintado.
+  En Destacados entra también el primer trabajo; en Preguntas, el buscador y la lista (antes solo el título).
+- Las páginas con pantalla de carga no repiten la entrada.
+
+Pruebas nuevas en `entrada.spec.ts`. `npm test` 76/76 · e2e 346 (89 salteadas). Lighthouse celular: Destacados 90-93,
+Preguntas 96-98 (accesibilidad 100).
