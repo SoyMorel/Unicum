@@ -1,42 +1,112 @@
 [
   {
     "type": "image",
-    "src": "relleno/galeria-1.jpg",
-    "alt": "Remera negra lisa"
+    "src": "real/remera-marron-flores.jpg",
+    "alt": "Remera marrón con flores azules y una frase grande"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-2.jpg",
-    "alt": "Remera con un diseño colorido"
+    "src": "real/remera-bohemios.jpg",
+    "alt": "Remera azul con el escudo de Atlanta, Los Bohemios"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-3.jpg",
-    "alt": "Gorra sobre el asfalto"
+    "src": "real/conjunto-colores-1.jpg",
+    "alt": "Remera con montañas de colores y un short violeta"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-4.jpg",
-    "alt": "Chomba negra"
+    "src": "real/remera-iron-maiden.jpg",
+    "alt": "Remera negra de Iron Maiden"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-5.jpg",
-    "alt": "Estantes con tintas de colores"
+    "src": "real/remera-madre-danos-fuerza.jpg",
+    "alt": "Remera azul con un dibujo de peregrinos en la espalda"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-6.jpg",
-    "alt": "Dos almohadones sobre un banco"
+    "src": "real/buzo-manga-parches-1.jpg",
+    "alt": "Manga de buzo con un parche de Malvinas y una wiphala"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-7.jpg",
-    "alt": "Público frente al escenario"
+    "src": "real/remera-honda.jpg",
+    "alt": "Un cliente mostrando su remera de Honda"
   },
   {
     "type": "image",
-    "src": "relleno/galeria-8.jpg",
-    "alt": "Remera negra con logo azul"
+    "src": "real/remera-lujan.jpg",
+    "alt": "Remera gris con la Virgen de Luján en la espalda"
+  },
+  {
+    "type": "image",
+    "src": "real/remeras-de-tal-palo.jpg",
+    "alt": "Dos remeras negras: un logo chico adelante y \"De tal palo, tal astilla\" atrás"
+  },
+  {
+    "type": "image",
+    "src": "real/bandera-scout-escudos-1.jpg",
+    "alt": "Escudos estampados en la bandera scout"
+  },
+  {
+    "type": "image",
+    "src": "real/short-espiritu-santo.jpg",
+    "alt": "Short azul con un logo chico estampado"
+  },
+  {
+    "type": "image",
+    "src": "real/remera-comu.jpg",
+    "alt": "Remera negra con el logo de COMU"
+  },
+  {
+    "type": "image",
+    "src": "real/buzo-manga-panuelo.jpg",
+    "alt": "Manga de buzo con un pañuelo blanco estampado"
+  },
+  {
+    "type": "image",
+    "src": "real/bandera-scout-detalle-1.jpg",
+    "alt": "Escudos de la bandera scout de cerca"
+  },
+  {
+    "type": "image",
+    "src": "real/conjunto-montanas-3.jpg",
+    "alt": "Remeras grises con montañas azules"
+  },
+  {
+    "type": "image",
+    "src": "real/remera-negra-pecho.jpg",
+    "alt": "Remera negra con un dibujo chico en el pecho"
+  },
+  {
+    "type": "image",
+    "src": "real/bandera-scout-escudos-2.jpg",
+    "alt": "Escudo con un lobo estampado en la bandera scout"
+  },
+  {
+    "type": "image",
+    "src": "real/short-espiritu-santo-detalle.jpg",
+    "alt": "Logo de una llama estampado en un short azul, de cerca"
+  },
+  {
+    "type": "image",
+    "src": "real/conjunto-colores-2.jpg",
+    "alt": "Remera con montañas de colores y un short violeta, de frente"
+  },
+  {
+    "type": "image",
+    "src": "real/bandera-scout-detalle-2.jpg",
+    "alt": "Letras rojas de la bandera scout de cerca"
+  },
+  {
+    "type": "image",
+    "src": "real/buzo-manga-parches-2.jpg",
+    "alt": "Parches estampados en la manga de un buzo"
+  },
+  {
+    "type": "image",
+    "src": "real/remera-cuello-unicum.jpg",
+    "alt": "El logo de UNICUM estampado adentro del cuello de una remera"
   }
 ]

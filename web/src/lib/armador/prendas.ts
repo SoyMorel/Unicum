@@ -1,6 +1,7 @@
 // Dibujo de cada prenda del armador, de frente y de espalda, y dónde va cada zona de estampa (bitácora 38).
 // Todo en el mismo cuadro de 200 x 220. Es el dibujo de muestra hasta que lleguen las fotos de las prendas: cuando
-// haya foto (ver fotos.ts) se usa la foto, y las zonas se acomodan acá mismo a la foto.
+// haya foto (ver fotos.ts) se usa la foto, y las zonas se acomodan acá mismo a la foto. Bitácora 52: las zonas de
+// frente de todas y de espalda de remera, chomba, musculosa y buzo ya están medidas sobre las fotos del dueño.
 export { zonasDe } from '../custom';
 
 export type Vista = 'front' | 'back';
@@ -26,7 +27,7 @@ export const PRENDAS: Record<string, Prenda> = {
   remera: {
     cuerpo: { front: REMERA, back: REMERA },
     detalles: { front: ['M86 12 Q100 30 114 12'], back: ['M86 12 Q100 20 114 12'] },
-    zonas: { front: { frente: [70, 90, 60, 58], pecho: [118, 52, 18, 18] }, back: { espalda: [64, 64, 72, 88] } },
+    zonas: { front: { frente: [70, 86, 60, 58], pecho: [114, 66, 16, 16] }, back: { espalda: [66, 66, 62, 76] } },
   },
   chomba: {
     cuerpo: { front: REMERA, back: REMERA },
@@ -34,17 +35,17 @@ export const PRENDAS: Record<string, Prenda> = {
       front: ['M86 12 L92 30 L100 20 L108 30 L114 12', 'M100 20 L100 50', 'M98 32 h4', 'M98 42 h4'],
       back: ['M86 12 Q100 22 114 12'],
     },
-    zonas: { front: { frente: [70, 96, 60, 54], pecho: [116, 54, 18, 18] }, back: { espalda: [64, 64, 72, 88] } },
+    zonas: { front: { frente: [67, 86, 56, 56], pecho: [118, 62, 16, 16] }, back: { espalda: [66, 62, 68, 80] } },
   },
   musculosa: {
     cuerpo: { front: MUSCULOSA, back: MUSCULOSA },
     detalles: { front: [], back: ['M74 12 Q100 30 126 12'] },
-    zonas: { front: { frente: [70, 94, 60, 60], pecho: [112, 64, 18, 18] }, back: { espalda: [66, 64, 68, 90] } },
+    zonas: { front: { frente: [72, 86, 56, 58], pecho: [112, 66, 16, 16] }, back: { espalda: [72, 62, 56, 72] } },
   },
   buzo: {
     cuerpo: { front: BUZO, back: BUZO },
     detalles: { front: ['M88 32 Q100 50 112 32', 'M56 184 L144 184'], back: ['M88 32 Q100 40 112 32', 'M56 184 L144 184'] },
-    zonas: { front: { frente: [72, 94, 56, 56], pecho: [114, 58, 18, 18] }, back: { espalda: [66, 64, 68, 86] } },
+    zonas: { front: { frente: [74, 92, 52, 44], pecho: [128, 84, 14, 14] }, back: { espalda: [68, 76, 64, 76] } },
   },
   campera: {
     cuerpo: { front: CAMPERA, back: CAMPERA },
@@ -57,12 +58,12 @@ export const PRENDAS: Record<string, Prenda> = {
   short: {
     cuerpo: { front: SHORT, back: SHORT },
     detalles: { front: ['M40 54 L160 54', 'M96 54 L92 70', 'M104 54 L108 70'], back: ['M40 54 L160 54'] },
-    zonas: { front: { frente: [48, 80, 34, 34] }, back: { espalda: [118, 80, 34, 34] } },
+    zonas: { front: { frente: [40, 68, 32, 32] }, back: { espalda: [118, 80, 34, 34] } },
   },
   pantalon: {
     cuerpo: { front: PANTALON, back: PANTALON },
     detalles: { front: ['M50 24 L150 24', 'M96 24 L92 40', 'M104 24 L108 40'], back: ['M50 24 L150 24'] },
-    zonas: { front: { frente: [56, 60, 28, 28] }, back: { espalda: [116, 60, 28, 28] } },
+    zonas: { front: { frente: [58, 44, 26, 26] }, back: { espalda: [116, 60, 28, 28] } },
   },
   gorra: {
     cuerpo: { front: GORRA_FRENTE, back: GORRA_ATRAS },

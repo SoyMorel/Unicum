@@ -1,0 +1,19 @@
+{
+  "slug": "campera-suteba",
+  "nombre": "Camperas para docentes",
+  "cliente": "Un gremio docente",
+  "queHicimos": "Camperas con el logo adelante, parches en la manga y un dibujo grande atrás.",
+  "media": [
+    {
+      "type": "image",
+      "src": "real/campera-suteba-1.jpg",
+      "alt": "Campera negra con el logo de Suteba Lanús y una wiphala en la manga"
+    },
+    {
+      "type": "image",
+      "src": "real/campera-suteba-detalle.jpg",
+      "alt": "Campera negra de cerca, con el logo y los parches"
+    }
+  ],
+  "orden": 5
+}

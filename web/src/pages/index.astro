@@ -16,10 +16,11 @@ import personalizado from '../data/pages/personalizado.json';
 import '../styles/story.css';
 
 const { site } = getCatalog();
-const { page, rubros, destacados, galeria } = getTrabajos();
+const { page, rubros, galeria } = getTrabajos();
 const fotos = galeria.filter((m) => m.type === 'image');
-// La galería muestra las fotos de los trabajos destacados y todo lo demás.
-const fotosGaleria = [...destacados.flatMap((d) => d.media), ...fotos].filter((m) => m.type === 'image');
+// Cada foto se ve una sola vez en la página: las 8 primeras en la apertura y el resto en la galería. Las de los
+// destacados tienen su propia página (/destacados) y las de los rubros, su sección.
+const fotosGaleria = fotos.slice(8);
 // La marca y el sitio, para Google y las IA.
 const jsonLd = [
   organizationJsonLd(site, absoluteUrl(site.url, '/og.png')),

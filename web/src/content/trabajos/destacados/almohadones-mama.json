@@ -1,0 +1,14 @@
+{
+  "slug": "almohadones-mama",
+  "nombre": "Almohadones para mamá",
+  "cliente": "Para regalar",
+  "queHicimos": "Almohadones con frases y dibujos para mamá. Un regalo que se usa todos los días.",
+  "media": [
+    {
+      "type": "image",
+      "src": "real/almohadones-mama-1.jpg",
+      "alt": "Tres almohadones estampados para mamá en un sillón"
+    }
+  ],
+  "orden": 1
+}

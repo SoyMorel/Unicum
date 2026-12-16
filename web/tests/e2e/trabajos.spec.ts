@@ -4,12 +4,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 // Página Trabajos (/), según docs/trabajos/DIRECCION.md: Apertura, Qué hacemos, Galería y Cierre.
 // Los datos se leen de los mismos archivos que usa la página (Playwright no importa JSON como Astro).
-type Media = { type: 'image' | 'video'; alt: string };
+type Media = { type: 'image' | 'video'; alt: string; src: string; poster?: string };
 const json = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const carpeta = <T extends { orden: number }>(dir: string): T[] =>
   readdirSync(new URL(dir, import.meta.url)).filter((f) => f.endsWith('.json'))
     .map((f) => json<T>(`${dir}${f}`)).sort((a, b) => a.orden - b.orden);
-const rubros = carpeta<{ nombre: string; mensaje?: string; orden: number; media?: unknown }>('../../src/content/trabajos/rubros/');
+const rubros = carpeta<{ nombre: string; mensaje?: string; orden: number; media?: Media }>('../../src/content/trabajos/rubros/');
 const destacados = carpeta<{ media: Media[]; orden: number }>('../../src/content/trabajos/destacados/');
 const galeria = json<Media[]>('../../src/content/trabajos/galeria.json');
 const hola = json<{ whatsappGreeting: string }>('../../src/data/site.json').whatsappGreeting;
@@ -52,11 +52,19 @@ test.describe('Trabajos', () => {
     for (const l of links) expect(l.rel).toBe('noopener noreferrer');
   });
 
-  test('la galería tiene todas las fotos con su texto alternativo', async ({ page }) => {
+  test('la apertura y la galería muestran todas las fotos de galeria.json con su texto alternativo', async ({ page }) => {
     await page.goto('/');
-    const alts = await page.locator('[data-galeria] img').evaluateAll((imgs) => imgs.map((i) => i.getAttribute('alt')));
-    const esperadas = [...destacados.flatMap((d) => d.media), ...galeria].filter((m) => m.type === 'image').map((m) => m.alt);
-    expect(alts.sort()).toEqual(esperadas.sort());
+    const alts = (sel: string) => page.locator(`${sel} img`).evaluateAll((imgs) => imgs.map((i) => i.getAttribute('alt')));
+    const fotos = galeria.filter((m) => m.type === 'image').map((m) => m.alt);
+    expect(await alts('[data-apertura]')).toEqual(fotos.slice(0, 8));
+    expect((await alts('[data-galeria]')).sort()).toEqual(fotos.slice(8).sort());
+  });
+
+  test('ninguna foto se repite: cada una está en un solo lugar (apertura, rubros, galería o destacados)', () => {
+    const fotos = [
+      ...galeria, ...rubros.flatMap((r) => (r.media ? [r.media] : [])), ...destacados.flatMap((d) => d.media),
+    ].map((m) => (m.type === 'image' ? m.src : m.poster ?? m.src));
+    expect(fotos.filter((f, i) => fotos.indexOf(f) !== i)).toEqual([]);
   });
 
   test('sin scroll hacia el costado', async ({ page }) => {

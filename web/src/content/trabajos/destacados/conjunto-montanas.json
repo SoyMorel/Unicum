@@ -1,0 +1,18 @@
+{
+  "slug": "conjunto-montanas",
+  "nombre": "Conjunto Montañas",
+  "queHicimos": "Remera y short haciendo juego, con montañas nevadas grandes.",
+  "media": [
+    {
+      "type": "image",
+      "src": "real/conjunto-montanas-1.jpg",
+      "alt": "Conjuntos grises con montañas azules estampadas"
+    },
+    {
+      "type": "image",
+      "src": "real/conjunto-montanas-2.jpg",
+      "alt": "Remera gris con la palabra Montañas y su short"
+    }
+  ],
+  "orden": 4
+}

@@ -1,14 +1,12 @@
 # Fotos de las prendas del armador
 
-Poné acá la foto de cada prenda, con fondo transparente (PNG), una por color y por lado:
+Una foto por prenda, color y lado, con fondo transparente, en 800 x 880 (`.webp` o `.png`):
 
-    {prenda}-{color}-{frente|espalda}.png
+    {prenda}-{color}-{frente|espalda}.webp
 
-Prendas: remera, chomba, musculosa, buzo, campera, short, pantalon, gorra.
-Colores: negro, blanco (blanco solo remera, chomba y musculosa).
+Prendas: remera, chomba, musculosa, buzo, campera, short, pantalon, gorra. Colores: negro, blanco (blanco solo remera,
+chomba y musculosa). Si falta una foto, el armador usa el dibujo de muestra.
 
-Ejemplos: `remera-negro-frente.png`, `remera-blanco-espalda.png`, `gorra-negro-frente.png`.
-
-La foto tiene que ocupar el mismo cuadro que el dibujo de muestra (200 x 220, o el doble, 400 x 440, o más con la
-misma forma). Las zonas de estampa se acomodan en `src/lib/armador/prendas.ts`. Si falta una foto, el armador usa el
-dibujo de muestra.
+Bitácora 52: las fotos negras son las del dueño (achicadas de 1600 x 1760). Las blancas se hicieron aclarando las
+negras (la percha queda igual). Faltan: campera (frente y espalda), short y pantalón de espalda. Las zonas de estampa
+se acomodan a cada foto en `src/lib/armador/prendas.ts`.

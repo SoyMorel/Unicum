@@ -2,5 +2,10 @@
   "slug": "buzos",
   "nombre": "Buzos",
   "texto": "Abrigados y con tu dibujo: para el equipo, para un evento o para usar todo el invierno.",
-  "orden": 2
+  "orden": 2,
+  "media": {
+    "type": "image",
+    "src": "real/buzo-escuela-publica.jpg",
+    "alt": "Buzo negro con el dibujo de la escuela pública en la espalda"
+  }
 }

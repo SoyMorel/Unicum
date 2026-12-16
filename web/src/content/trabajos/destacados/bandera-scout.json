@@ -1,0 +1,19 @@
+{
+  "slug": "bandera-scout",
+  "nombre": "La bandera del grupo scout",
+  "cliente": "Un grupo scout",
+  "queHicimos": "Una bandera con la Virgen, el nombre del grupo y todos sus escudos, con mucho color.",
+  "media": [
+    {
+      "type": "image",
+      "src": "real/bandera-scout-1.jpg",
+      "alt": "Dos personas sosteniendo la bandera del grupo scout"
+    },
+    {
+      "type": "image",
+      "src": "real/bandera-scout-virgen.jpg",
+      "alt": "La Virgen de Guadalupe estampada en la bandera, de cerca"
+    }
+  ],
+  "orden": 3
+}

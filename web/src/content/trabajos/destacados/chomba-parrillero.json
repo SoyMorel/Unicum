@@ -1,0 +1,14 @@
+{
+  "slug": "chomba-parrillero",
+  "nombre": "La chomba del parrillero",
+  "cliente": "Con nombre propio",
+  "queHicimos": "Una chomba con el nombre y un título bien merecido: \"el mejor de zona sur\".",
+  "media": [
+    {
+      "type": "image",
+      "src": "real/chomba-parrillero.jpg",
+      "alt": "Chomba negra con la frase Parrillero Jorgito, el mejor de zona sur"
+    }
+  ],
+  "orden": 2
+}

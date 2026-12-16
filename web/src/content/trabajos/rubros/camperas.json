@@ -2,5 +2,10 @@
   "slug": "camperas",
   "nombre": "Camperas",
   "texto": "Con cierre o tipo canguro, con capucha. Tu diseño adelante, atrás o en los dos lados.",
-  "orden": 3
+  "orden": 3,
+  "media": {
+    "type": "image",
+    "src": "real/campera-suteba-2.jpg",
+    "alt": "Campera negra con cierre y el logo de Suteba Lanús en el pecho"
+  }
 }

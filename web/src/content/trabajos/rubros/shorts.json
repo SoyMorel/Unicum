@@ -2,5 +2,10 @@
   "slug": "shorts",
   "nombre": "Shorts",
   "texto": "De algodón, cómodos y con tu diseño. Para entrenar, para la casa o para el equipo.",
-  "orden": 6
+  "orden": 6,
+  "media": {
+    "type": "image",
+    "src": "real/shorts-comu.jpg",
+    "alt": "Dos shorts negros con el logo de COMU en amarillo"
+  }
 }

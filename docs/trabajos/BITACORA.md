@@ -1455,3 +1455,24 @@ El dueño: "solamente una estampa adelante" (gorras) y "mientras preparo todo vo
 
 `npm test` 77/77 · e2e 347 (89 salteadas). Lighthouse celular Trabajos: antes 76-93 (a veces el título "tardaba"
 5 s), ahora 86-99 (título siempre 0,8 s). Destacados 90-95.
+
+## 52. Las fotos reales de UNICUM (16/12/2026)
+
+El dueño subió la carpeta `Fotos` (38 fotos de trabajos, 5 elegidas para Destacados, 1 video y 13 fotos de prendas
+para el armador): "usalas todas y decime cuántas se repiten y cuántas faltan para que no se repitan".
+
+- **Trabajos:** las 38 fotos están en `src/assets/trabajos/real/` (achicadas a 1800 px, giradas según el celular; a la
+  captura de Instagram se le cortó el "4/4" y el parlante). Cada foto aparece **una sola vez** en todo el sitio:
+  8 en la apertura, 8 en los rubros, 14 en la galería y 8 en Destacados. Antes la galería repetía las de la apertura
+  y las de Destacados; ahora muestra solo las demás. Prueba nueva: "ninguna foto se repite".
+- **Destacados:** los 5 que eligió el dueño (almohadones para mamá, la chomba del parrillero, la bandera scout, el
+  conjunto Montañas y las camperas para docentes), con textos cortos para revisar. Se borraron los 3 de relleno.
+- **Rubros sin foto propia** (muestran su nombre): musculosas, pantalones, gorras, toallas y sábanas. La foto de
+  relleno de gorras se sacó: todas las de relleno (Unsplash) se borraron.
+- **Armador:** fotos reales de remera, chomba, musculosa y buzo (frente y espalda), short, pantalón y gorra (frente);
+  las blancas salen de las negras aclaradas. Zonas de estampa medidas sobre cada foto. Siguen con dibujo: campera,
+  short y pantalón de espalda. Las fotos de almohadón y bandera no se usaron: el armador es solo de ropa (decisión
+  anterior del dueño); queda la pregunta.
+- **El video** (una chica hablando y chicos pegando stickers) no se puso: se ven caras de chicos y tiene voz.
+
+`npm test` 77/77 · e2e 349 (89 salteadas). Lighthouse celular: Trabajos 90-98, Destacados 92-98, Personalizá 90-99.

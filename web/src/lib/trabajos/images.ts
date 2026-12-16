@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import type { Media } from './schema';
 
 // Las fotos de Trabajos viven en src/assets/trabajos/ y los datos las nombran por su ruta ahí adentro
-// ("relleno/remeras.jpg"). Esto las convierte en imágenes que Astro optimiza.
+// ("real/remera-bohemios.jpg"). Esto las convierte en imágenes que Astro optimiza.
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/trabajos/**/*.{jpg,jpeg,png,webp}', { eager: true });
 
 export function trabajoImage(src: string): ImageMetadata {

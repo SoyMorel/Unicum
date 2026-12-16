@@ -4,8 +4,8 @@
   "texto": "Tu diseño, tu banda, tu evento. De algodón suave, con tu dibujo bien a la vista.",
   "media": {
     "type": "image",
-    "src": "relleno/remeras.jpg",
-    "alt": "Remeras negras colgadas, listas para estampar"
+    "src": "real/remera-kit-peregrino.jpg",
+    "alt": "Remera azul con el dibujo del kit del peregrino en la espalda"
   },
   "orden": 1
 }
