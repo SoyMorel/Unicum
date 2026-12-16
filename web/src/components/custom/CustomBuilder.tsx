@@ -174,16 +174,21 @@ export default function CustomBuilder({ options }: Props) {
   let paso = 0;
   const num = () => `${++paso}.`;
   const talleUnico = sizes.length === 1;
+  // Short, pantalón, gorra y almohadón no tienen espalda (bitácora 53): sin botón "Espalda" y siempre de frente.
+  const tieneEspalda = Object.keys(PRENDAS[garment.id]?.zonas.back ?? {}).length > 0;
+  const vista: Vista = tieneEspalda ? view : 'front';
   const mostrarAviso = dibujo ? (dibujo.resultado.quitado ? (sinFondo ? AVISO.quitado : '') : AVISO[dibujo.resultado.motivo]) : '';
 
   return (
     <div className="builder" data-builder>
       <div className="builder__preview">
-        <Lienzo prenda={garment.id} prendaLabel={garment.label} color={colorOption} vista={view} zonas={zones} zoneLabels={zoneLabels} dibujo={dibujoUrl} />
-        <div className="builder__views" role="group" aria-label="Ver la prenda">
-          <button type="button" aria-pressed={view === 'front'} onClick={() => setView('front')}>Frente</button>
-          <button type="button" aria-pressed={view === 'back'} onClick={() => setView('back')}>Espalda</button>
-        </div>
+        <Lienzo prenda={garment.id} prendaLabel={garment.label} color={colorOption} vista={vista} zonas={zones} zoneLabels={zoneLabels} dibujo={dibujoUrl} />
+        {tieneEspalda && (
+          <div className="builder__views" role="group" aria-label="Ver la prenda">
+            <button type="button" aria-pressed={vista === 'front'} onClick={() => setView('front')}>Frente</button>
+            <button type="button" aria-pressed={vista === 'back'} onClick={() => setView('back')}>Espalda</button>
+          </div>
+        )}
 
         <div className="armador__dibujo">
           {!dibujo ? (

@@ -105,7 +105,7 @@ test('al cambiar de prenda, color y talle pasan a uno válido', async ({ page })
 
 // Bitácora 38: el armador nuevo. La persona sube su dibujo, lo ve puesto en la prenda (con el fondo sacado si es liso),
 // y al mandarlo se guarda la foto de la prenda y se abre WhatsApp. Todo pasa en su navegador: no se sube a ningún lado.
-const PRENDAS = ['Remera', 'Chomba', 'Musculosa', 'Buzo', 'Campera', 'Short', 'Pantalón', 'Gorra'];
+const PRENDAS = ['Remera', 'Chomba', 'Musculosa', 'Buzo', 'Campera', 'Short', 'Pantalón', 'Gorra', 'Almohadón'];
 
 // Un logo negro sobre fondo blanco, hecho en el navegador (PNG).
 async function logo(page: Page) {
@@ -122,11 +122,16 @@ async function logo(page: Page) {
 const subir = (b: import('@playwright/test').Locator) => b.locator('input[type="file"]');
 
 test.describe('armador con tu dibujo', () => {
-  test('ofrece las 8 prendas; negro en todas y blanco solo en remera, chomba y musculosa', async ({ page }) => {
+  test('ofrece las 9 prendas; negro en la ropa, blanco en remera, chomba y musculosa, y el almohadón solo blanco', async ({ page }) => {
     const b = await openBuilder(page);
     await expect(b.locator('input[name="custom-garment"]')).toHaveCount(PRENDAS.length);
     for (const p of PRENDAS) {
       await option(b, p).click();
+      if (p === 'Almohadón') {
+        await expect(b.getByRole('radio', { name: 'Blanco' })).toBeChecked();
+        await expect(b.getByRole('radio', { name: 'Negro' })).toHaveCount(0);
+        continue;
+      }
       await expect(b.getByRole('radio', { name: 'Negro' })).toBeVisible();
       await expect(b.getByRole('radio', { name: 'Blanco' })).toHaveCount(['Remera', 'Chomba', 'Musculosa'].includes(p) ? 1 : 0);
     }
@@ -140,6 +145,26 @@ test.describe('armador con tu dibujo', () => {
     await expect(b.getByText('4. Talle')).toHaveCount(0);
     await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
     expect(await sentMessage(page)).toContain('• Gorra, color negro, estampa: frente');
+  });
+
+  test('short, pantalón, gorra y almohadón no tienen espalda (bitácora 53)', async ({ page }) => {
+    const b = await openBuilder(page);
+    await b.getByRole('button', { name: 'Espalda' }).click();
+    for (const p of ['Short', 'Pantalón', 'Gorra', 'Almohadón']) {
+      await option(b, p).click();
+      await expect(b.getByRole('button', { name: 'Espalda' }), p).toHaveCount(0);
+      await expect(option(b, 'Espalda'), p).toHaveCount(0);
+    }
+    await option(b, 'Remera').click();
+    await expect(b.getByRole('button', { name: 'Espalda' })).toHaveCount(1);
+  });
+
+  test('el almohadón: blanco, sin talle, estampa adelante', async ({ page }) => {
+    const b = await openBuilder(page);
+    await option(b, 'Almohadón').click();
+    await expect(b.getByText('4. Talle')).toHaveCount(0);
+    await b.getByRole('button', { name: 'Quiero mi diseño' }).click();
+    expect(await sentMessage(page)).toContain('• Almohadón, color blanco, estampa: frente');
   });
 
   test('subís tu dibujo, lo ves puesto en la prenda y se le saca el fondo', async ({ page }) => {

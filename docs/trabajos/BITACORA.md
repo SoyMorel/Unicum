@@ -1476,3 +1476,19 @@ para el armador): "usalas todas y decime cuántas se repiten y cuántas faltan p
 - **El video** (una chica hablando y chicos pegando stickers) no se puso: se ven caras de chicos y tiene voz.
 
 `npm test` 77/77 · e2e 349 (89 salteadas). Lighthouse celular: Trabajos 90-98, Destacados 92-98, Personalizá 90-99.
+
+## 53. Armador: almohadones sí, banderas no; short y pantalón sin espalda (16/12/2026)
+
+El dueño: "la foto del short de espalda y el pantalón de espalda no van. La campera de frente y de espalda te la
+voy a mandar después. Sumá solamente los almohadones para el armador" (las banderas pueden necesitar muchas estampas).
+
+- **Short y pantalón:** una sola estampa, adelante. Ya no se ofrece "Espalda" para elegir.
+- **Sin botón "Espalda"** cuando la prenda no tiene espalda (short, pantalón, gorra y almohadón): antes la gorra
+  mostraba un dibujo de atrás sin nada para hacer.
+- **Almohadón en el armador:** blanco, medida única (no se elige talle), estampa adelante, con la foto del dueño.
+  El mensaje de WhatsApp dice "Almohadón, color blanco, estampa: frente".
+- **Campera:** sigue con el dibujo hasta que lleguen sus fotos.
+- La prueba "la foto nace de a poco" (celular) pedía ≥ 0,6 s y con las fotos reales medía 0,57 s a veces: ahora
+  ≥ 0,5 s (de golpe serían 0,025 s).
+
+`npm test` 78/78 · e2e 352 (89 salteadas).

@@ -57,8 +57,7 @@
       ],
       "customizable": true,
       "zones": [
-        "frente",
-        "espalda"
+        "frente"
       ]
     },
     {
@@ -70,8 +69,7 @@
       ],
       "customizable": true,
       "zones": [
-        "frente",
-        "espalda"
+        "frente"
       ]
     },
     {
@@ -80,6 +78,18 @@
       "plural": "Gorras",
       "defaultColors": [
         "negro"
+      ],
+      "customizable": true,
+      "zones": [
+        "frente"
+      ]
+    },
+    {
+      "id": "almohadon",
+      "label": "Almohadón",
+      "plural": "Almohadones",
+      "defaultColors": [
+        "blanco"
       ],
       "customizable": true,
       "zones": [
@@ -193,6 +203,13 @@
       {
         "id": "unica",
         "label": "Talle único",
+        "sizes": "unico"
+      }
+    ],
+    "almohadon": [
+      {
+        "id": "unica",
+        "label": "Medida única",
         "sizes": "unico"
       }
     ]

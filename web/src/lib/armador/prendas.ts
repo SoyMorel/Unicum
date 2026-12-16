@@ -21,6 +21,7 @@ const CAMPERA = 'M64 32 Q70 6 100 4 Q130 6 136 32 L176 58 L194 178 L170 184 L152
 const SHORT = 'M40 40 L160 40 L170 150 L110 158 L100 98 L90 158 L30 150 Z';
 const PANTALON = 'M50 10 L150 10 L162 206 L114 210 L100 72 L86 210 L38 206 Z';
 const GORRA_FRENTE = 'M40 128 Q38 50 100 44 Q162 50 160 128 Z M28 130 Q100 112 172 130 Q176 150 100 152 Q24 150 28 130 Z';
+const ALMOHADON = 'M30 40 Q100 30 170 40 Q178 110 170 180 Q100 190 30 180 Q22 110 30 40 Z';
 const GORRA_ATRAS = 'M40 132 Q38 52 100 46 Q162 52 160 132 Z';
 
 export const PRENDAS: Record<string, Prenda> = {
@@ -58,18 +59,25 @@ export const PRENDAS: Record<string, Prenda> = {
   short: {
     cuerpo: { front: SHORT, back: SHORT },
     detalles: { front: ['M40 54 L160 54', 'M96 54 L92 70', 'M104 54 L108 70'], back: ['M40 54 L160 54'] },
-    zonas: { front: { frente: [40, 68, 32, 32] }, back: { espalda: [118, 80, 34, 34] } },
+    // Una sola estampa, adelante (bitácora 53: el dueño no quiere espalda en short ni pantalón).
+    zonas: { front: { frente: [40, 68, 32, 32] }, back: {} },
   },
   pantalon: {
     cuerpo: { front: PANTALON, back: PANTALON },
     detalles: { front: ['M50 24 L150 24', 'M96 24 L92 40', 'M104 24 L108 40'], back: ['M50 24 L150 24'] },
-    zonas: { front: { frente: [58, 44, 26, 26] }, back: { espalda: [116, 60, 28, 28] } },
+    zonas: { front: { frente: [58, 44, 26, 26] }, back: {} },
   },
   gorra: {
     cuerpo: { front: GORRA_FRENTE, back: GORRA_ATRAS },
     detalles: { front: ['M100 44 L100 126'], back: ['M100 46 L100 104', 'M80 132 Q100 106 120 132'] },
     // Una sola estampa, adelante (bitácora 51: pedido del dueño).
     zonas: { front: { frente: [70, 60, 60, 44] }, back: {} },
+  },
+  almohadon: {
+    cuerpo: { front: ALMOHADON, back: ALMOHADON },
+    detalles: { front: [], back: [] },
+    // Una sola estampa, adelante (bitácora 53: el dueño sumó los almohadones al armador; las banderas no).
+    zonas: { front: { frente: [64, 66, 82, 74] }, back: {} },
   },
 };
 

@@ -316,8 +316,9 @@ test.describe('Trabajos', () => {
       }, destino);
       const empieza = muestras.find(([, o]) => o > 0.05)![0];
       const termina = muestras.find(([, o]) => o > 0.95)![0];
-      // Ni de golpe ni después: tarda en aparecer (≥ 0,6 s) y pasa por muchos puntos intermedios.
-      expect(termina - empieza).toBeGreaterThanOrEqual(600);
+      // Ni de golpe ni después: tarda en aparecer (≥ 0,5 s; de golpe serían ~25 ms) y pasa por muchos puntos intermedios.
+      // Con las fotos reales (bitácora 52) y la compu cargada se midió 572 ms: el límite de 0,6 s fallaba sin motivo.
+      expect(termina - empieza).toBeGreaterThanOrEqual(500);
       // (Por tiempo y no por cantidad de muestras: con la compu cargada se toman menos muestras y fallaba sin motivo.)
       const medio = muestras.filter(([, o]) => o > 0.1 && o < 0.9);
       expect(medio.length).toBeGreaterThan(3);
