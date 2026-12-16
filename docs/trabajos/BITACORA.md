@@ -1400,3 +1400,19 @@ hubiera pantalla de carga. `npm test` 76/76 · e2e 334 (89 salteadas).
 Lighthouse celular con la pantalla de carga: Personalizá 96-97, Nosotros 91-94, Preguntas 97, Destacados 90 (sin
 cambios), accesibilidad 100. Trabajos 86-94: igual que antes de este cambio (el título grande se pinta a los 3,3 s por el
 arranque de las animaciones de la página, con o sin pantalla de carga). Pendiente: mejorar ese arranque de Trabajos.
+
+## 49. La pantalla de carga en cada carga (16/12/2026)
+
+El dueño: "debe existir cada vez que se vuelve a recargar la página también, y en las que vos consideres que pueden
+tardar más en cargar".
+
+- **Aparece en cada carga:** al abrir, al recargar y al llegar desde otra página. La primera vez de la visita, la
+  versión completa (en compu con manchas y destello); desde la segunda, la versión corta (la U, el infinito y la
+  rasqueta con UNICUM, ~1,6 s), también en compu, para que no canse al cambiar de página. En celular, siempre la corta.
+- **Páginas:** Trabajos, Personalizá y Nosotros (las que más tardan: fotos, partículas y animaciones). Preguntas (la
+  más rápida) y la página de error no la tienen. En Destacados se probó: bajaba la velocidad en celular de 90 a 86 (su
+  primera foto se mostraba más tarde), así que se dejó sin.
+- Las pruebas automáticas la saltean con su propia marca (`unicum:sin-carga`, solo para ellas); `?carga` la fuerza.
+
+`npm test` 76/76 · e2e 334 (89 salteadas). Lighthouse celular: Trabajos 88-91, Destacados 90, Personalizá 94-97,
+Nosotros 91-93, Preguntas 95-97; accesibilidad 100.

@@ -9,7 +9,7 @@ export async function prepare(page: Page, opts: { cookies?: 'sin-contestar' } = 
     await page.addInitScript(() => { try { if (!localStorage.getItem('unicum:cookies')) localStorage.setItem('unicum:cookies', 'no'); } catch { /* */ } });
   }
   await page.addInitScript(() => {
-    try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* */ }
+    try { sessionStorage.setItem('unicum:sin-carga', '1'); } catch { /* */ }
     // Sin modo liviano automático: con la compu cargada por las pruebas en paralelo, se activaba sin motivo.
     try { sessionStorage.setItem('unicum:liviano', 'no'); } catch { /* */ }
     const w = window as unknown as { __opened: string[] };

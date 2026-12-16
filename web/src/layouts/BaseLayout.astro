@@ -21,8 +21,10 @@ import { absoluteUrl } from '../lib/seo';
 
 // image: la foto para cuando se comparte el link (por defecto, el logo sobre el degradé de la marca).
 // jsonLd: datos estructurados de la página para Google y las IA.
-// preloader: la pantalla de carga con el logo (en compu y en celular, cada uno con su versión; Destacados no la usa).
-interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[]; preloader?: boolean | 'compu' }
+// preloader: la pantalla de carga con el logo (compu y celular, cada uno con su versión). Bitácora 49: va en las páginas
+// que más tardan (Trabajos, Personalizá, Nosotros). Preguntas y la de error son livianas; en Destacados se probó y bajaba
+// la velocidad en celular de 90 a 86 (su primera foto se mostraba más tarde), así que no la usa.
+interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[]; preloader?: boolean }
 const {
   title,
   description = 'UNICUM: prendas y objetos estampados a medida para personas y empresas. Diseño, exclusividad e identidad. Hecho en Argentina.',
@@ -88,11 +90,17 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       // ?carga en la dirección: la pantalla de carga se vuelve a ver aunque ya se haya visto (bitácora 44).
       // Modo liviano (bitácora 46): si en esta visita la compu resultó lenta, la página arranca ya aliviana.
       try { if (sessionStorage.getItem('unicum:liviano') === 'si') document.documentElement.classList.add('modo-liviano'); } catch (e) {}
-      try { if (sessionStorage.getItem('unicum:seen') && !/[?&]carga\b/.test(location.search)) document.documentElement.classList.add('seen'); } catch (e) {}
+      // Bitácora 49: la pantalla de carga aparece en cada carga (también al recargar o al llegar desde otra página): la
+      // primera vez de la visita la completa y después la corta ("pl-corta"). "unicum:sin-carga" la saltea: solo lo
+      // usan las pruebas automáticas (salvo con ?carga en la dirección).
+      try {
+        var conCarga = /[?&]carga\b/.test(location.search);
+        if (sessionStorage.getItem('unicum:sin-carga') && !conCarga) document.documentElement.classList.add('seen');
+        else if (sessionStorage.getItem('unicum:seen') && !conCarga) document.documentElement.classList.add('pl-corta');
+      } catch (e) {}
     </script>
   </head>
   <body>
-    {/* 'compu' quedó como antes en las páginas, pero desde la bitácora 48 el celular también tiene su versión simple. */}
     {preloader && <Preloader />}
     <Background />
     <Nav />

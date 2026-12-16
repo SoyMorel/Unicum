@@ -110,7 +110,8 @@ test('el "?" solo se mueve (no cambia el brillo)', async ({ browser, isMobile },
   const page = await context.newPage();
   await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
   await page.goto('/preguntas-frecuentes');
-  await expect(page.locator('#preloader')).toBeVisible();
+  // Bitácora 49: Preguntas es la página más rápida y no tiene pantalla de carga.
+  await expect(page.locator('#preloader')).toHaveCount(0);
   const animado = await page.evaluate(() => document.querySelector('.faq__mark')!.getAnimations()
     .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))));
   expect(animado).not.toContain('filter');

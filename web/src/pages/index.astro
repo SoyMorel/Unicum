@@ -26,7 +26,7 @@ const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: absoluteUrl(site.url, '/'), inLanguage: 'es-AR' },
 ];
 ---
-<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, buzos, camperas, chombas, gorras, almohadones, banderas y más, para personas y empresas. Consultanos por WhatsApp." jsonLd={jsonLd} preloader="compu">
+<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, buzos, camperas, chombas, gorras, almohadones, banderas y más, para personas y empresas. Consultanos por WhatsApp." jsonLd={jsonLd}>
   <Cielo colors={personalizado.particles.colors} />
   <main class="trabajos">
     <Apertura text={page.apertura} fotos={fotos} />

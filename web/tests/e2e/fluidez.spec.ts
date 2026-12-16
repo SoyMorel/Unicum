@@ -14,7 +14,7 @@ async function abrir(ctx: BrowserContext, url: string, { carga = false } = {}) {
       localStorage.setItem('unicum:cookies', 'no');
       // Se mide lo que vería una persona con esta compu (si es lenta o sin placa de video, la versión liviana se activa
       // sola: es parte de lo que se prueba).
-      if (!carga) sessionStorage.setItem('unicum:seen', '1');
+      if (!carga) sessionStorage.setItem('unicum:sin-carga', '1');
     } catch { /* */ }
   }, carga);
   const page = await ctx.newPage();
@@ -136,7 +136,7 @@ test('sin placa de video (como con la aceleración por hardware apagada), Trabaj
 test('en una compu lenta se activa sola la versión liviana (y se recuerda en la visita)', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
-  await ctx.addInitScript(() => { try { localStorage.setItem('unicum:cookies', 'no'); sessionStorage.setItem('unicum:seen', '1'); } catch { /* */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('unicum:cookies', 'no'); sessionStorage.setItem('unicum:sin-carga', '1'); } catch { /* */ } });
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
   await page.goto('/preguntas-frecuentes');
