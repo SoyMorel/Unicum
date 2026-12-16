@@ -33,8 +33,11 @@ describe('prendas del armador (bitácora 38)', () => {
       }
     }
   });
-  it('la gorra, el short y el pantalón no tienen "pecho chico"', () => {
-    for (const id of ['gorra', 'short', 'pantalon']) {
+  it('la gorra lleva una sola estampa, adelante (bitácora 51: pedido del dueño)', () => {
+    expect(zonasDe(opts.garments.find((g) => g.id === 'gorra')!, opts).map((z) => z.id)).toEqual(['frente']);
+  });
+  it('el short y el pantalón no tienen "pecho chico"', () => {
+    for (const id of ['short', 'pantalon']) {
       expect(zonasDe(opts.garments.find((g) => g.id === id)!, opts).map((z) => z.id)).toEqual(['frente', 'espalda']);
     }
   });

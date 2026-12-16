@@ -2,9 +2,12 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { trasLaCarga } from './carga';
+import { trasLaCarga, yaSeMovio } from './carga';
 
 gsap.registerPlugin(ScrollTrigger);
+// Marca cuándo se cargó el motor de animaciones (lo leen las pruebas de fluidez: tiene que ser después del primer
+// dibujo de la página, bitácora 51).
+performance.mark('unicum:animaciones');
 
 let lenis: Lenis | null = null;
 
@@ -49,7 +52,7 @@ export function startOnEngage(fn: () => void) {
   pending.push(fn);
   if (armed) return;
   armed = true;
-  // Si la página ya abrió más abajo (por ejemplo al volver atrás), se arma enseguida.
-  if (window.scrollY > 0) { queueMicrotask(engage); return; }
+  // Si la página ya abrió más abajo (por ejemplo al volver atrás) o la persona ya se movió, se arma enseguida.
+  if (window.scrollY > 0 || yaSeMovio()) { queueMicrotask(engage); return; }
   ENGAGE_EVENTS.forEach((e) => window.addEventListener(e, engage, { capture: true, passive: true, once: true }));
 }

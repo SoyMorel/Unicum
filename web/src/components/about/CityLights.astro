@@ -20,10 +20,21 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
   color: COLORS[Math.floor(rand(i, 6) * COLORS.length)],
   delay: +(rand(i, 7) * 6).toFixed(2),
 }));
+// Bitácora 51: tres capas según la distancia (lejos, medio, cerca). Al acercarse se mueve cada capa entera (se abre
+// desde el centro y crece), no cada luz: 3 movimientos por cuadro en vez de 13, y la placa de video solo las desplaza.
+const CAPAS = [
+  { d: 0.75, luces: lights.filter((l) => l.depth < 1.05) },
+  { d: 1.3, luces: lights.filter((l) => l.depth >= 1.05 && l.depth < 1.55) },
+  { d: 1.8, luces: lights.filter((l) => l.depth >= 1.55) },
+];
 ---
 <div class="lights" data-lights aria-hidden="true">
-  {lights.map((l) => (
-    <span class="lights__dot" style={`--x:${l.x};--y:${l.y};--s:${l.size}px;--d:${l.depth};--c:${l.color};--t:${l.delay}s`}></span>
+  {CAPAS.map((capa) => (
+    <div class="lights__capa" data-d={capa.d}>
+      {capa.luces.map((l) => (
+        <span class="lights__dot" style={`--x:${l.x};--y:${l.y};--s:${l.size}px;--c:${l.color};--t:${l.delay}s`}></span>
+      ))}
+    </div>
   ))}
   <!-- La ciudad de noche, con la cúpula del estadio iluminada. -->
   <svg class="lights__city" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
@@ -46,13 +57,13 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
 
 <style>
   .lights { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  /* Cada capa en su propia capa de la placa de video: se pinta una vez y después solo se mueve. */
+  .lights__capa { position: absolute; inset: 0; opacity: 0.28; will-change: transform, opacity; }
   .lights__dot {
     position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
     width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
     background: radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 45%, transparent) 38%, transparent 70%);
-    /* Al acercarse, cada luz crece según su profundidad y se abre hacia los costados (como si caminaras hacia ellas):
-       lo calcula el script de abajo. Quieta, así arranca. */
-    opacity: 0.28;
+    /* Al acercarse, las luces crecen y se abren hacia los costados (como si caminaras hacia ellas): lo hace su capa. */
   }
   /* El titileo arranca recién cuando la persona empieza a moverse: con 26 luces titilando desde el primer instante, el
      celular tardaba ~2 s en poder responder al abrir la página (Lighthouse celular 71–85). */
@@ -75,20 +86,17 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
   // lleguen varios valores juntos.
   const caja = document.querySelector<HTMLElement>('[data-lights]');
   if (caja) {
-    const luces = [...caja.querySelectorAll<HTMLElement>('.lights__dot')].map((el) => {
-      const v = (n: string) => parseFloat(el.style.getPropertyValue(n)) || 0;
-      return { el, x: v('--x'), y: v('--y'), d: v('--d') };
-    });
+    const capas = [...caja.querySelectorAll<HTMLElement>('.lights__capa')].map((el) => ({ el, d: Number(el.dataset.d) || 1 }));
     const ciudad = caja.querySelector<SVGElement>('.lights__city');
     const estado = { a: 0, s: 0 };
     let pendiente = 0;
     const pintar = () => {
       pendiente = 0;
       const { a, s } = estado;
-      const w = window.innerWidth * 0.005, h = window.innerHeight * 0.0035;
-      for (const l of luces) {
-        l.el.style.transform = `translate(${((l.x - 50) * a * l.d * w).toFixed(1)}px, ${((l.y - 50) * a * l.d * h).toFixed(1)}px) scale(${(1 + a * l.d * 0.9 + s * 0.3).toFixed(3)})`;
-        l.el.style.opacity = (0.28 + a * 0.22 + s * 0.2).toFixed(3);
+      // Cada capa se abre desde el centro de la pantalla (más ancho que alto, como antes) y crece según lo cerca que está.
+      for (const c of capas) {
+        c.el.style.transform = `scale(${(1 + a * c.d * 0.5 + s * 0.15).toFixed(3)}, ${(1 + a * c.d * 0.35 + s * 0.15).toFixed(3)})`;
+        c.el.style.opacity = (0.28 + a * 0.22 + s * 0.2).toFixed(3);
       }
       if (ciudad) {
         ciudad.style.transform = `translateY(${(a * 60).toFixed(2)}%)`;

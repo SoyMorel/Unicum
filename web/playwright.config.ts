@@ -7,6 +7,10 @@ const PORT = 4400;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // Bitácora 51: varias pruebas miden tiempos de animación y, con más de 300 corriendo juntas, alguna falla al azar
+  // (siempre una distinta; solas pasan). Una que falla se repite una vez: si pasa, el informe la marca "flaky"
+  // (inestable) en vez de esconderla.
+  retries: 1,
   use: {
     baseURL: `http://localhost:${PORT}`,
     // Ninguna prueba le manda visitas al Google Analytics real: esas direcciones no existen para este navegador.

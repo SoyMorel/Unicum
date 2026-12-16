@@ -83,8 +83,7 @@
       ],
       "customizable": true,
       "zones": [
-        "frente",
-        "espalda"
+        "frente"
       ]
     }
   ],

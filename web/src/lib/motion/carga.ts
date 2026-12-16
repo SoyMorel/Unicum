@@ -73,3 +73,40 @@ export function vigilarFluidez() {
   };
   trasLaCarga(() => setTimeout(medir, 1200));
 }
+
+// Bitácora 51: primero se pinta la página y después se arman las animaciones. Antes, el motor de animaciones (GSAP y
+// el scroll suave) se ejecutaba antes del primer dibujo: Lighthouse en celular contaba ese trabajo y el título de
+// Trabajos "tardaba" 3,3 s. Cada parte se anota en la cola y corre, en el orden en que se anotó (el de la página),
+// apenas pasó el primer dibujo. La pantalla de carga tapa ese instante, así que no se nota.
+let pintada: Promise<void> | null = null;
+// Se espera al primer dibujo de verdad (el aviso "first-contentful-paint" del navegador): un solo cuadro de
+// animación no alcanza, a veces llega antes de que la página se dibuje y el trabajo vuelve a quedar adelante.
+// Si el aviso no llega (pestaña en segundo plano, navegador viejo), se sigue igual a los 2,5 s.
+const trasElPrimerDibujo = () => (pintada ??= new Promise<void>((listo) => {
+  let hecho = false;
+  const seguir = () => { if (hecho) return; hecho = true; requestAnimationFrame(() => setTimeout(listo, 0)); };
+  setTimeout(seguir, 2500);
+  if (performance.getEntriesByName('first-contentful-paint').length) return seguir();
+  try {
+    const po = new PerformanceObserver((lista) => {
+      if (lista.getEntriesByName('first-contentful-paint').length) { po.disconnect(); seguir(); }
+    });
+    po.observe({ type: 'paint', buffered: true });
+  } catch { seguir(); }
+}));
+let cadena: Promise<unknown> = Promise.resolve();
+
+// El primer movimiento de la persona (scroll, toque, tecla o mouse) se anota desde que abre la página: las partes que
+// "se arman al moverse" ahora se registran después del primer dibujo, y si la persona se movió antes no se pierde.
+let movido = false;
+const MOVIMIENTOS = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown', 'pointermove'] as const;
+const anotar = () => {
+  movido = true;
+  MOVIMIENTOS.forEach((e) => window.removeEventListener(e, anotar, { capture: true }));
+};
+MOVIMIENTOS.forEach((e) => window.addEventListener(e, anotar, { capture: true, passive: true }));
+export const yaSeMovio = () => movido;
+
+export function trasPintar(fn: () => unknown) {
+  cadena = cadena.then(trasElPrimerDibujo).then(fn).catch((e) => { console.error(e); });
+}

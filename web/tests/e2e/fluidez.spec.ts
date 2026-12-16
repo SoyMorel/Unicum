@@ -94,6 +94,8 @@ test.describe('lo que se ahorra', () => {
   test('las fotos que flotan en la apertura se quedan quietas cuando no se ven', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await abrir(ctx, '/');
+    // Con la página ya armada (el fijado de la apertura cambia dónde queda la galería).
+    await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
     await page.mouse.move(600, 400);
     await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>('[data-galeria]')!.getBoundingClientRect().top + scrollY));
     await page.waitForTimeout(800);
@@ -180,9 +182,31 @@ test.describe('celular', () => {
     await page.waitForTimeout(1500);
     const luces = page.locator('[data-lights]');
     expect(await luces.evaluate((el) => el.style.getPropertyValue('--approach'))).toBe('');
-    // Las luces sí se acercaron: cada una tiene su propio movimiento.
-    const movidas = await page.locator('.lights__dot').evaluateAll((ds) => ds.filter((d) => (d as HTMLElement).style.transform.includes('translate')).length);
-    expect(movidas).toBeGreaterThan(0);
+    // Las luces sí se acercaron. Bitácora 51: van en 3 capas según su distancia (cerca, medio, lejos) y se mueve cada
+    // capa entera (3 movimientos por cuadro en vez de 13); las luces de adentro no se tocan.
+    await expect(page.locator('.lights__capa')).toHaveCount(3);
+    const capas = await page.locator('.lights__capa').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).style.transform));
+    for (const t of capas) expect(t).toContain('scale');
+    expect(await page.locator('.lights__dot').evaluateAll((ds) => ds.filter((d) => (d as HTMLElement).style.transform).length)).toBe(0);
     await ctx.close();
   });
+});
+
+// Bitácora 51: Trabajos, primero se pinta y después se arman las animaciones. Antes el motor de animaciones (GSAP,
+// scroll suave) se ejecutaba antes del primer dibujo y Lighthouse en celular contaba ese trabajo: el título "tardaba"
+// 3,3 s (en la realidad, 0,8 s) y la velocidad quedaba en 86-91.
+test('Trabajos: la página se pinta antes de armar las animaciones', async ({ browser }) => {
+  // Tres veces, con la compu a velocidad normal (es cuando el motor alcanzaba a cargarse antes del primer dibujo).
+  for (let vez = 0; vez < 3; vez++) {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 839 }, isMobile: true, hasTouch: true });
+    const page = await abrir(ctx, '/');
+    await page.waitForFunction(() => performance.getEntriesByName('unicum:animaciones').length > 0, null, { timeout: 8000 });
+    const [pintura, animaciones] = await page.evaluate(() => [
+      performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0,
+      performance.getEntriesByName('unicum:animaciones')[0].startTime,
+    ]);
+    expect(pintura).toBeGreaterThan(0);
+    expect(animaciones, `vez ${vez + 1}`).toBeGreaterThan(pintura);
+    await ctx.close();
+  }
 });

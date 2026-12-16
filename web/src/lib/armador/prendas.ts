@@ -67,7 +67,8 @@ export const PRENDAS: Record<string, Prenda> = {
   gorra: {
     cuerpo: { front: GORRA_FRENTE, back: GORRA_ATRAS },
     detalles: { front: ['M100 44 L100 126'], back: ['M100 46 L100 104', 'M80 132 Q100 106 120 132'] },
-    zonas: { front: { frente: [70, 60, 60, 44] }, back: { espalda: [70, 66, 60, 30] } },
+    // Una sola estampa, adelante (bitácora 51: pedido del dueño).
+    zonas: { front: { frente: [70, 60, 60, 44] }, back: {} },
   },
 };
 

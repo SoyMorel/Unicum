@@ -17,24 +17,7 @@ const { colors } = Astro.props;
 </style>
 
 <script>
-  import { startOnEngage } from '../../lib/motion/setup';
-  import { esLiviano } from '../../lib/motion/carga';
-
-  const host = document.querySelector<HTMLElement>('[data-cielo]');
-  if (host) {
-    let desarmar: (() => void) | null = null;
-    startOnEngage(() => {
-      if (esLiviano()) return;
-      // Sin React: el mismo cielo de Personalizá, armado directo (particlesSky.ts).
-      import('../story/particlesSky').then(({ mountParticles }) => {
-        if (esLiviano()) return;
-        const box = document.createElement('div');
-        box.className = 'particles';
-        host.appendChild(box);
-        const quitar = mountParticles(box, JSON.parse(host.dataset.colors!));
-        desarmar = () => { quitar(); box.remove(); };
-      });
-    });
-    window.addEventListener('modo-liviano', () => { desarmar?.(); desarmar = null; });
-  }
+  // Lo pesado (animaciones) arranca después del primer dibujo de la página (bitácora 51).
+  import { trasPintar } from '../../lib/motion/carga';
+  trasPintar(() => import('./cielo.cliente').then((m) => m.iniciar()));
 </script>

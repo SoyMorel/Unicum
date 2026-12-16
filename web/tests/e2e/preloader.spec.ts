@@ -29,10 +29,21 @@ test.describe('pantalla de carga', () => {
   }
 
   test('dura lo justo: no se va antes de terminar de dibujar el logo (~2 s)', async ({ page }) => {
+    // Se mide desde que arranca la animación hasta que se va (contar desde que terminó de cargar la página fallaba
+    // cuando la compu estaba ocupada: la carga se demoraba y los 2 s ya habían pasado).
+    await page.addInitScript(() => {
+      const m: Record<string, number> = {};
+      (window as unknown as { __m: typeof m }).__m = m;
+      new MutationObserver(() => {
+        const el = document.getElementById('preloader');
+        if (el?.classList.contains('is-go') && !m.go) m.go = performance.now();
+        if (el?.classList.contains('is-hidden') && !m.fin) m.fin = performance.now();
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
     await abrir(page, '/nosotros');
-    const pl = page.locator('#preloader');
-    await page.waitForTimeout(1300);
-    await expect(pl).not.toHaveClass(/is-hidden/);
+    await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 6000 });
+    const m = await page.evaluate(() => (window as unknown as { __m: Record<string, number> }).__m);
+    expect(m.fin - m.go).toBeGreaterThan(2000);
   });
 
   test('la U termina dibujada entera y sólida', async ({ page }) => {

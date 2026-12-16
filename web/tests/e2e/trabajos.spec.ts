@@ -73,6 +73,8 @@ test.describe('Trabajos', () => {
     await page.mouse.move(20, 20);
     const sec = page.locator('[data-rubros]');
     await expect(sec).toHaveClass(/is-dots/);
+    // Los rubros se arman después del primer dibujo (bitácora 51): se espera a que queden fijos.
+    await expect(sec.locator('xpath=..')).toHaveClass(/pin-spacer/);
     await expect(sec.getByRole('link', { name: /^Consultá por/ })).toHaveCount(rubros.length);
     const tercero = sec.locator('[data-rubro]').nth(2);
     await tercero.getByRole('link').focus();
@@ -260,6 +262,8 @@ test.describe('Trabajos', () => {
         left: getComputedStyle(el, '::after').left, dur: getComputedStyle(el).animationDuration,
       }));
       expect(rasqueta).toEqual({ left: '-8px', dur: '4.8s' });
+      // Los botones funcionan cuando Trabajos terminó de armarse (bitácora 51).
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
       await sec.locator('[data-rubro-step]').nth(1).click();
       await expect(hint).toHaveText(`Deslizá: sigue ${rubros[2].nombre}`);
       await sec.locator('[data-rubro-step]').nth(rubros.length - 1).click();
@@ -406,7 +410,9 @@ test.describe('Trabajos', () => {
     test('con un poco de ruedita', async ({ page, isMobile }) => {
       test.skip(isMobile, 'la ruedita es de compu');
       await page.goto('/');
-      await page.waitForTimeout(500);
+      // Trabajos se arma después del primer dibujo (bitácora 51): se espera a que esté todo listo.
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
+      await page.waitForTimeout(200);
       await page.mouse.move(700, 450);
       await page.mouse.wheel(0, 60);
       await juntas(page);
@@ -420,7 +426,9 @@ test.describe('Trabajos', () => {
     test('más lenta, en ola y con destello al llegar', async ({ page, isMobile }) => {
       test.skip(isMobile, 'la ruedita es de compu');
       await page.goto('/');
-      await page.waitForTimeout(500);
+      // Trabajos se arma después del primer dibujo (bitácora 51): se espera a que esté todo listo.
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
+      await page.waitForTimeout(200);
       await expect(page.locator('[data-ap-glow]')).toHaveCount(8);
       await page.mouse.move(700, 450);
       // El destello se tiene que notar (bitácora 31), sin exagerar (bitácora 32).
@@ -453,7 +461,9 @@ test.describe('Trabajos', () => {
     test('con un deslizamiento corto del dedo', async ({ page, isMobile }) => {
       test.skip(!isMobile, 'solo celular');
       await page.goto('/');
-      await page.waitForTimeout(500);
+      // Trabajos se arma después del primer dibujo (bitácora 51): se espera a que esté todo listo.
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
+      await page.waitForTimeout(200);
       const deslizar = (desde: number, hasta: number) => page.evaluate(([a, b]) => {
         const t = (yy: number) => new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: yy });
         window.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], cancelable: true, bubbles: true }));
@@ -500,7 +510,9 @@ test.describe('Trabajos', () => {
     test('en compu: apertura → rubros → galería libre → cierre → final, de a un gesto', async ({ page, isMobile }) => {
       test.skip(isMobile, 'la ruedita es de compu');
       await page.goto('/');
-      await page.waitForTimeout(500);
+      // Trabajos se arma después del primer dibujo (bitácora 51): se espera a que esté todo listo.
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
+      await page.waitForTimeout(200);
       await page.mouse.move(700, 450);
       const rueda = async (dy: number) => { await page.mouse.wheel(0, dy); await page.waitForTimeout(100); };
       await rueda(60);
@@ -539,7 +551,9 @@ test.describe('Trabajos', () => {
     test('si otra animación interrumpe un gesto, la página no queda trabada', async ({ page, isMobile }) => {
       test.skip(isMobile, 'la ruedita es de compu');
       await page.goto('/');
-      await page.waitForTimeout(500);
+      // Trabajos se arma después del primer dibujo (bitácora 51): se espera a que esté todo listo.
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
+      await page.waitForTimeout(200);
       await page.mouse.move(700, 450);
       let l = await lugares(page);
       await ir(page, l.rubros[1] - l.vh);
@@ -584,7 +598,9 @@ test.describe('Trabajos', () => {
     test('en celular: un deslizamiento por sección, la galería libre', async ({ page, isMobile }) => {
       test.skip(!isMobile, 'solo celular');
       await page.goto('/');
-      await page.waitForTimeout(500);
+      // Trabajos se arma después del primer dibujo (bitácora 51): se espera a que esté todo listo.
+      await page.waitForFunction(() => performance.getEntriesByName('unicum:trabajos-listo').length > 0);
+      await page.waitForTimeout(200);
       const deslizar = (desde: number, hasta: number) => page.evaluate(([a, b]) => {
         const t = (yy: number) => new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: yy });
         window.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], cancelable: true, bubbles: true }));

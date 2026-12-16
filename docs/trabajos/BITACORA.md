@@ -1434,3 +1434,24 @@ suavemente los textos y el contenido y no sea tan brusco".
 
 Pruebas nuevas en `entrada.spec.ts`. `npm test` 76/76 · e2e 346 (89 salteadas). Lighthouse celular: Destacados 90-93,
 Preguntas 96-98 (accesibilidad 100).
+
+## 51. Gorras con una sola estampa y Trabajos más rápido (16/12/2026)
+
+El dueño: "solamente una estampa adelante" (gorras) y "mientras preparo todo vos mejorá trabajos".
+
+- **Gorras:** en el armador la gorra solo tiene frente (sin espalda) y el texto del rubro dice "estampado adelante".
+- **Trabajos se muestra antes:** todo el motor de animaciones (scroll suave, fijados, fotos que se juntan, cielo)
+  se armaba antes de que la página se viera. Ahora cada parte se anota en una cola (`trasPintar`, en `carga.ts`) que
+  corre recién cuando el navegador avisa que ya dibujó la página por primera vez (con red de seguridad a los 2,5 s).
+  Los scripts de Apertura, Rubros, Galería y Cielo pasaron a archivos `*.cliente.ts` que se cargan en ese momento;
+  los de la página, a `lib/trabajos/inicio.cliente.ts`, que al final reacomoda todo y deja la marca
+  `unicum:trabajos-listo`. Si la persona ya movió el mouse o el dedo antes, se recuerda (`yaSeMovio`) y las
+  animaciones arrancan igual.
+- **Nosotros en celular:** las ~70 lucecitas de la ciudad se movían una por una; ahora van en 3 capas por
+  profundidad que se mueven enteras. Recalcular estilos pasa de 1,1 s a 0,56 s y bajar con el dedo de ~36 a ~49
+  cuadros por segundo (CPU frenada).
+- **Pruebas:** las de gestos de Trabajos esperan la marca de "lista"; prueba nueva "la página se pinta antes de
+  armar las animaciones"; las pruebas que dependen del tiempo se reintentan una vez si fallan.
+
+`npm test` 77/77 · e2e 347 (89 salteadas). Lighthouse celular Trabajos: antes 76-93 (a veces el título "tardaba"
+5 s), ahora 86-99 (título siempre 0,8 s). Destacados 90-95.
