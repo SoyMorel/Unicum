@@ -1,7 +1,10 @@
 ---
 // Las luces del Movistar Arena vistas desde la ventana: puntos de luz desenfocados (bokeh) sobre la silueta de la
-// ciudad (13 en celular). Dos variables que pone el scroll: --approach (0 → 1, las luces se acercan a medida que avanza la historia)
-// y --show (0 → 1, se encienden fuerte en el final). Solo transform y opacity: no cuesta rendimiento.
+// ciudad (13 en celular). Dos valores que pone el scroll: acercamiento (0 → 1, las luces se acercan a medida que avanza
+// la historia) y show (0 → 1, se encienden fuerte en el final).
+// Bitácora 47: antes eran variables de CSS del contenedor; al cambiar en cada cuadro obligaban a recalcular el estilo
+// de cada luz y de cada ventanita de la ciudad (en un celular común, bajar iba a 30 cuadros por segundo). Ahora el
+// script de abajo mueve cada luz directamente (solo transform y opacity) cuando llegan los eventos "luces:valores".
 const COLORS = ['#c9a4ff', '#973bed', '#007cff', '#ff4fa3', '#ffd6a0', '#b7d4ff'];
 // Pseudoazar fijo: siempre el mismo cielo.
 const rand = (i: number, k: number) => {
@@ -42,16 +45,14 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
 </div>
 
 <style>
-  .lights { --approach: 0; --show: 0; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .lights { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
   .lights__dot {
     position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
     width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
     background: radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 45%, transparent) 38%, transparent 70%);
-    /* Al acercarse, cada luz crece según su profundidad y se abre hacia los costados (como si caminaras hacia ellas). */
-    transform:
-      translate(calc((var(--x) - 50) * var(--approach) * var(--d) * 0.5vw), calc((var(--y) - 50) * var(--approach) * var(--d) * 0.35vh))
-      scale(calc(1 + var(--approach) * var(--d) * 0.9 + var(--show) * 0.3));
-    opacity: calc(0.28 + var(--approach) * 0.22 + var(--show) * 0.2);
+    /* Al acercarse, cada luz crece según su profundidad y se abre hacia los costados (como si caminaras hacia ellas):
+       lo calcula el script de abajo. Quieta, así arranca. */
+    opacity: 0.28;
   }
   /* El titileo arranca recién cuando la persona empieza a moverse: con 26 luces titilando desde el primer instante, el
      celular tardaba ~2 s en poder responder al abrir la página (Lighthouse celular 71–85). */
@@ -61,10 +62,7 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
   /* Titileo suave con "scale" (aparte de transform): lo resuelve la placa de video, sin repintar. */
   @keyframes lights-blink { 50% { scale: 0.82; } }
   /* La ciudad queda abajo y se va (bajando y apagándose) cuando las luces se acercan. */
-  .lights__city {
-    position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh;
-    transform: translateY(calc(var(--approach) * 60%)); opacity: calc(1 - var(--approach) * 0.85);
-  }
+  .lights__city { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh; }
   .lights__dome { filter: drop-shadow(0 0 12px #973bed); }
   @media (prefers-reduced-motion: reduce) { .lights.is-live .lights__dot { animation: none; } }
 </style>
@@ -72,4 +70,35 @@ const lights = Array.from({ length: 26 }, (_, i) => ({
 <script>
   import { startOnEngage } from '../../lib/motion/setup';
   startOnEngage(() => document.querySelector('[data-lights]')?.classList.add('is-live'));
+
+  // Mueve cada luz y la ciudad según el acercamiento (a) y el show (s), de 0 a 1. Se redibuja una vez por cuadro aunque
+  // lleguen varios valores juntos.
+  const caja = document.querySelector<HTMLElement>('[data-lights]');
+  if (caja) {
+    const luces = [...caja.querySelectorAll<HTMLElement>('.lights__dot')].map((el) => {
+      const v = (n: string) => parseFloat(el.style.getPropertyValue(n)) || 0;
+      return { el, x: v('--x'), y: v('--y'), d: v('--d') };
+    });
+    const ciudad = caja.querySelector<SVGElement>('.lights__city');
+    const estado = { a: 0, s: 0 };
+    let pendiente = 0;
+    const pintar = () => {
+      pendiente = 0;
+      const { a, s } = estado;
+      const w = window.innerWidth * 0.005, h = window.innerHeight * 0.0035;
+      for (const l of luces) {
+        l.el.style.transform = `translate(${((l.x - 50) * a * l.d * w).toFixed(1)}px, ${((l.y - 50) * a * l.d * h).toFixed(1)}px) scale(${(1 + a * l.d * 0.9 + s * 0.3).toFixed(3)})`;
+        l.el.style.opacity = (0.28 + a * 0.22 + s * 0.2).toFixed(3);
+      }
+      if (ciudad) {
+        ciudad.style.transform = `translateY(${(a * 60).toFixed(2)}%)`;
+        ciudad.style.opacity = (1 - a * 0.85).toFixed(3);
+      }
+    };
+    window.addEventListener('luces:valores', (e) => {
+      Object.assign(estado, (e as CustomEvent<Partial<typeof estado>>).detail);
+      if (!pendiente) pendiente = requestAnimationFrame(pintar);
+    });
+    window.addEventListener('resize', () => { if (!pendiente) pendiente = requestAnimationFrame(pintar); });
+  }
 </script>

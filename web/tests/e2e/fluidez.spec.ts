@@ -144,3 +144,45 @@ test('en una compu lenta se activa sola la versión liviana (y se recuerda en la
   expect(await page.evaluate(() => sessionStorage.getItem('unicum:liviano'))).toBe('si');
   await ctx.close();
 });
+
+// Celular (bitácora 47): bajando con el dedo, con el procesador 6 veces más lento (un celular de gama media o baja).
+test.describe('celular', () => {
+  const pixel7 = {
+    viewport: { width: 412, height: 839 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+  };
+  for (const url of ['/', '/destacados', '/personalizado', '/nosotros', '/preguntas-frecuentes']) {
+    test(`${url}: bajando con el dedo va fluida`, async ({ browser }) => {
+      const ctx = await browser.newContext(pixel7);
+      const page = await abrir(ctx, url);
+      await page.touchscreen.tap(200, 700);
+      await page.waitForTimeout(2500);
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: LENTA });
+      const medida = fps(page, 3000);
+      for (let i = 0; i < 6; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 650 }] });
+        for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 650 - k * 50 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(350);
+      }
+      expect(await medida).toBeGreaterThanOrEqual(40);
+      await ctx.close();
+    });
+  }
+
+  test('Nosotros: las luces de la ciudad se acercan sin una variable que obligue a recalcular todo', async ({ browser }) => {
+    const ctx = await browser.newContext(pixel7);
+    const page = await abrir(ctx, '/nosotros');
+    await page.touchscreen.tap(200, 700);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>('[data-story-about]')!.offsetTop + 900));
+    await page.waitForTimeout(1500);
+    const luces = page.locator('[data-lights]');
+    expect(await luces.evaluate((el) => el.style.getPropertyValue('--approach'))).toBe('');
+    // Las luces sí se acercaron: cada una tiene su propio movimiento.
+    const movidas = await page.locator('.lights__dot').evaluateAll((ds) => ds.filter((d) => (d as HTMLElement).style.transform.includes('translate')).length);
+    expect(movidas).toBeGreaterThan(0);
+    await ctx.close();
+  });
+});

@@ -1362,3 +1362,17 @@ sigue más lenta (Trabajos 24): en una compu con placa de video tiene que andar 
 
 `npm test` 76/76 · e2e 324 (87 salteadas) · Lighthouse celular: Trabajos 89, Personalizá 95, Nosotros 95, Preguntas 97,
 Destacados 90 (accesibilidad 100). Seguridad: sin cambios (la consulta a la placa de video no sale de la compu).
+
+## 47. Fluidez en celular (16/12/2026)
+
+El dueño: "se ve muchísimo mejor, ahora mobile". Medido en celular (Pixel 7, CPU 6 veces más lenta) bajando con el
+dedo: Trabajos 47, Destacados 51, Personalizá 44, Preguntas 55 y Nosotros 31 cuadros por segundo. En Nosotros el
+navegador pasaba más de 2 s recalculando estilos: las luces de la ciudad se acercaban cambiando variables de CSS del
+contenedor (--approach y --show) en cada cuadro, y eso recalculaba cada luz y cada ventanita de la ciudad.
+
+- Las luces ahora se mueven cada una directamente (solo transform y opacity), con un evento "luces:valores" que
+  mandan la historia (acercamiento) y el show final (encendido); una sola pintada por cuadro.
+- Pruebas nuevas en `fluidez.spec.ts` (celular): las 5 páginas bajando con el dedo ≥ 40 cuadros por segundo, y las
+  luces sin variable de CSS. La prueba vieja de Nosotros ahora mira la ciudad (que se apaga al acercarse las luces).
+
+Pendiente: correr todas las pruebas juntas, Lighthouse y la revisión a ojo en celular de Nosotros.

@@ -61,12 +61,14 @@ test.describe('nosotros completo', () => {
     await page.waitForTimeout(300);
     const chapters = page.locator('[data-chapter]');
     await expect(chapters).toHaveCount(4);
-    await expect.poll(() => cssVar(page, '[data-lights]', '--approach')).toBeLessThan(0.1);
+    // Bitácora 47: el acercamiento ya no es una variable de CSS; se ve en la ciudad, que se va apagando (1 → 0,15).
+    const ciudad = () => page.locator('.lights__city').evaluate((el) => Number(getComputedStyle(el).opacity));
+    await expect.poll(ciudad).toBeGreaterThan(0.9);
     expect(await cssVar(page, '[data-chapter]', '--fill')).toBeLessThan(0.2);
     await chapters.first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.15));
     await expect.poll(() => cssVar(page, '[data-chapter]', '--fill'), { timeout: 4000 }).toBeGreaterThan(0.6);
     await chapters.last().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
-    await expect.poll(() => cssVar(page, '[data-lights]', '--approach'), { timeout: 4000 }).toBeGreaterThan(0.5);
+    await expect.poll(ciudad, { timeout: 4000 }).toBeLessThan(0.6);
   });
 
   test('después de la estampadora llega el show', async ({ page }) => {

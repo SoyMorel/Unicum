@@ -99,7 +99,11 @@ const beams = [
         tl.fromTo(b, { rotation: Number(b.dataset.from), opacity: 0.15 }, { rotation: Number(b.dataset.to), opacity: 0.6, duration: 1, ease: 'power2.inOut' }, i * 0.08);
       });
       tl.fromTo(show.querySelectorAll('[data-source]'), { opacity: 0.2 }, { opacity: 0.8, duration: 1 }, 0);
-    if (lights) tl.fromTo(lights, { '--show': 0 }, { '--show': 1, duration: 1 }, 0);
+      // Las luces de fondo se encienden (bitácora 47: un valor que aplican las luces, no una variable de CSS).
+      if (lights) {
+        const enciende = { s: 0 };
+        tl.fromTo(enciende, { s: 0 }, { s: 1, duration: 1, onUpdate: () => window.dispatchEvent(new CustomEvent('luces:valores', { detail: { s: enciende.s } })) }, 0);
+      }
       tl.fromTo(copy, { autoAlpha: 0, y: 40, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.15, duration: 0.6 }, 0.55);
       tl.to({}, { duration: 0.3 });
     });

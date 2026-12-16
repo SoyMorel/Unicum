@@ -143,8 +143,11 @@ const words = (title: string) => titleParts(title);
       const lights = document.querySelector<HTMLElement>('[data-lights]');
       const story = document.querySelector<HTMLElement>('[data-story-about]');
       if (lights && story) {
-        gsap.fromTo(lights, { '--approach': 0 }, {
-          '--approach': 1, ease: 'none',
+        // Un valor suelto que sigue al scroll; las luces lo aplican cada una (bitácora 47: sin variable de CSS).
+        const acerca = { a: 0 };
+        gsap.fromTo(acerca, { a: 0 }, {
+          a: 1, ease: 'none',
+          onUpdate: () => window.dispatchEvent(new CustomEvent('luces:valores', { detail: { a: acerca.a } })),
           scrollTrigger: { trigger: story, start: 'top bottom', end: 'bottom 60%', scrub: 0.8 },
         });
       }
