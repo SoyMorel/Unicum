@@ -102,14 +102,15 @@ test.describe('sin JavaScript', () => {
   });
 });
 
-// Velocidad en celular (bitácora 21): sin pantalla de carga en celular (en compu sigue), y el "?" gigante
+// Velocidad en celular (bitácora 21): el "?" gigante
 // se mueve sin cambiar su brillo en cada cuadro (cambiarlo obligaba a redibujarlo entero todo el tiempo).
-test('en celular abre sin pantalla de carga y el "?" solo se mueve (no cambia el brillo)', async ({ browser, isMobile }, info) => {
+// (Bitácora 48: la pantalla de carga ahora aparece también en celular, en su versión simple.)
+test('el "?" solo se mueve (no cambia el brillo)', async ({ browser, isMobile }, info) => {
   const context = await browser.newContext({ ...info.project.use });
   const page = await context.newPage();
   await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
   await page.goto('/preguntas-frecuentes');
-  expect(await page.locator('#preloader').isVisible()).toBe(isMobile ? false : true);
+  await expect(page.locator('#preloader')).toBeVisible();
   const animado = await page.evaluate(() => document.querySelector('.faq__mark')!.getAnimations()
     .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))));
   expect(animado).not.toContain('filter');

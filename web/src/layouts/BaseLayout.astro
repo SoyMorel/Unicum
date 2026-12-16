@@ -21,7 +21,7 @@ import { absoluteUrl } from '../lib/seo';
 
 // image: la foto para cuando se comparte el link (por defecto, el logo sobre el degradé de la marca).
 // jsonLd: datos estructurados de la página para Google y las IA.
-// preloader: la pantalla de carga con el logo ('compu': solo en compu; Destacados no la usa).
+// preloader: la pantalla de carga con el logo (en compu y en celular, cada uno con su versión; Destacados no la usa).
 interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[]; preloader?: boolean | 'compu' }
 const {
   title,
@@ -92,7 +92,8 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </script>
   </head>
   <body>
-    {preloader && <Preloader soloCompu={preloader === 'compu'} />}
+    {/* 'compu' quedó como antes en las páginas, pero desde la bitácora 48 el celular también tiene su versión simple. */}
+    {preloader && <Preloader />}
     <Background />
     <Nav />
     <slot />

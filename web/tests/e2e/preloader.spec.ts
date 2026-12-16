@@ -84,12 +84,45 @@ test.describe('pantalla de carga', () => {
   });
 });
 
-test('en celular no aparece ni baja el logo', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'solo celular');
+// Bitácora 48: en celular, una versión simple (pedido del dueño): la U se dibuja, después el infinito, y abajo una
+// pasada de rasqueta estampa UNICUM. Sin manchas ni partículas, y se va en ~1,5 s (nunca más de 2,2 s).
+test.describe('pantalla de carga en celular', () => {
+  test.beforeEach(({ isMobile }) => { test.skip(!isMobile, 'solo celular'); });
+
+  test('aparece la primera vez: la U, UNICUM con su rasqueta, sin manchas, y se va rápido', async ({ page }) => {
+    const t0 = Date.now();
+    await abrir(page, '/');
+    const pl = page.locator('#preloader');
+    await expect(pl).toBeVisible();
+    await expect(pl.locator('[data-pl-u] path.pl__trazo').first()).toBeAttached();
+    await expect(pl.locator('[data-pl-palabra] svg')).toBeAttached();
+    await expect(pl.locator('.pl__rasqueta')).toBeVisible();
+    expect(await pl.locator('[data-pl-spray] > *').count()).toBe(0);
+    await expect(pl).toHaveClass(/is-hidden/, { timeout: 3000 });
+    expect(Date.now() - t0).toBeLessThan(3500);
+  });
+
+  test('la U se dibuja antes que el infinito', async ({ page }) => {
+    await abrir(page, '/preguntas-frecuentes');
+    const empieza = await page.locator('[data-pl-u] path.pl__trazo').evaluateAll((ps) => ps.map((p) => parseFloat(getComputedStyle(p).animationDelay)));
+    const u = Math.max(...empieza.slice(0, 5));
+    const infinito = Math.min(...empieza.slice(5).filter((_, i) => i % 2 === 1));
+    expect(infinito).toBeGreaterThan(u);
+  });
+
+  test('en la misma visita no vuelve a aparecer', async ({ page }) => {
+    await abrir(page, '/preguntas-frecuentes');
+    await expect(page.locator('#preloader')).toHaveClass(/is-hidden/, { timeout: 3000 });
+    await page.goto('/nosotros');
+    await expect(page.locator('#preloader')).toBeHidden();
+  });
+});
+
+// La palabra UNICUM va dibujada dentro de la página (sus letras sacadas del logo): no se baja ninguna imagen.
+test('la palabra UNICUM no se baja como imagen', async ({ page }) => {
   const pedidos: string[] = [];
   page.on('request', (r) => pedidos.push(r.url()));
   await abrir(page, '/');
-  await expect(page.locator('#preloader')).toBeHidden();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(800);
   expect(pedidos.filter((u) => /unicum-palabra/.test(u))).toEqual([]);
 });

@@ -560,10 +560,11 @@ test.describe('fondo robusto', () => {
 });
 
 // Velocidad en celular: armar el cielo 3D al abrir costaba ~0,45 s de trabajo y bajaba Lighthouse a 86.
-// En celular: sin pantalla de carga y el cielo se arma recién cuando la persona se mueve (como en Trabajos).
-test('en celular, Personalizá abre sin pantalla de carga y arma el cielo al moverse', async ({ page, isMobile }) => {
+// En celular el cielo se arma recién cuando la persona se mueve (como en Trabajos). (Bitácora 48: con la pantalla de
+// carga simple ya vista en esta visita.)
+test('en celular, Personalizá arma el cielo al moverse', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'solo celular');
-  await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+  await prepare(page);
   await page.goto('/personalizado');
   expect(await page.locator('#preloader').isVisible()).toBe(false);
   await page.waitForTimeout(800);

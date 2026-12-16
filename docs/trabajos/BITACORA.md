@@ -1376,3 +1376,27 @@ contenedor (--approach y --show) en cada cuadro, y eso recalculaba cada luz y ca
   luces sin variable de CSS. La prueba vieja de Nosotros ahora mira la ciudad (que se apaga al acercarse las luces).
 
 Revisado: `npm test` 76/76, `astro check` 0 errores, e2e 330 (87 salteadas), incluidas las de fluidez en compu y celular. A ojo en celular, Nosotros se ve igual (las luces crecen al bajar y la ciudad se apaga). Lighthouse celular: Trabajos 90, Destacados 90, Personalizá 95-96 (a veces 80: el título grande tarda en dibujarse, ya pasaba antes), Nosotros 95, Preguntas 99; accesibilidad 100 en todas.
+
+## 48. Pantalla de carga en celular (16/12/2026)
+
+El dueño notaba en el celular el momento en que la página se acomoda al cargar y pidió una pantalla de carga simple:
+"la U se dibuja, luego se dibuja el infinito y abajo con rasqueta escribe la palabra UNICUM como en el logo". Mandó el
+logo en PNG y PDF.
+
+- **Celular:** fondo negro, la U plateada se dibuja entera (~0,5 s), después el infinito (~0,4 s) y abajo una pasada
+  de rasqueta rosa (la misma del aviso de los rubros) estampa UNICUM de izquierda a derecha (~0,5 s). Sin manchas, sin
+  partículas y sin destellos. Se va a los ~1,6 s (nunca más de 2,2 s). Una vez por visita; `?carga` la vuelve a mostrar.
+- **La palabra UNICUM:** el PDF nuevo trae la palabra escrita con la tipografía real del logo (TT Ramillas); se sacaron
+  esas letras como dibujo (`preloader/palabra.ts`, 2,3 KB) en las mismas posiciones. Reemplaza a la imagen
+  `unicum-palabra.png` también en la compu: ya no se baja ninguna imagen para la pantalla de carga. La U sigue siendo
+  la redibujada en limpio (en el PDF y el PNG sigue siendo una imagen chica con manchas).
+- **Compu:** igual que antes (manchas de grafiti, U, UNICUM y destello), ahora con las letras nuevas.
+- Mismas páginas que en compu: Trabajos, Personalizá, Nosotros y Preguntas (Destacados no tiene).
+
+Pruebas: nuevas para celular (aparece con la U, la palabra y la rasqueta, sin manchas; se va rápido; la U antes que el
+infinito; una vez por visita) y que la palabra no se baje como imagen; actualizadas las que esperaban que en celular no
+hubiera pantalla de carga. `npm test` 76/76 · e2e 334 (89 salteadas).
+
+Lighthouse celular con la pantalla de carga: Personalizá 96-97, Nosotros 91-94, Preguntas 97, Destacados 90 (sin
+cambios), accesibilidad 100. Trabajos 86-94: igual que antes de este cambio (el título grande se pinta a los 3,3 s por el
+arranque de las animaciones de la página, con o sin pantalla de carga). Pendiente: mejorar ese arranque de Trabajos.

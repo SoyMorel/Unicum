@@ -144,11 +144,8 @@ test.describe('nosotros completo', () => {
 test('en celular, Nosotros abre sin pantalla de carga y con el fondo quieto', async ({ page, isMobile }) => {
   await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
   await page.goto('/nosotros');
-  if (isMobile) {
-    await expect(page.locator('#preloader')).toBeHidden();
-  } else {
-    await expect(page.locator('#preloader')).toBeVisible();
-  }
+  // Bitácora 48: la pantalla de carga aparece en compu y también en celular (en su versión simple).
+  await expect(page.locator('#preloader')).toBeVisible();
   // Bitácora 46: el fondo de manchas de color es quieto en celular y también en compu.
   expect(await page.evaluate(() => document.getAnimations().filter((a) => (a.effect as KeyframeEffect)?.target?.closest?.('.bg')).length)).toBe(0);
 });
