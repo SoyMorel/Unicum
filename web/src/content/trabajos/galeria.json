@@ -1,8 +1,8 @@
 [
   {
     "type": "image",
-    "src": "real/remera-marron-flores.jpg",
-    "alt": "Remera marrón con flores azules y una frase grande"
+    "src": "real/uniformes-comu.jpg",
+    "alt": "Uniformes negros de COMU: remeras y shorts con el logo"
   },
   {
     "type": "image",
@@ -31,8 +31,8 @@
   },
   {
     "type": "image",
-    "src": "real/remera-honda.jpg",
-    "alt": "Un cliente mostrando su remera de Honda"
+    "src": "real/chomba-logo-unicum.jpg",
+    "alt": "Chomba negra con el logo de UNICUM"
   },
   {
     "type": "image",
@@ -108,5 +108,15 @@
     "type": "image",
     "src": "real/remera-cuello-unicum.jpg",
     "alt": "El logo de UNICUM estampado adentro del cuello de una remera"
+  },
+  {
+    "type": "image",
+    "src": "real/remera-kit-peregrino.jpg",
+    "alt": "Remera azul con el dibujo del kit del peregrino en la espalda"
+  },
+  {
+    "type": "image",
+    "src": "real/shorts-comu.jpg",
+    "alt": "Dos shorts negros con el logo de COMU en amarillo"
   }
 ]

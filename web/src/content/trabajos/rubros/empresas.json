@@ -4,9 +4,9 @@
   "texto": "Remeras, buzos, gorras y regalos con tu marca, para tu equipo, tus clientes o tu próximo evento.",
   "media": {
     "type": "image",
-    "src": "real/uniformes-comu.jpg",
-    "alt": "Uniformes negros de COMU: remeras y shorts con el logo"
+    "src": "real/empresa-electroservice.jpg",
+    "alt": "Remeras y gorras azules con el logo de M.O. Electroservice"
   },
-  "orden": 13,
+  "orden": 11,
   "mensaje": "¡Hola Unicum! Somos una empresa y queremos consultar por prendas u objetos con nuestra marca"
 }

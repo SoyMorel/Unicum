@@ -129,6 +129,8 @@ export function iniciar() {
       steps[active].querySelector('button')?.removeAttribute('aria-current');
       steps[now].querySelector('button')?.setAttribute('aria-current', 'true');
       active = now;
+      // El aviso del mouse se apaga en los rubros sin foto.
+      frameEl.dataset.foto = reals[now] ? '1' : '0';
       // Táctil: el aviso pasa la rasqueta de nuevo con el nombre del rubro que sigue.
       if (swipe && hint && hintNext) {
         const last = now >= items.length - 1;

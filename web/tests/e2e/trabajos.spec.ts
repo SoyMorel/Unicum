@@ -114,6 +114,25 @@ test.describe('Trabajos', () => {
     await expect(sec.locator('[data-rubro]').nth(1)).toHaveClass(/is-on/);
   });
 
+  // Pedido del dueño (bitácora 55): sin aviso, la foto de puntos parecía pixelada y nadie sabía que el mouse la acerca.
+  test('en compu, arriba de la foto un aviso invita a acercar el mouse (y se apaga en los rubros sin foto)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'el mouse es de compu');
+    await page.goto('/#que-hacemos');
+    await page.mouse.move(20, 20);
+    const sec = page.locator('[data-rubros]');
+    await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
+    const aviso = sec.locator('.rb__lupa');
+    await expect(aviso).toHaveText('Acercá el mouse a la foto para ver el detalle');
+    await expect.poll(async () => Number(await aviso.evaluate((el) => getComputedStyle(el).opacity)), { timeout: 6000 }).toBeGreaterThan(0.95);
+    // Está arriba de la foto, sin taparla.
+    const a = (await aviso.boundingBox())!, f = (await sec.locator('[data-dots-frame]').boundingBox())!;
+    expect(a.y + a.height).toBeLessThanOrEqual(f.y);
+    // Musculosas todavía no tiene foto: ahí no hay nada que acercar.
+    await page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(scrollY === y), 400); }));
+    await sec.getByRole('button', { name: 'Ver musculosas' }).click();
+    await expect.poll(async () => Number(await aviso.evaluate((el) => getComputedStyle(el).opacity)), { timeout: 4000 }).toBeLessThan(0.05);
+  });
+
   test('si el navegador pierde el 3D de los rubros, vuelve la lista común', async ({ page }) => {
     await page.goto('/');
     await page.mouse.move(20, 20);
@@ -213,8 +232,8 @@ test.describe('Trabajos', () => {
       await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
       const tops = await sec.locator('[data-rubro-step]').evaluateAll((ls) => new Set(ls.map((l) => Math.round(l.getBoundingClientRect().top))).size);
       expect(tops).toBe(1);
-      await sec.locator('.rb__list').evaluate((el) => el.scrollTo({ left: el.clientWidth * 11 }));
-      const ultimo = sec.locator('[data-rubro-step]').nth(11);
+      await sec.locator('.rb__list').evaluate((el) => el.scrollTo({ left: el.clientWidth * 20 }));
+      const ultimo = sec.locator('[data-rubro-step]').nth(rubros.length - 1);
       await expect(ultimo).toHaveClass(/is-on/);
       await expect(ultimo).toBeInViewport();
     });
@@ -226,7 +245,7 @@ test.describe('Trabajos', () => {
       const sec = page.locator('[data-rubros]');
       await expect(page.locator('[data-dots-canvas]')).toHaveAttribute('data-gl', 'ok', { timeout: 8000 });
       const list = sec.locator('.rb__list');
-      for (const i of [7, 11, rubros.length - 2, rubros.length - 1]) {
+      for (const i of [7, rubros.length - 2, rubros.length - 1]) {
         await list.evaluate((el, n) => {
           const item = el.querySelectorAll<HTMLElement>('[data-rubro]')[n];
           el.scrollLeft += item.getBoundingClientRect().left - el.getBoundingClientRect().left;
@@ -660,10 +679,10 @@ test.describe('Trabajos', () => {
 
     test('un rubro sin foto muestra su nombre en el recuadro de la foto', async ({ page }) => {
       await page.goto('/');
-      const toallas = page.locator('[data-rubro]', { has: page.getByRole('heading', { name: 'Toallas', exact: true }) });
-      await toallas.scrollIntoViewIfNeeded();
-      await expect(toallas.locator('[data-sin-foto]')).toBeVisible();
-      await expect(toallas.locator('img')).toHaveCount(0);
+      const gorras = page.locator('[data-rubro]', { has: page.getByRole('heading', { name: 'Gorras', exact: true }) });
+      await gorras.scrollIntoViewIfNeeded();
+      await expect(gorras.locator('[data-sin-foto]')).toBeVisible();
+      await expect(gorras.locator('img')).toHaveCount(0);
     });
   });
 

@@ -26,14 +26,14 @@ function errorOf(fn: () => unknown): string {
 }
 
 describe('datos de la página Trabajos', () => {
-  it('los 13 rubros reales cargan en orden', () => {
+  it('los 11 rubros reales cargan en orden', () => {
     expect(getTrabajos().rubros.map((r) => r.slug)).toEqual([
       'remeras', 'buzos', 'camperas', 'musculosas', 'chombas', 'shorts', 'pantalones', 'gorras',
-      'almohadones', 'banderas', 'toallas', 'sabanas', 'empresas',
+      'almohadones', 'banderas', 'empresas',
     ]);
   });
 
-  // Toallas y sábanas todavía no tienen foto: el rubro se muestra igual (con su nombre en lugar de la foto).
+  // Algunos rubros (gorras, musculosas…) todavía no tienen foto: el rubro se muestra igual (con su nombre en lugar de la foto).
   it('un rubro sin foto es válido', () => {
     const raw = base();
     raw.rubros[0].data = { slug: 'toallas', nombre: 'Toallas', texto: 't', orden: 2 };

@@ -12,7 +12,7 @@ import site from '../../data/site.json';
 
 interface Props { text: TrabajosPage['rubros']; rubros: Rubro[]; colors: string[] }
 const { text, rubros, colors } = Astro.props;
-// Un rubro puede no tener foto todavía (toallas, sábanas): ahí las partículas arman su nombre y la lista muestra el
+// Un rubro puede no tener foto todavía (gorras, musculosas…): ahí las partículas arman su nombre y la lista muestra el
 // nombre en el recuadro de la foto.
 const fotos = rubros.map((r) => (r.media ? mediaImage(r.media) : null));
 // Versión chica que leen las partículas para armar la foto con puntos, y la foto real que aparece debajo.
@@ -57,6 +57,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     </ol>
   </div>
   <div class="rb__frame" data-dots-frame aria-hidden="true">
+    {/* Compu: aviso de que el mouse muestra la foto de cerca (sin él, la foto de puntos parecía pixelada; bitácora 55). */}
+    <p class="rb__lupa"><span class="rb__lupa-ico"></span>Acercá el <b>mouse</b> a la foto para ver el detalle</p>
     {/* Las fotos reales se piden recién cuando se arman las partículas (data-src → src). */}
     {reales.map((src, i) => src && <img class="rb__real" data-src={src} alt="" decoding="async" width="608" height="760" data-dots-real={i} />)}
     {/* Celular: el nombre nítido de los rubros sin foto, para cuando los puntos terminan de armarlo. */}
@@ -116,6 +118,23 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     -webkit-mask-composite: source-in, source-over; mask-composite: intersect, add; }
 
   .rb__word { display: none; }
+
+  /* Aviso del mouse (solo compu con mouse): arriba de la foto, aparece cuando la foto ya se armó (--rv) y se apaga en
+     los rubros sin foto, donde no hay nada que acercar. */
+  .rb__lupa { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .is-dots:not(.is-swipe) .rb__lupa { display: flex; align-items: center; gap: 12px; position: absolute; left: 50%; bottom: calc(100% + 18px);
+      transform: translateX(-50%); width: max-content; max-width: 130%; margin: 0; padding: 10px 20px 10px 12px; border-radius: 999px; z-index: 3;
+      font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .14em; text-transform: uppercase; color: #fff;
+      background: rgba(12, 6, 24, .78); border: 1px solid rgba(255, 79, 163, .7); box-shadow: 0 0 24px rgba(255, 0, 102, .35);
+      opacity: var(--rv, 0); transition: opacity .4s ease; pointer-events: none; }
+    .rb__lupa b { font-weight: 400; color: #ff4fa3; }
+    .rb__frame[data-foto="0"] .rb__lupa { opacity: 0; }
+    /* La lupa dibujada: un círculo que late suave, como el círculo que sigue al mouse. */
+    .rb__lupa-ico { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ff4fa3;
+      box-shadow: 0 0 0 0 rgba(255, 79, 163, .6); animation: rb-lupa 2.2s ease-out infinite; }
+    @keyframes rb-lupa { 0% { box-shadow: 0 0 0 0 rgba(255, 79, 163, .55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(255, 79, 163, 0); } }
+  }
 
   /* Celular: la foto de puntos arriba y el texto abajo */
   @media (max-width: 900px) {

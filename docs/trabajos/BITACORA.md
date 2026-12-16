@@ -1502,3 +1502,24 @@ El dueño: "La ropa la compramos a medida que nos hacen el pedido, y el pedido t
 - **Sigue pendiente:** los talles de niño (el dueño tiene que consultar cuáles hay), los 5 textos de Destacados (los
   lee el dueño) y las fotos de los rubros que faltan (las manda con nombre). El video con chicos queda afuera: el
   dueño está de acuerdo.
+
+## 55. Talles de niño, rubros con fotos nuevas y aviso del mouse (16/12/2026)
+
+El dueño: "TALLES DEL 8 AL 16 de niño, sábanas y toallas por ahora sacámoslo de rubros también, te mando las imágenes
+que van en el rubro que tiene el nombre […] arriba de las fotos del rubro en pc ponele algo como 'acercá el mouse donde
+quieras ver el detalle' […] debe ser un texto notorio, si no parece que todas las fotos son pixeladas" y "la foto que se
+llama 'shorts' va en el rubro shorts".
+
+- **Talles de niño:** 8, 10, 12, 14 y 16 (antes 4 a 16, de prueba).
+- **Sábanas y toallas** salen de Trabajos (quedan 11 rubros). También se sacaron de la descripción para Google y las IA.
+- **Fotos nuevas por rubro** (las fotos con el nombre del rubro en la carpeta Fotos):
+  - Remeras: REMERAS.jpg (la remera marrón con flores, que estaba en la apertura).
+  - Chombas: CHOMBAS.jpg (el cliente con la chomba de Honda, que estaba en la apertura; ahora se llama chomba-honda).
+  - Empresas: EMPRESAS.jpeg (remeras y gorras de M.O. Electroservice), nueva.
+  - Shorts: SHORTS.jpg (seis shorts de COMU), nueva, achicada de 7680 px a 1800 px.
+  - Las fotos que tenían antes esos rubros pasaron a la apertura y la galería: ninguna se pierde y ninguna se repite.
+- **Aviso del mouse (solo compu con mouse):** arriba de la foto de puntos, en una pastilla con borde rosa y un círculo
+  que late como la lupa: "Acercá el mouse a la foto para ver el detalle". Aparece cuando la foto ya se armó y se apaga en
+  los rubros que todavía no tienen foto (musculosas, pantalones y gorras). En celular no hace falta: ahí la foto queda
+  nítida sola.
+- Pruebas: las que usaban "Toallas" y el rubro 12 ahora usan Gorras y el último rubro; una nueva para el aviso.

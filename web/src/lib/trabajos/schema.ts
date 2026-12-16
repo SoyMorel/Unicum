@@ -12,7 +12,7 @@ export const mediaSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('video'), src: text, poster: text, alt: text }).strict(),
 ]);
 
-// Un rubro de "Qué hacemos" (remeras, buzos, toallas…). mensaje: texto propio para el WhatsApp (opcional).
+// Un rubro de "Qué hacemos" (remeras, buzos, gorras…). mensaje: texto propio para el WhatsApp (opcional).
 // media: opcional; sin foto, el rubro muestra su nombre (armado con partículas o en un recuadro).
 export const rubroSchema = z.object({
   slug,
