@@ -1492,3 +1492,13 @@ voy a mandar después. Sumá solamente los almohadones para el armador" (las ban
   ≥ 0,5 s (de golpe serían 0,025 s).
 
 `npm test` 78/78 · e2e 352 (89 salteadas).
+
+## 54. Pregunta "¿Tienen ropa lista para comprar?" respondida (16/12/2026)
+
+El dueño: "La ropa la compramos a medida que nos hacen el pedido, y el pedido tarda 7 días en entregarse".
+
+- La respuesta ahora dice: "No. Cuando nos hacés el pedido, compramos la prenda, le estampamos tu diseño y te la
+  entregamos. Todo en 7 días como máximo." Ya no está marcada como pendiente, así que se ve en la página.
+- **Sigue pendiente:** los talles de niño (el dueño tiene que consultar cuáles hay), los 5 textos de Destacados (los
+  lee el dueño) y las fotos de los rubros que faltan (las manda con nombre). El video con chicos queda afuera: el
+  dueño está de acuerdo.

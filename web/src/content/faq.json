@@ -46,8 +46,7 @@
       "id": "stock",
       "category": "pedidos",
       "question": "¿Tienen ropa lista para comprar?",
-      "answer": "No: hacemos cada prenda cuando nos la pedís, con tu diseño. Por eso es única.",
-      "pending": true
+      "answer": "No. Cuando nos hacés el pedido, compramos la prenda, le estampamos tu diseño y te la entregamos. Todo en 7 días como máximo."
     },
     {
       "id": "pagos",
