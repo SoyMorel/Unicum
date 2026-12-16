@@ -141,10 +141,13 @@ export function mountParticles(container: HTMLElement, colors: string[]): () => 
 function init(container: HTMLElement, colors: string[], onRestored: () => void): ((free?: boolean) => void) | undefined {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = window.matchMedia('(max-width: 900px)').matches;
-  // En celular, resolución 1x (4 veces menos píxeles): son puntos de luz difusos, no se nota.
-  const dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-  // En celular se anima a 30 fps (partículas lentas: no se percibe y ahorra la mitad del trabajo).
-  const minFrame = small ? 1000 / 30 - 2 : 0;
+  // Resolución 1x también en compu (bitácora 46; antes hasta 2x): son puntos de luz difusos, no se nota y en pantallas
+  // de alta resolución es 4 veces menos trabajo para la placa de video.
+  // En modo liviano (compu lenta o sin placa de video), a 0,6x: un tercio de los píxeles, y siguen siendo luces suaves.
+  const dpr = document.documentElement.classList.contains('modo-liviano') ? 0.6 : 1;
+  // 30 cuadros por segundo cuando el cielo está tranquilo (partículas lentas: no se percibe y ahorra la mitad del
+  // trabajo); 60 solo mientras arma o desarma una figura. En celular y en modo liviano, siempre 30.
+  const tranquilo = 1000 / 30 - 2;
 
   let renderer: Renderer;
   try {
@@ -310,7 +313,9 @@ function init(container: HTMLElement, colors: string[], onRestored: () => void):
   const frame = (t: number) => {
     raf = 0;
     if (lost) return;
-    if (minFrame && t - last < minFrame && !reduce) {
+    const ocupado = morph !== target.morph || blend < 1 || Math.abs(target.spread - spread) > 0.002 || Math.abs(target.speed - speed) > 0.002;
+    const minFrame = small || !ocupado || document.documentElement.classList.contains('modo-liviano') ? tranquilo : 0;
+    if (t - last < minFrame && !reduce) {
       raf = requestAnimationFrame(frame);
       return;
     }

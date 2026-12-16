@@ -2,6 +2,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { trasLaCarga } from './carga';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,13 +34,18 @@ function engage() {
   if (engaged) return;
   engaged = true;
   ENGAGE_EVENTS.forEach((e) => window.removeEventListener(e, engage, { capture: true }));
-  pending.splice(0).forEach((fn) => fn());
-  ScrollTrigger.sort();
-  ScrollTrigger.refresh();
+  // Con la pantalla de carga a la vista, se espera a que se vaya (bitácora 46): mover el mouse sobre ella armaba las
+  // partículas debajo y la animación del logo se trababa.
+  trasLaCarga(() => {
+    pending.splice(0).forEach((fn) => fn());
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  });
 }
 
 export function startOnEngage(fn: () => void) {
-  if (engaged) { fn(); ScrollTrigger.refresh(); return; }
+  if (engaged && !pending.length) { fn(); ScrollTrigger.refresh(); return; }
+  if (engaged) { pending.push(fn); return; }
   pending.push(fn);
   if (armed) return;
   armed = true;

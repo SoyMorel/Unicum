@@ -2,6 +2,8 @@
 // Cielo de partículas de fondo (el mismo de Personalizá). Se arma recién cuando la persona empieza a moverse
 // (scroll, toque, tecla o mouse): así no pesa en la primera carga. Con "reducir movimiento" queda quieto (lo
 // resuelve el propio componente).
+// Bitácora 46: espera a que se vaya la pantalla de carga, y en modo liviano (compu lenta) no se arma o se desarma:
+// queda el fondo de color de la página.
 interface Props { colors: string[] }
 const { colors } = Astro.props;
 ---
@@ -16,17 +18,23 @@ const { colors } = Astro.props;
 
 <script>
   import { startOnEngage } from '../../lib/motion/setup';
+  import { esLiviano } from '../../lib/motion/carga';
 
   const host = document.querySelector<HTMLElement>('[data-cielo]');
   if (host) {
+    let desarmar: (() => void) | null = null;
     startOnEngage(() => {
+      if (esLiviano()) return;
       // Sin React: el mismo cielo de Personalizá, armado directo (particlesSky.ts).
       import('../story/particlesSky').then(({ mountParticles }) => {
+        if (esLiviano()) return;
         const box = document.createElement('div');
         box.className = 'particles';
         host.appendChild(box);
-        mountParticles(box, JSON.parse(host.dataset.colors!));
+        const quitar = mountParticles(box, JSON.parse(host.dataset.colors!));
+        desarmar = () => { quitar(); box.remove(); };
       });
     });
+    window.addEventListener('modo-liviano', () => { desarmar?.(); desarmar = null; });
   }
 </script>

@@ -19,7 +19,10 @@ export default defineConfig({
     timeout: 300_000,
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /fluidez\.spec/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /fluidez\.spec/ },
+    // Fluidez (bitácora 46): mide cuadros por segundo, así que corre al final y de a una prueba por vez (con las demás
+    // pruebas en paralelo la compu está ocupada y los números no dicen nada).
+    { name: 'fluidez', use: { ...devices['Desktop Chrome'] }, testMatch: /fluidez\.spec/, fullyParallel: false, dependencies: ['desktop', 'mobile'] },
   ],
 });

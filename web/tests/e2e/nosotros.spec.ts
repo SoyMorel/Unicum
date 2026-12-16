@@ -144,11 +144,11 @@ test('en celular, Nosotros abre sin pantalla de carga y con el fondo quieto', as
   await page.goto('/nosotros');
   if (isMobile) {
     await expect(page.locator('#preloader')).toBeHidden();
-    await expect(page.locator('.bg__blob').first()).toBeHidden();
   } else {
     await expect(page.locator('#preloader')).toBeVisible();
-    await expect(page.locator('.bg__blob').first()).toBeVisible();
   }
+  // Bitácora 46: el fondo de manchas de color es quieto en celular y también en compu.
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => (a.effect as KeyframeEffect)?.target?.closest?.('.bg')).length)).toBe(0);
 });
 
 // Bitácora 42: las tarjetas de "Lo que nos hace distintos" se trababan. Sin vidrio esmerilado (había que volver a

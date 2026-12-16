@@ -145,6 +145,7 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
 
 <script>
   import { armarGrafiti } from './preloader/grafiti';
+  import { activarLiviano, sinPlacaDeVideo } from '../lib/motion/carga';
 
   const el = document.getElementById('preloader');
   // Solo si se ve (no se vio en esta visita y no es un celular): en celular no se gasta nada.
@@ -152,6 +153,8 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
     const w = window as unknown as { __plActivo?: boolean };
     w.__plActivo = true;
     el.classList.add('is-script');
+    // Mientras está a la vista, la página de atrás no anima nada (las fotos de la apertura, por ejemplo).
+    document.documentElement.classList.add('pl-activo');
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let vivo = true;
     const ocultar = () => {
@@ -159,6 +162,7 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
       vivo = false;
       el.classList.add('is-hidden');
       w.__plActivo = false;
+      document.documentElement.classList.remove('pl-activo');
       try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* modo privado */ }
       // Lo pesado de la página que esperó (por ejemplo, el cielo de partículas de Personalizá) arranca ahora.
       window.dispatchEvent(new Event('preloader:fin'));
@@ -168,11 +172,29 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
 
     // Bitácora 44: la animación arranca recién cuando la página terminó de arrancar y el navegador ya dibuja cuadros
     // seguidos. Si arrancaba antes, en una compu común corría "a ciegas" mientras la página cargaba y se veía a saltos.
-    const arrancar = () => {
+    // Modo liviano (bitácora 46): si la compu ya se marcó como lenta en esta visita, o si los primeros cuadros tardan
+    // mucho, la pantalla de carga va sin manchas de grafiti (el logo se dibuja igual).
+    const liviano = () => {
+      try {
+        const v = sessionStorage.getItem('unicum:liviano');
+        if (v) return Promise.resolve(v === 'si'); // ya medido en esta visita
+      } catch { /* */ }
+      // Sin placa de video (aceleración por hardware apagada): liviano directo, sin medir.
+      if (sinPlacaDeVideo()) { activarLiviano(); return Promise.resolve(true); }
+      return new Promise<boolean>((res) => {
+        const c: number[] = []; let a = performance.now();
+        const tick = (t: number) => { c.push(t - a); a = t; if (c.length < 7) requestAnimationFrame(tick); else { c.sort((x, y) => x - y); res(c[3] > 40); } };
+        requestAnimationFrame(tick);
+      });
+    };
+    const arrancar = async () => {
       if (!vivo) return;
       const capa = el.querySelector<HTMLElement>('[data-pl-spray]');
       const marca = el.querySelector<HTMLElement>('.pl__marca');
-      if (!quieto && capa && marca) armarGrafiti(capa, marca, performance.now());
+      const sinManchas = quieto || (await liviano());
+      if (!vivo) return;
+      if (sinManchas) el.classList.add('pl--liviano');
+      else if (capa && marca) armarGrafiti(capa, marca, performance.now());
       requestAnimationFrame(() => requestAnimationFrame(() => {
         el.classList.add('is-go');
         // Desde acá: el logo termina de dibujarse a los ~2,2 s; si las letras todavía no llegaron, espera, pero el

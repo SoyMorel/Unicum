@@ -86,6 +86,8 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <script is:inline>
       document.documentElement.classList.add('js');
       // ?carga en la dirección: la pantalla de carga se vuelve a ver aunque ya se haya visto (bitácora 44).
+      // Modo liviano (bitácora 46): si en esta visita la compu resultó lenta, la página arranca ya aliviana.
+      try { if (sessionStorage.getItem('unicum:liviano') === 'si') document.documentElement.classList.add('modo-liviano'); } catch (e) {}
       try { if (sessionStorage.getItem('unicum:seen') && !/[?&]carga\b/.test(location.search)) document.documentElement.classList.add('seen'); } catch (e) {}
     </script>
   </head>
@@ -100,8 +102,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <script>
       import '../scripts/reveal';
       import { trackWhatsappLinks } from '../lib/analytics';
+      import { vigilarFluidez } from '../lib/motion/carga';
       // Cuenta en Analytics cada toque a un link de WhatsApp (desde qué página, qué botón y qué sección).
       trackWhatsappLinks();
+      // Si la compu no llega a una fluidez mínima, la página pasa sola a modo liviano (bitácora 46).
+      vigilarFluidez();
     </script>
   </body>
 </html>

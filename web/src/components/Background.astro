@@ -1,35 +1,16 @@
-<div class="bg" aria-hidden="true">
-  <span class="bg__blob bg__blob--violet"></span>
-  <span class="bg__blob bg__blob--blue"></span>
-  <span class="bg__blob bg__blob--magenta"></span>
-</div>
+<div class="bg" aria-hidden="true"></div>
 
 <style>
-  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--color-bg); }
-  .bg__blob {
-    position: absolute;
-    width: 80vmax;
-    height: 80vmax;
-    border-radius: 50%;
-    opacity: 0.6;
-    will-change: transform;
-    animation: drift 24s ease-in-out infinite alternate;
-  }
-  .bg__blob--violet { background: radial-gradient(closest-side, var(--violet), transparent); top: -30vmax; left: -25vmax; }
-  .bg__blob--blue { background: radial-gradient(closest-side, var(--blue), transparent); top: -25vmax; right: -35vmax; opacity: 0.45; animation-delay: -8s; }
-  .bg__blob--magenta { background: radial-gradient(closest-side, var(--magenta), transparent); bottom: -45vmax; left: 10vmax; opacity: 0.4; animation-delay: -16s; }
-  @keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.15) rotate(8deg); } }
-  @media (prefers-reduced-motion: reduce) { .bg__blob { animation: none; } }
-  /* Celular: las mismas tres luces pintadas una sola vez en el fondo, quietas. Las manchas animadas (capas enormes que
-     el teléfono redibuja) trababan la carga; en pantalla chica el movimiento lento casi no se notaba. */
-  @media (max-width: 900px) {
-    .bg__blob { display: none; }
-    .bg {
-      background:
-        radial-gradient(60vmax 60vmax at 0% 0%, color-mix(in srgb, var(--violet) 60%, transparent), transparent 70%),
-        radial-gradient(55vmax 55vmax at 100% 5%, color-mix(in srgb, var(--blue) 40%, transparent), transparent 70%),
-        radial-gradient(60vmax 60vmax at 40% 100%, color-mix(in srgb, var(--magenta) 35%, transparent), transparent 70%),
-        var(--color-bg);
-    }
+  /* Las tres luces de la marca (violeta, azul y magenta) pintadas una sola vez en el fondo, quietas.
+     Bitácora 46: antes, en compu, eran tres manchas enormes que se movían todo el tiempo; aunque fuera lento, la placa
+     de video las redibujaba en cada cuadro (en una compu común la página iba trabada). En celular ya eran quietas
+     desde la bitácora 21. */
+  .bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(60vmax 60vmax at 0% 0%, color-mix(in srgb, var(--violet) 60%, transparent), transparent 70%),
+      radial-gradient(55vmax 55vmax at 100% 5%, color-mix(in srgb, var(--blue) 40%, transparent), transparent 70%),
+      radial-gradient(60vmax 60vmax at 40% 100%, color-mix(in srgb, var(--magenta) 35%, transparent), transparent 70%),
+      var(--color-bg);
   }
 </style>

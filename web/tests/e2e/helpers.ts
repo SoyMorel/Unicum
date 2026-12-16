@@ -10,6 +10,8 @@ export async function prepare(page: Page, opts: { cookies?: 'sin-contestar' } = 
   }
   await page.addInitScript(() => {
     try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* */ }
+    // Sin modo liviano automático: con la compu cargada por las pruebas en paralelo, se activaba sin motivo.
+    try { sessionStorage.setItem('unicum:liviano', 'no'); } catch { /* */ }
     const w = window as unknown as { __opened: string[] };
     w.__opened = [];
     window.open = ((url: string) => { w.__opened.push(String(url)); return null; }) as typeof window.open;

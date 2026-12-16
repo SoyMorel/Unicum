@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // hechas con partículas, la U con el infinito que se dibuja sola (plateada, sólida), "UNICUM" que aparece debajo y un
 // destello. Unos 2 s, nunca más de 3. Una vez por visita, solo en compu, en Trabajos, Personalizá, Nosotros y Preguntas.
 const abrir = async (page: import('@playwright/test').Page, url: string) => {
-  await page.addInitScript(() => { try { localStorage.setItem('unicum:cookies', 'no'); } catch { /* */ } });
+  await page.addInitScript(() => { try { localStorage.setItem('unicum:cookies', 'no'); sessionStorage.setItem('unicum:liviano', 'no'); } catch { /* */ } });
   await page.goto(url);
 };
 

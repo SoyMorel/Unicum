@@ -247,7 +247,8 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
     return null;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, o.small ? 1.5 : 2);
+  // Bitácora 46: hasta 1,25x (antes 2x en compu): los puntos son suaves y no se nota; es mucho menos trabajo.
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
   let renderer: Renderer;
   try {
     renderer = new Renderer({ dpr, alpha: true, depth: false, antialias: false });
@@ -342,11 +343,15 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
   let time = 0;
   let settle = 0;
   let visible = false;
-  const minFrame = o.small ? 1000 / 30 - 2 : 0;
+  // 30 cuadros por segundo cuando la foto ya está armada y nada cambia; 60 mientras se arma, cambia de rubro o sigue
+  // al mouse. En celular y en modo liviano, siempre 30 (bitácora 46).
+  const tranquilo = 1000 / 30 - 2;
+  let quieta = false;
   const frame = (t: number) => {
     raf = 0;
     if (!visible || document.hidden) return;
     raf = requestAnimationFrame(frame);
+    const minFrame = o.small || quieta || document.documentElement.classList.contains('modo-liviano') ? tranquilo : 0;
     if (minFrame && t - last < minFrame) return;
     const dt = Math.min(64, t - last);
     last = t;
@@ -370,8 +375,11 @@ export async function createPhotoParticles(o: PhotoParticlesOptions): Promise<Ph
     settle += Math.max(-dt / 400, Math.min(dt / 1000, want - settle));
     const shown = ease(settle);
     program.uniforms.uSettle.value = shown;
-    pointer.x += (mouse.x - pointer.x) * 0.2;
-    pointer.y += (mouse.y - pointer.y) * 0.2;
+    const mx = mouse.x - pointer.x, my = mouse.y - pointer.y;
+    pointer.x += mx * 0.2;
+    pointer.y += my * 0.2;
+    quieta = Math.abs(target.f - cur.f) < 0.001 && Math.abs(target.intro - cur.intro) < 0.001 && Math.abs(want - settle) < 0.001
+      && Math.abs(mx) + Math.abs(my) < 0.5;
     program.uniforms.uMouse.value = [pointer.x, pointer.y];
     renderer.render({ scene: mesh });
     o.onFrame?.(cur.f, cur.intro, shown);

@@ -1329,3 +1329,36 @@ tener un efecto al pasar el mouse acorde a la página y, al tocarlo, llevar al a
 
 Pruebas nuevas en `destacados.spec.ts` (link, efecto con el mouse, teclado). 51 pruebas de Destacados, finales,
 Analytics y textos pasan.
+
+## 46. Fluidez real: el sitio liviano en cualquier compu (16/12/2026)
+
+El dueño: "en Edge funciona pasable, en Opera GX funciona muy lagueado, tanto la pantalla de carga como la página
+general; las reglas de oro son rendimiento, escalabilidad y seguridad". Plan aprobado completo; fondo de manchas: quieto.
+
+Medido con la CPU 6 veces más lenta (cuadros por segundo; lo ideal es 60): Trabajos quieta 18 y bajando 14,
+Personalizá 22 y 11, pantalla de carga 15-18. Sacando las manchas de grafiti casi no cambiaba: lo que pesaba era la
+página de atrás. Causas: los dos lienzos de partículas (cielo y rubros) se redibujaban a 60 por segundo a doble
+resolución aunque no se vieran o estuvieran tapados; tres manchas de color enormes del fondo se movían todo el tiempo;
+y lo pesado arrancaba debajo de la pantalla de carga. Además, la compu de pruebas dibuja el 3D sin placa de video y es
+muchísimo más lento: lo mismo le pasa a un navegador con la "aceleración por hardware" apagada (probable en Opera GX).
+
+- **La página duerme durante la pantalla de carga** (`lib/motion/carga.ts`): lo que arranca "al primer movimiento"
+  (cielo, partículas de los rubros) espera a que se vaya; las fotos de la apertura no flotan debajo.
+- **Partículas más livianas:** el cielo a 1x (antes hasta 2x) y a 30 cuadros por segundo cuando está tranquilo (60
+  solo mientras arma una figura); las de los rubros hasta 1,25x y a 30 cuando la foto ya está armada y nada cambia.
+- **Fondo de manchas de color quieto** también en compu (pintado una vez, como en celular).
+- **Fotos de la apertura:** flotan solo mientras se ven.
+- **Modo liviano automático:** si el navegador dibuja sin placa de video, o si al medir 45 cuadros con la página quieta
+  el del medio tarda más de 30 ms, se activa solo y se recuerda en la visita: Trabajos sin cielo de partículas (queda
+  el fondo de color), partículas a 30 cuadros, el cielo de Personalizá a 0,6x y la pantalla de carga sin manchas.
+- **Pruebas de fluidez** (`fluidez.spec.ts`, proyecto "fluidez" que corre al final y de a una): con la CPU 6 veces
+  más lenta, Trabajos y Personalizá quietas ≥ 45, Trabajos bajando ≥ 30, pantalla de carga ≥ 24; fondo quieto; fotos
+  quietas fuera de pantalla; cielo a 1x y esperando la pantalla de carga; modo liviano sin placa de video y en compu
+  lenta. Arreglado de paso: los efectos de mouse de "Tu trabajo acá" en el formato que revisa la prueba de celular.
+
+Resultado (CPU 6x, versión liviana, que es la que ve una compu así): Trabajos quieta 55 y bajando 43, Personalizá 60
+y 36, Preguntas 57 y 32, pantalla de carga 37-45. La versión completa en esta compu de pruebas (sin placa de video)
+sigue más lenta (Trabajos 24): en una compu con placa de video tiene que andar bien, pero no está medido en una real.
+
+`npm test` 76/76 · e2e 324 (87 salteadas) · Lighthouse celular: Trabajos 89, Personalizá 95, Nosotros 95, Preguntas 97,
+Destacados 90 (accesibilidad 100). Seguridad: sin cambios (la consulta a la placa de video no sale de la compu).

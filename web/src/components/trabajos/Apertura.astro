@@ -55,6 +55,8 @@ const { text, fotos } = Astro.props;
   .ap__float :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .ap__after { position: absolute; top: 9vh; opacity: 0; }
   @keyframes ap-float { 50% { transform: translateY(-10px) rotate(.6deg); } }
+  /* Bitácora 46: las fotos flotan solo mientras se ven (y no debajo de la pantalla de carga). */
+  .ap.is-fuera .ap__float, :global(html.pl-activo) .ap__float { animation-play-state: paused; }
 
   /* Sin animación de scroll (sin JS o con "reducir movimiento"): el título arriba y la grilla debajo, sin taparse. */
   :global(html:not(.ap-motion)) .ap { height: auto; min-height: 100svh; padding: 18vh var(--gutter) 10vh; gap: 6vh; align-content: center; }
@@ -71,6 +73,10 @@ const { text, fotos } = Astro.props;
 
 <script>
   import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+
+  // Las fotos dejan de flotar cuando la apertura no está en pantalla (bitácora 46: no gastar en lo que no se ve).
+  const apertura = document.querySelector<HTMLElement>('[data-apertura]');
+  if (apertura) new IntersectionObserver(([e]) => apertura.classList.toggle('is-fuera', !e.isIntersecting)).observe(apertura);
 
   // Las fotos arrancan desordenadas por los bordes y se ordenan en la grilla al bajar.
   if (!prefersReducedMotion()) {

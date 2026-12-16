@@ -48,14 +48,9 @@ const { text, numero, flip } = Astro.props;
   .dc__go { font-size: .9rem; font-weight: 700; color: #fff; padding: 8px 16px; border-radius: 999px;
     background: linear-gradient(135deg, #973bed, #ff0066); opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1); }
   /* Encendido: el borde se completa en rosa, brilla con los colores de la marca, el + gira y se llena. */
-  @media (hover: hover) and (pointer: fine) {
-    .dc__frame:hover { animation: none; border-style: solid; border-color: #ff4d94; transform: translateY(-6px);
-      background: radial-gradient(closest-side, rgba(255, 0, 102, .22), rgba(151, 59, 237, .12) 70%, transparent);
-      box-shadow: 0 24px 60px rgba(151, 59, 237, .35), 0 0 0 6px rgba(255, 77, 148, .12); }
-    .dc__frame:hover .dc__plus { transform: rotate(90deg) scale(1.08); background: #ff0066; border-color: #ff0066; }
-    .dc__frame:hover .dc__hint { color: #fff; }
-    .dc__frame:hover .dc__go { opacity: 1; transform: none; }
-  }
+  @media (hover: hover) and (pointer: fine) { .dc__frame:hover { animation: none; border-style: solid; border-color: #ff4d94; transform: translateY(-6px); background: radial-gradient(closest-side, rgba(255, 0, 102, .22), rgba(151, 59, 237, .12) 70%, transparent); box-shadow: 0 24px 60px rgba(151, 59, 237, .35), 0 0 0 6px rgba(255, 77, 148, .12); } }
+  @media (hover: hover) and (pointer: fine) { .dc__frame:hover .dc__plus { transform: rotate(90deg) scale(1.08); background: #ff0066; border-color: #ff0066; } }
+  @media (hover: hover) and (pointer: fine) { .dc__frame:hover .dc__hint { color: #fff; } .dc__frame:hover .dc__go { opacity: 1; transform: none; } }
   .dc__frame:active { transform: scale(.98); }
   .dc__frame:focus-visible { outline: 2px solid #fff; outline-offset: 6px; animation: none; border-style: solid; border-color: #ff4d94; }
   .dc__frame:focus-visible .dc__go { opacity: 1; transform: none; }
