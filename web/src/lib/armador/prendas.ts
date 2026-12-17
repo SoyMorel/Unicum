@@ -54,7 +54,7 @@ export const PRENDAS: Record<string, Prenda> = {
       front: ['M78 34 Q100 62 122 34', 'M70 152 L130 152 L140 190 L60 190 Z', 'M94 58 L94 84', 'M106 58 L106 84'],
       back: ['M76 32 Q100 78 124 32'],
     },
-    zonas: { front: { frente: [74, 88, 52, 50], pecho: [114, 62, 18, 18] }, back: { espalda: [64, 82, 72, 84] } },
+    zonas: { front: { frente: [78, 90, 52, 46], pecho: [126, 70, 14, 14] }, back: { espalda: [66, 88, 68, 74] } },
   },
   short: {
     cuerpo: { front: SHORT, back: SHORT },

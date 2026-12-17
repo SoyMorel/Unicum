@@ -9,5 +9,5 @@ chomba, musculosa y almohadón, que es solo blanco). Si falta una foto, el armad
 
 Bitácora 52-53: las fotos negras son las del dueño (achicadas de 1600 x 1760); el almohadón es blanco.
 Las remeras, chombas y musculosas blancas se hicieron aclarando las
-negras (la percha queda igual). Falta la campera (frente y espalda). Short, pantalón, gorra y almohadón van solo
+negras (la percha queda igual). La campera (frente y espalda) llegó en la bitácora 57. Short, pantalón, gorra y almohadón van solo
 de frente. Las zonas de estampa se acomodan a cada foto en `src/lib/armador/prendas.ts`.

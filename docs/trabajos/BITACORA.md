@@ -1538,3 +1538,15 @@ congruente con la página, subí foto de gorras y musculosas, falta solo de pant
   medio y sin el texto de abajo ("GORRAS PERSONALIZADAS"), que el recuadro cortaba a la mitad.
 - Solo **Pantalones** sigue sin foto (las partículas arman su nombre). Las pruebas del rubro sin foto ahora usan
   Pantalones.
+
+## 57. Campera en el armador con las fotos del dueño (16/12/2026)
+
+El dueño mandó la campera negra de frente (con cierre y capucha) y de espalda. "Al momento no encuentro fotos de
+pantalones, así que por ahora quedará así."
+
+- `campera-negro-frente.webp` y `campera-negro-espalda.webp` (800 x 880, fondo transparente, igual que las demás).
+- Zonas de estampa acomodadas a la foto: el frente centrado sobre el cierre (arriba de los bolsillos), el pecho del
+  lado izquierdo de quien la usa y la espalda debajo de la capucha.
+- La campera de frente de la foto es con cierre: un dibujo grande adelante queda cortado por el cierre. Para el dueño:
+  en las camperas con cierre conviene ofrecer pecho y espalda.
+- Pantalones sigue sin foto (en Trabajos y en el armador, que usa el dibujo de muestra).
