@@ -84,7 +84,8 @@ const path = rutaLimpia(Astro.url.pathname);
   @media (hover: hover) and (pointer: fine) { .nav__link:hover { background: rgba(255, 255, 255, 0.08); } }
   .nav__link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .nav__icon { width: 28px; height: 28px; flex-shrink: 0; object-fit: contain; }
-  .nav__label { font-size: 0.72rem; line-height: 1.1; letter-spacing: 0.02em; white-space: nowrap; }
+  /* 12 px como mínimo para leer cómodo (bitácora 66). */
+  .nav__label { font-size: 0.75rem; line-height: 1.1; letter-spacing: 0.02em; white-space: nowrap; }
 
   /* Celular: una barra arriba con los 5 botones repartidos en todo el ancho. */
   @media (max-width: 900px) {
@@ -105,8 +106,9 @@ const path = rutaLimpia(Astro.url.pathname);
     .nav__menu li { flex: 1; min-width: 0; }
     .nav__link { min-height: 52px; padding: 6px 0 5px; gap: 3px; }
     .nav__icon { width: 24px; height: 24px; }
-    .nav__label { font-size: 0.72rem; letter-spacing: 0; }
+    .nav__label { font-size: 0.75rem; letter-spacing: 0; }
   }
-  /* Celulares angostos (iPhone SE): las palabras un poco más chicas, para que no se toquen. */
-  @media (max-width: 360px) { .nav__label { font-size: 0.64rem; } }
+  /* Celulares angostos: las palabras un poco más chicas, para que no se toquen (a 320 px no entra más). */
+  @media (max-width: 380px) { .nav__label { font-size: 0.7rem; } }
+  @media (max-width: 340px) { .nav__label { font-size: 0.66rem; } }
 </style>

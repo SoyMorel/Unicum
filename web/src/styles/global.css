@@ -82,6 +82,11 @@ h2 { font-family: var(--font-serif); font-weight: 400; }
   transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out), filter 0.9s var(--ease-out);
 }
 .js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
+/* Bitácora 66: en pantallas táctiles (celular) el texto aparece sin desenfoque: el desenfoque obliga a redibujar
+   cada bloque en cada cuadro y en un celular débil se nota. Queda el fundido y la subida. */
+@media (pointer: coarse) {
+  .js [data-reveal] { filter: none; transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

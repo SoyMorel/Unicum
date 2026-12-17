@@ -81,6 +81,8 @@ const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id
   .faq-item[open] .faq-item__num { -webkit-text-stroke-color: transparent; color: transparent; -webkit-text-fill-color: transparent; }
   .faq-item:not([open]) .faq-item__num { -webkit-text-fill-color: transparent; background: none; }
 
+  /* Una palabra muy larga (un link, un mail) baja de renglón en vez de salirse de la pantalla (bitácora 66). */
+  .faq-item__q, .faq-item__answer { overflow-wrap: anywhere; }
   .faq-item__q { display: grid; gap: 4px; }
   .faq-item__cat { font-family: var(--font-display); letter-spacing: 0.24em; font-size: 0.8rem; color: #c9a4ff; }
   .faq-item__text { font-family: var(--font-body); font-weight: 500; font-size: clamp(1.05rem, 1.7vw, 1.3rem); line-height: 1.35; }

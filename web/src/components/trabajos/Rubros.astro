@@ -148,7 +148,9 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
     .rb.is-dots { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: start; gap: 2vh;
       padding: calc(64px + 1vh) var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px)); }
     .is-dots .rb__frame { grid-row: 1; justify-self: center; align-self: center; height: 100%; max-height: 42vh; max-height: 42svh; }
-    .is-dots .rb__copy { grid-row: 2; gap: 2vh; }
+    /* Sin tope de ancho (bitácora 66): en tablet la fila de rubros se cortaba a la mitad de la pantalla. El texto de cada
+       rubro ya tiene su propio tope (34ch), así que no se estira. */
+    .is-dots .rb__copy { grid-row: 2; gap: 2vh; max-width: none; }
     /* El título no entra en pantalla, pero sigue para los lectores de pantalla (y el orden de títulos queda bien). */
     .is-dots .rb__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .is-dots .rb-item__num { font-size: 3.2rem; }

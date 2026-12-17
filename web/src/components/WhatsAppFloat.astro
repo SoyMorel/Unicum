@@ -18,11 +18,18 @@ const href = whatsappUrl(site.whatsapp, conSaludo('Quiero consultar sobre sus pr
     display: grid; place-items: center;
     background: #25d366;
     box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease;
   }
   @media (hover: hover) and (pointer: fine) { .wa:hover { transform: scale(1.08); box-shadow: 0 16px 36px rgba(37, 211, 102, 0.45); } }
   .wa img { filter: brightness(0) invert(1); }
   @media (max-width: 900px) { .wa { width: 58px; height: 58px; right: 16px; bottom: 16px; } }
+  /* Bitácora 66: en celular, mientras la persona escribe (buscador de preguntas, notas del armador) el teclado sube y
+     el botón quedaba encima del campo, tapando la cruz para borrar. Se esconde mientras escribe y vuelve al terminar. */
+  @media (pointer: coarse) {
+    :global(html:has(:is(input:not([type="radio"], [type="checkbox"], [type="file"]), textarea):focus)) .wa {
+      opacity: 0; pointer-events: none; transform: scale(0.8);
+    }
+  }
   /* iPhone: por encima de la barra de inicio y lejos de la muesca en horizontal. */
   .wa { margin: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0; }
 </style>

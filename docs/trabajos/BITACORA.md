@@ -1789,3 +1789,38 @@ Medido en el navegador con la compu frenada ×4, subiendo un dibujo con fondo bl
     entrada. Ahora se redondea la medida.
   - Las pruebas de cookies corrieron 8 veces seguidas: 80/80.
   - Resultado: e2e completo 364 pasaron.
+
+## 66. Detalles menores del informe (17/12/2026)
+
+Ningún texto visible cambió.
+
+- **Menú:** las palabras pasaron de 10 a 11,5 px a 12 px en celulares de 390 px o más y en compu. En los más
+  angostos quedan en 11,2 px (360) y 10,6 px (320), porque más grande no entra "Personalizá". Medido: ninguna palabra
+  se corta ni se toca con la de al lado.
+- **Preguntas frecuentes:**
+  - Las categorías miden 44 px de alto (antes 40), cómodas para el dedo.
+  - Una palabra muy larga, como un link o un mail, baja de renglón en vez de salirse de la pantalla.
+- **Botón de WhatsApp flotante:** en celular se esconde mientras la persona escribe (buscador de preguntas, notas
+  del armador). Con el teclado abierto tapaba la cruz para borrar. Vuelve solo al terminar.
+- **Armador:**
+  - El botón "Ir a WhatsApp" del cartel ahora es verde, como pedía el código. El estilo base del botón le ganaba y se
+    veía negro. Verificado en el navegador: rgb(37, 211, 102).
+  - En el mensaje de WhatsApp, las notas de varios renglones quedan todas corridas debajo de "Notas:". Hay prueba
+    unitaria nueva.
+- **Letra del logo (Cinzel):** se carga solo en Nosotros, el único lugar donde se usa.
+- **Fotos horizontales en Destacados, por ejemplo Montañas:**
+  - El recuadro es vertical. El navegador elegía la versión de la foto por el ancho y la estiraba al doble para llenar
+    el alto, y por eso se veía borrosa.
+  - Ahora pide una versión con el alto suficiente. Montañas baja la de 1800 × 1013 y se ve nítida.
+  - El recorte (se ve la pierna del conjunto) queda a decisión del dueño. Hay otra foto vertical sin usar
+    (conjunto-montanas-3.jpg).
+- **Rubros en tablet:** la fila de rubros se cortaba a la mitad de la pantalla ("PANTALO…"). Ahora llega hasta el botón
+  de WhatsApp y entran los 9.
+- **Texto que aparece al bajar:** en pantallas táctiles ya no se desenfoca al entrar. El desenfoque obliga a
+  redibujar en cada cuadro. Quedan el fundido y la subida.
+- **Revisados y sin cambio:**
+  - La galería ya carga sus fotos al acercarse (lazy). Que el navegador las pida un poco antes de verlas es normal.
+  - La dirección oficial de la página de error y las barras al final ya se arreglaron en la bitácora 61.
+- **Pruebas:**
+  - Unitarias 85/85 y astro check sin errores.
+  - e2e 365/365 sin reintentos.

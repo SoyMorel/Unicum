@@ -139,7 +139,8 @@ const waHref = whatsappUrl(site.whatsapp, conSaludo(content.cta.message));
   .faq__search input::placeholder { color: rgba(255, 255, 255, 0.5); }
   .faq__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .faq__chip {
-    min-height: 40px; padding: 0 18px; border-radius: var(--radius-pill);
+    /* 44 px: el mínimo cómodo para el dedo (bitácora 66). */
+    min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill);
     border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--color-muted);
     font: 500 0.92rem var(--font-body); cursor: pointer;
     transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;

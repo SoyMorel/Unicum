@@ -11,6 +11,11 @@ describe('mensaje de WhatsApp de Personalizá', () => {
     expect(msg).toBe('¡Hola Unicum! Quiero mi diseño personalizado:\n• Remera premium adulto, color negro, talle M, estampa: frente + espalda\n  Notas: Logo chico\nTe paso mi dibujo o mi logo por acá.');
     expect(msg).not.toMatch(/\$/);
   });
+  // Bitácora 66: notas de varios renglones quedan todas corridas, debajo de "Notas:" (no pegadas al margen).
+  it('las notas de varios renglones quedan alineadas', () => {
+    const msg = buildCustomMessage({ garment: 'remera', version: 'premium', color: 'negro', size: 'M', zones: ['frente'], notes: 'Logo chico\nEn dorado' }, opts, '¡Hola Unicum!');
+    expect(msg).toContain('  Notas: Logo chico\n    En dorado\n');
+  });
   it('aclara el talle especial', () => {
     const msg = buildCustomMessage({ garment: 'remera', version: 'premium', color: 'blanco', size: '6', zones: ['pecho'] }, opts, '¡Hola Unicum!');
     expect(msg).toContain('talle 6 (especial)');

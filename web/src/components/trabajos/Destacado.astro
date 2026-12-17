@@ -13,6 +13,23 @@ interface Props { d: Destacado; index: number }
 const { d, index } = Astro.props;
 const [main, extra] = d.media;
 const id = `dest-${d.slug}`;
+// Bitácora 66: los recuadros son verticales (4:5) y la foto los llena recortándose. Con una foto horizontal, el
+// navegador elegía la versión por el ancho del recuadro y la estiraba al doble para llenar el alto (se veía borrosa,
+// como en Montañas). Ahora pide una versión tanto más ancha como haga falta para que el alto alcance.
+const RECUADRO = 4 / 5;
+const anchoExtra = (m: Destacado['media'][number] | undefined) => {
+  if (!m || m.type !== 'image') return 1;
+  const img = mediaImage(m);
+  return Math.max(1, img.width / img.height / RECUADRO);
+};
+const fotos = [main, extra].map((m, i) => {
+  const k = anchoExtra(m);
+  const [anchos, celu, compu] = i ? [[240, 420, 640], 40, 240] : [[360, 640, 960], 72, 420];
+  return {
+    widths: anchos.map((w) => Math.round(w * k)),
+    sizes: `(max-width: 900px) ${Math.round(celu * k)}vw, ${Math.round(compu * k)}px`,
+  };
+});
 // Póster de cada video, optimizado (sin esto viajaba la foto original entera, que puede pesar varios MB).
 const posters = await Promise.all([main, extra].map(async (m) =>
   m?.type === 'video' ? (await getImage({ src: mediaImage(m), width: 960, format: 'webp', quality: 80 })).src : undefined));
@@ -25,8 +42,7 @@ const posters = await Promise.all([main, extra].map(async (m) =>
         {m.type === 'video' ? (
           <video src={`/media/${m.src}`} poster={posters[i]} aria-label={m.alt} muted playsinline loop preload="none" data-inview></video>
         ) : (
-          <Image src={mediaImage(m)} alt={m.alt} widths={i ? [240, 420, 640] : [360, 640, 960]}
-            sizes={i ? '(max-width: 900px) 40vw, 240px' : '(max-width: 900px) 72vw, 420px'}
+          <Image src={mediaImage(m)} alt={m.alt} widths={fotos[i].widths} sizes={fotos[i].sizes}
             loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 && i === 0 ? 'high' : 'auto'} />
         )}
       </figure>

@@ -19,7 +19,8 @@ export function buildCustomMessage(design: CustomDesign, options: Options, greet
   const prenda = unico ? (garment?.label ?? design.garment) : `${garment?.label ?? design.garment} ${lower(version?.label ?? design.version)}`;
   const talle = unico ? '' : `, talle ${design.size}${special ? ' (especial)' : ''}`;
   lines.push(`• ${prenda}, color ${lower(colorLabel)}${talle}, estampa: ${design.zones.map((z) => lower(zoneLabel(z))).join(' + ')}`);
-  if (design.notes) lines.push(`  Notas: ${design.notes}`);
+  // Cada renglón de las notas va corrido, debajo de "Notas:" (bitácora 66).
+  if (design.notes) lines.push(`  Notas: ${design.notes.replace(/\n/g, '\n    ')}`);
   lines.push(extra.conFoto ? 'Te mando la foto de mi prenda armada.' : 'Te paso mi dibujo o mi logo por acá.');
   return lines.join('\n');
 }
