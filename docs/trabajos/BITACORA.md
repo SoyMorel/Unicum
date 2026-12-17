@@ -1550,3 +1550,19 @@ pantalones, así que por ahora quedará así."
 - La campera de frente de la foto es con cierre: un dibujo grande adelante queda cortado por el cierre. Para el dueño:
   en las camperas con cierre conviene ofrecer pecho y espalda.
 - Pantalones sigue sin foto (en Trabajos y en el armador, que usa el dibujo de muestra).
+
+## 58. Textos de Destacados con la historia de cada trabajo (16/12/2026)
+
+El dueño: "los textos de destacados tienen que ser más personales, con una explicación de por qué los hicimos". Mandó
+un borrador de cada uno y pidió redactarlos "poniendo emoción a cada oración" (con /instagram-agent:ig-human). Los
+aprobó con "Sí, ponelos".
+
+- Almohadones: la hija que le regaló uno a su mamá, el primer almohadón que estampamos y los 5 más para sus amigas.
+- Chomba: la primera vez que nos eligió un negocio de verdad (4 chombas).
+- Bandera scout: la vieron en la caminata de la peregrinación de Luján y quisieron una propia.
+- Montañas: el nene que tenía que actuar de montaña en el colegio.
+- Camperas docentes: querían llegar al colegio todos juntos, con la misma campera.
+- Frases agregadas que el dueño revisó: "todavía nos emociona acordarnos", "listo para el acto", "Ahora se los
+  reconoce de lejos". La etiqueta de la chomba sigue "Con nombre propio" (se le propuso "Un negocio", sin respuesta).
+- El control de texto de máquina dio 42,9/100: está pensado para el inglés (busca contracciones y datos concretos) y
+  subirlo pedía inventar datos.
