@@ -1627,3 +1627,5 @@ aprobó con "Sí, ponelos".
 - Pruebas: 78/78 unitarias, astro check 0 errores, e2e 353 + 1 inestable (subir dibujo; pasó al repetir).
 - Para el dueño: el destacado de los almohadones se lee "PARA PARA REGALAR", porque la etiqueta "Para" se suma al
   texto "Para regalar". No se tocó: es un texto.
+
+- El dueño eligió que diga "Para regalar": el texto del almohadón pasó a "Regalar" (la palabra "Para" la pone la página).
