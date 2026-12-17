@@ -222,11 +222,18 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
         const v = sessionStorage.getItem('unicum:liviano');
         if (v) return Promise.resolve(v === 'si'); // ya medido en esta visita
       } catch { /* */ }
-      // Sin placa de video (aceleración por hardware apagada): liviano directo, sin medir.
-      if (sinPlacaDeVideo()) { activarLiviano(); return Promise.resolve(true); }
+      // Sin placa de video (aceleración por hardware apagada): liviano. La pregunta va en segundo plano (bitácora 62)
+      // mientras se miden los primeros cuadros; si contestó que no hay placa antes de que terminen, va liviano.
+      let sinPlaca = false;
+      sinPlacaDeVideo().then((sin) => { if (sin) { sinPlaca = true; activarLiviano(); } });
       return new Promise<boolean>((res) => {
         const c: number[] = []; let a = performance.now();
-        const tick = (t: number) => { c.push(t - a); a = t; if (c.length < 7) requestAnimationFrame(tick); else { c.sort((x, y) => x - y); res(c[3] > 40); } };
+        const tick = (t: number) => {
+          c.push(t - a); a = t;
+          if (c.length < 7) { requestAnimationFrame(tick); return; }
+          c.sort((x, y) => x - y);
+          res(sinPlaca || c[3] > 40);
+        };
         requestAnimationFrame(tick);
       });
     };

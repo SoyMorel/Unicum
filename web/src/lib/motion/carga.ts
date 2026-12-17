@@ -29,24 +29,27 @@ export function activarLiviano() {
 }
 
 // ¿El navegador dibuja el 3D sin placa de video? Pasa con la "aceleración por hardware" apagada (por ejemplo en
-// Opera GX) o sin placa: las partículas las calcula el procesador y todo se traba. Se pregunta una vez, con un lienzo
-// chico que se libera enseguida.
-let sinPlaca: boolean | undefined;
-export function sinPlacaDeVideo(): boolean {
-  if (sinPlaca === undefined) sinPlaca = preguntarPlaca();
-  return sinPlaca;
+// Opera GX) o sin placa: las partículas las calcula el procesador y todo se traba. Se pregunta una vez y en segundo
+// plano (placa.worker.ts; bitácora 62): antes se creaba un lienzo 3D en la página y eso la trababa hasta 0,7 s.
+// Si el navegador no puede preguntar en segundo plano, se asume que hay placa: igual queda la medición de cuadros.
+let placa: Promise<boolean> | undefined;
+export function sinPlacaDeVideo(): Promise<boolean> {
+  return (placa ??= preguntarPlaca());
 }
-function preguntarPlaca(): boolean {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl');
-    if (!gl) return true;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const nombre = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(nombre);
-  } catch {
-    return true;
-  }
+function preguntarPlaca(): Promise<boolean> {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return Promise.resolve(false);
+  return new Promise((listo) => {
+    let w: Worker | undefined;
+    const fin = (sinPlaca: boolean) => { listo(sinPlaca); w?.terminate(); };
+    try {
+      w = new Worker(new URL('./placa.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return fin(false);
+    }
+    w.onmessage = (e) => fin(e.data === true);
+    w.onerror = () => fin(false);
+    setTimeout(() => fin(false), 4000);
+  });
 }
 
 // Sin placa de video: modo liviano directo. Si no, mide unos 45 cuadros con la página quieta (después de la pantalla
@@ -56,8 +59,8 @@ export function vigilarFluidez() {
   let guardado: string | null = null;
   try { guardado = sessionStorage.getItem(CLAVE); } catch { /* */ }
   if (guardado || matchMedia('(max-width: 900px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (sinPlacaDeVideo()) { activarLiviano(); return; }
   const medir = () => {
+    if (esLiviano()) return;
     if (document.hidden) { document.addEventListener('visibilitychange', medir, { once: true }); return; }
     const cuadros: number[] = [];
     let antes = performance.now();
@@ -71,7 +74,10 @@ export function vigilarFluidez() {
     };
     requestAnimationFrame(tick);
   };
-  trasLaCarga(() => setTimeout(medir, 1200));
+  sinPlacaDeVideo().then((sinPlaca) => {
+    if (sinPlaca) activarLiviano();
+    else trasLaCarga(() => setTimeout(medir, 1200));
+  });
 }
 
 // Bitácora 51: primero se pinta la página y después se arman las animaciones. Antes, el motor de animaciones (GSAP y

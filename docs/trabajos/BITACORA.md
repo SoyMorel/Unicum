@@ -1686,3 +1686,30 @@ aprobó con "Sí, ponelos".
   - Si se compra un dominio propio, cambiarlo en site.json.
 - **H1 (no se tocaron, son textos visibles):** "Personalizá" y "No nació en una oficina" no dicen qué hace la marca.
   Quedan propuestas para el dueño.
+
+## 62. Velocidad en compu: arriba de 90 en todas las páginas (17/12/2026)
+
+- **El problema:** Lighthouse en compu daba 75 en Nosotros y 76 en Trabajos. Medido a fondo, la traba no era el
+  armado de las animaciones: era una sola tarea de 0,74 s en la pantalla de carga. Para saber si la compu tiene
+  placa de video, la página creaba un lienzo 3D, y eso frena el navegador justo cuando la persona empieza a usarla.
+- **El arreglo:**
+  - La misma pregunta ahora se hace en segundo plano (`src/lib/motion/placa.worker.ts`), sin trabar la página.
+  - Si la respuesta es "sin placa", se activa la versión liviana igual que antes, y el cielo de partículas se
+    desarma solo.
+  - Si el navegador no puede preguntar en segundo plano, se asume que hay placa, y queda la medición de cuadros
+    como respaldo.
+- **Lighthouse en compu** (3 pasadas por página, puntaje / tiempo trabado en ms):
+
+  | Página | Antes | Pasadas | Tiempo trabado (ms) |
+  |---|---|---|---|
+  | Trabajos | 76 | 96, 99, 97 | 147, 89, 141 |
+  | Destacados | 85 | 99, 100, 99 | 0 |
+  | Personalizá | 89 | 100 en las tres | 33 a 74 |
+  | Nosotros | 75 | 99, 97, 98 | 101 a 145 |
+  | Preguntas | 86 | 100 en las tres | 0 a 10 |
+  | Error | 88 | 100 en las tres | 0 |
+
+- **Pruebas:**
+  - Unitarias 81/81 y astro check sin errores.
+  - e2e 355 pasaron. Una de fluidez (Personalizá quieta con la compu frenada) pasó al segundo intento.
+  - La prueba "sin placa de video, Trabajos va sin cielo" sigue pasando.
