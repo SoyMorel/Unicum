@@ -1563,6 +1563,6 @@ aprobó con "Sí, ponelos".
 - Montañas: el nene que tenía que actuar de montaña en el colegio.
 - Camperas docentes: querían llegar al colegio todos juntos, con la misma campera.
 - Frases agregadas que el dueño revisó: "todavía nos emociona acordarnos", "listo para el acto", "Ahora se los
-  reconoce de lejos". La etiqueta de la chomba sigue "Con nombre propio" (se le propuso "Un negocio", sin respuesta).
+  reconoce de lejos". La etiqueta de la chomba pasó de "Con nombre propio" a "Un negocio" (el dueño: "Sí, cambiala").
 - El control de texto de máquina dio 42,9/100: está pensado para el inglés (busca contracciones y datos concretos) y
   subirlo pedía inventar datos.
