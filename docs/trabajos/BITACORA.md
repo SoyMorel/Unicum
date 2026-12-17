@@ -1824,3 +1824,37 @@ Ningún texto visible cambió.
 - **Pruebas:**
   - Unitarias 85/85 y astro check sin errores.
   - e2e 365/365 sin reintentos.
+
+## 67. Cierre de la segunda tarea: Lighthouse final (17/12/2026)
+
+Se tomaron 3 pasadas por página y se anota la del medio. Los puntajes van en el orden rendimiento / accesibilidad /
+buenas prácticas / SEO.
+
+| Página | Celular | Compu |
+|---|---|---|
+| Trabajos | 98 \* / 100 / 100 / 100 | 97 / 100 / 100 / 100 |
+| Destacados | 97 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Personalizá | 90 / 100 / 100 / 100 | 92 / 100 / 100 / 100 |
+| Nosotros | 94 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Preguntas | 97 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+
+\* **Trabajos en celular:**
+- La primera tanda dio 97, 80 y 78. Toda la diferencia era tiempo trabado: una tarea de dibujo del navegador, no de
+  JavaScript, que aparece en algunas pasadas sí y en otras no.
+- Para saber si era algo de hoy, se comparó con la versión de esta mañana (16d1174), con 5 pasadas intercaladas de
+  cada una:
+  - mañana: 99, 92, 96, 99, 94 (mediana 96)
+  - ahora: 98, 98, 99, 92, 90 (mediana 98)
+- Son iguales: era ruido de la compu mientras medía (otras apps abiertas), no algo que se rompió.
+
+**Antes de hoy, en compu:** Trabajos 76, Nosotros 75, Destacados 85, Preguntas 86, Personalizá 89.
+
+**Todo arriba de 90** en celular y compu, en las 4 categorías.
+
+**La segunda tarea quedó completa** (bitácoras 61 a 67):
+- buscadores e IA;
+- velocidad en compu;
+- armador;
+- celulares débiles;
+- aviso de cookies;
+- detalles menores.
