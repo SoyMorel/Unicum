@@ -1,4 +1,5 @@
 ---
+import { rutaLimpia } from '../lib/seo';
 // Pie de todas las páginas, corto: la marca, WhatsApp, las páginas, un link a lo que estampamos (los rubros de
 // Trabajos, con fotos) y volver arriba. WhatsApp e Instagram salen de site.json.
 import { getCatalog } from '../lib/catalog';
@@ -16,7 +17,7 @@ const paginas = [
 ];
 const wa = whatsappUrl(site.whatsapp, conSaludo('Quiero hacer una consulta'));
 const year = new Date().getFullYear();
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = rutaLimpia(Astro.url.pathname);
 ---
 <footer class="footer">
   <div class="footer__top-row">

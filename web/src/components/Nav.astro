@@ -1,4 +1,5 @@
 ---
+import { rutaLimpia } from '../lib/seo';
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/Logo.png';
 import iconShop from '../assets/brand/Coleccion.png';
@@ -13,7 +14,7 @@ const links = [
   { href: '/nosotros', label: 'Nosotros', icon: null, svg: 'people' },
   { href: '/preguntas-frecuentes', label: 'Preguntas', icon: null, svg: 'question' },
 ];
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = rutaLimpia(Astro.url.pathname);
 ---
 <nav class="nav" aria-label="Principal">
   <a class="nav__logo" href="/" aria-label="UNICUM, ir a Trabajos">

@@ -39,10 +39,40 @@ test.describe('buscadores, IA y redes', () => {
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /UNICUM/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
-    await expect(page).toHaveTitle('UNICUM · Trabajos');
+    await expect(page).toHaveTitle('UNICUM · Remeras, buzos y ropa estampada a medida en CABA');
     const types = (await jsonLd(page)).map((d) => d['@type']);
     expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite']));
     expect(types).not.toContain('Product');
+  });
+
+  // Bitácora 61: cada página con su título y descripción propios, su dirección oficial sin barra ni .html, y lista
+  // para Google; la de error no va a Google.
+  test('cada página tiene título, descripción y dirección propios, y un solo título principal', async ({ page }) => {
+    const vistos = new Set<string>();
+    for (const url of ['/', '/destacados', '/personalizado', '/nosotros', '/preguntas-frecuentes']) {
+      await prepare(page);
+      await page.goto(url);
+      const titulo = await page.title();
+      const desc = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(titulo.length, `${url}: título`).toBeLessThanOrEqual(65);
+      expect(desc.length, `${url}: descripción`).toBeGreaterThan(100);
+      expect(desc.length, `${url}: descripción`).toBeLessThanOrEqual(165);
+      expect(vistos.has(titulo) || vistos.has(desc), `${url}: repetido`).toBe(false);
+      vistos.add(titulo).add(desc);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(url, site.url).href.replace(/\/$/, url === '/' ? '/' : ''));
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
+      await expect(page.locator('h1')).toHaveCount(1);
+      if (url !== '/') expect((await jsonLd(page)).map((d) => d['@type'])).toContain('BreadcrumbList');
+    }
+    await page.goto('/no-existe');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  });
+
+  test('el mapa del sitio usa las mismas direcciones que los links (sin barra al final)', async ({ request }) => {
+    const xml = await (await request.get('/sitemap-0.xml')).text();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    expect(locs.sort()).toEqual(['/', '/destacados', '/nosotros', '/personalizado', '/preguntas-frecuentes']);
   });
 
   test('las páginas de producto ya no existen en el sitio (Netlify las redirige con public/_redirects)', async ({ request }) => {

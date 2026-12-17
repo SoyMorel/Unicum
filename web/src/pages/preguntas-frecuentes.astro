@@ -20,7 +20,13 @@ const jsonLd = faqJsonLd(visibleItems(faq, { includePending: false }));
 const usedCategories = faq.categories.filter((c) => items.some((i) => i.category === c.id));
 const waHref = whatsappUrl(site.whatsapp, conSaludo(content.cta.message));
 ---
-<BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados." jsonLd={jsonLd} preloader={false}>
+<BaseLayout
+  title="Preguntas frecuentes"
+  headTitle="Preguntas frecuentes: pedidos, pagos, retiro y envíos · UNICUM"
+  description="Cómo pedir ropa estampada en UNICUM: pagos, tiempos (7 días como máximo), retiro en Villa Crespo, envíos, talles y diseños propios. Todo por WhatsApp."
+  jsonLd={jsonLd}
+  preloader={false}
+>
   <main class="page faq">
     <header class="faq__head">
       <span class="faq__mark" aria-hidden="true">?</span>

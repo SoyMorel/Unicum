@@ -27,7 +27,12 @@ const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: absoluteUrl(site.url, '/'), inLanguage: 'es-AR' },
 ];
 ---
-<BaseLayout title="Trabajos" description="Trabajos UNICUM: remeras, buzos, camperas, chombas, gorras, almohadones, banderas y más, para personas y empresas. Consultanos por WhatsApp." jsonLd={jsonLd}>
+<BaseLayout
+  title="Trabajos"
+  headTitle="UNICUM · Remeras, buzos y ropa estampada a medida en CABA"
+  description="Estampamos remeras, buzos, chombas, gorras, almohadones y banderas con tu diseño, para personas, clubes y empresas. En Villa Crespo, CABA. Pedí por WhatsApp."
+  jsonLd={jsonLd}
+>
   <Cielo colors={personalizado.particles.colors} />
   <main class="trabajos">
     <Apertura text={page.apertura} fotos={fotos} />

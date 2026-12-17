@@ -16,27 +16,43 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import { getCatalog } from '../lib/catalog';
-import { absoluteUrl, jsonLdText } from '../lib/seo';
+import { absoluteUrl, breadcrumbJsonLd, jsonLdText, rutaLimpia } from '../lib/seo';
 
 // image: la foto para cuando se comparte el link (por defecto, el logo sobre el degradé de la marca).
 // jsonLd: datos estructurados de la página para Google y las IA.
 // preloader: la pantalla de carga con el logo (compu y celular, cada uno con su versión). Bitácora 49: va en las páginas
 // que más tardan (Trabajos, Personalizá, Nosotros). Preguntas y la de error son livianas; en Destacados se probó y bajaba
 // la velocidad en celular de 90 a 86 (su primera foto se mostraba más tarde), así que no la usa.
-interface Props { title: string; description?: string; image?: string; jsonLd?: object | object[]; preloader?: boolean }
+// headTitle: el título que ven Google y las IA (pestaña y resultado de búsqueda), con las palabras que la gente busca
+// (bitácora 61). title queda como el nombre corto de la página. indexar=false: la de error (no va a Google ni tiene
+// dirección oficial).
+interface Props {
+  title: string;
+  headTitle?: string;
+  description?: string;
+  image?: string;
+  jsonLd?: object | object[];
+  preloader?: boolean;
+  indexar?: boolean;
+}
 const {
   title,
   description = 'UNICUM: prendas y objetos estampados a medida para personas y empresas. Diseño, exclusividad e identidad. Hecho en Argentina.',
   image = '/og.png',
+  headTitle,
   jsonLd,
   preloader = true,
+  indexar = true,
 } = Astro.props;
-const fullTitle = title === 'Trabajos' ? 'UNICUM · Trabajos' : `${title} · UNICUM`;
+const fullTitle = headTitle ?? (title === 'Trabajos' ? 'UNICUM · Trabajos' : `${title} · UNICUM`);
 const site = getCatalog().site;
 // Con el dominio cargado en site.json: dirección oficial de la página y links completos para compartir.
-const canonical = site.url ? absoluteUrl(site.url, Astro.url.pathname) : undefined;
+const ruta = rutaLimpia(Astro.url.pathname);
+const canonical = site.url && indexar ? absoluteUrl(site.url, ruta) : undefined;
 const shareImage = absoluteUrl(site.url, image);
-const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+// Migas de pan (Trabajos > esta página): Google las muestra en el resultado y ayudan a entender el sitio.
+const migas = canonical && ruta !== '/' ? breadcrumbJsonLd(site, title, ruta) : null;
+const ld = [...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []), ...(migas ? [migas] : [])];
 ---
 <!doctype html>
 <html lang="es-AR">
@@ -49,6 +65,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     {canonical && <link rel="canonical" href={canonical} />}
+    {indexar && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
     <!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook, X). -->
     <meta property="og:site_name" content={site.brand} />
     <meta property="og:type" content="website" />

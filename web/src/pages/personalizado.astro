@@ -12,7 +12,11 @@ const catalog = getCatalog();
 
 const builderLabel = plainTitle(content.builder.title);
 ---
-<BaseLayout title="Personalizá" description="Personalizá tu ropa con UNICUM: contanos tu idea, armá tu prenda y te mostramos gratis cómo queda. En 7 días o menos la tenés.">
+<BaseLayout
+  title="Personalizá"
+  headTitle="Personalizá tu remera, buzo o gorra con tu diseño · UNICUM"
+  description="Armá tu prenda con tu diseño: elegí remera, buzo, campera o gorra, el color y dónde va la estampa. Te mostramos gratis cómo queda y en 7 días o menos la tenés."
+>
   <!-- Fondo de partículas de toda la página: sigue detrás del armador sin cortes. Se arma con el script de abajo. -->
   <div class="custom__particles" data-page-particles data-colors={JSON.stringify(content.particles.colors)} aria-hidden="true"></div>
   <main class="custom">

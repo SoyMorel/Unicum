@@ -1629,3 +1629,60 @@ aprobó con "Sí, ponelos".
   texto "Para regalar". No se tocó: es un texto.
 
 - El dueño eligió que diga "Para regalar": el texto del almohadón pasó a "Regalar" (la palabra "Para" la pone la página).
+
+## 61. Buscadores e IA: revisión SEO página por página (17/12/2026)
+
+- **Pedido del dueño:** revisar el SEO de cada página (encabezados, título y descripción, textos alternativos de
+  las fotos, enlaces internos, que se pueda indexar). Además, que cualquier IA encuentre la marca en Google con las
+  palabras clave, y que cualquier buscador encuentre la página.
+- **Lo que ya estaba bien:**
+  - Encabezados: un solo título principal (H1) por página, sin saltar niveles.
+  - Fotos: todas con texto alternativo que dice qué se ve. Los íconos del menú están marcados como decorativos, a
+    propósito.
+  - Los cinco enlaces internos están en el menú y el pie de cada página.
+  - robots.txt deja entrar a todos los buscadores y, por nombre, a las IA (GPTBot, ClaudeBot, PerplexityBot,
+    Google-Extended y otras).
+  - Ya existían llms.txt, el mapa del sitio, la verificación de Google y las preguntas frecuentes como datos para
+    Google (FAQPage).
+- **Títulos de pestaña y de Google con las palabras que se buscan.** El título corto de cada página sigue igual en
+  el menú. Ahora cada página tiene su título y su descripción, sin repetir:
+
+  | Página | Título nuevo |
+  |---|---|
+  | Trabajos | "UNICUM · Remeras, buzos y ropa estampada a medida en CABA" |
+  | Destacados | "Trabajos destacados de ropa estampada a medida · UNICUM" |
+  | Personalizá | "Personalizá tu remera, buzo o gorra con tu diseño · UNICUM" |
+  | Nosotros | "Nosotros: estampamos ropa a medida en Villa Crespo · UNICUM" |
+  | Preguntas | "Preguntas frecuentes: pedidos, pagos, retiro y envíos · UNICUM" |
+
+  - Las descripciones tienen entre 148 y 159 letras, con prendas, Villa Crespo/CABA, WhatsApp y 7 días.
+  - Son frases nuevas para revisar con el dueño. Siguen sin "DTF" ni palabras técnicas, porque la prueba de textos
+    lo exige.
+- **Datos de la marca para Google y las IA (Organization).** Se agregaron:
+  - dónde está: Villa Crespo, CABA, Argentina, sin dirección exacta;
+  - zona: CABA y Argentina;
+  - qué sabe hacer (estampado DTF, ropa personalizada, uniformes) y un servicio por prenda;
+  - el Instagram.
+- **Migas de pan (Trabajos > página)** en cada página interna, para que Google las muestre en el resultado.
+- **llms.txt:** nueva sección "Datos clave" con dónde está, cómo se pide, el tiempo, el pago, para quién y el
+  Instagram. Todo sale de las preguntas frecuentes y de lo que dijo el dueño.
+- **Indexación:**
+  - Cada página dice "index, follow" y permite fotos grandes en el resultado.
+  - La de error sigue con noindex y ya no tiene dirección oficial (antes apuntaba a /404/).
+  - El mapa del sitio lleva la fecha de la última versión.
+- **Una sola dirección por página, sin barra al final** (/destacados).
+  - Antes los links decían /destacados y la dirección oficial y el mapa del sitio decían /destacados/; Netlify
+    podía redirigir en cada clic y Google veía dos direcciones.
+  - Ahora: build.format 'file' (sale destacados.html, que Netlify sirve en /destacados) y trailingSlash 'never'.
+  - rutaLimpia() en seo.ts arma la dirección limpia para la dirección oficial, las migas, el menú y el pie.
+- **Pruebas:**
+  - Nuevas: 3 unitarias (dirección limpia, datos de la marca, migas) y 2 e2e (título, descripción y dirección
+    propios por página, un solo H1, migas; el mapa del sitio sin barra).
+  - Se actualizaron la del título de Trabajos y la de Preguntas (ahora hay dos bloques de datos).
+  - Resultado: 81/81 unitarias, astro check 0 errores, e2e 356/356.
+- **Para el dueño, después de publicar:**
+  - Pedir en Google Search Console que lea el mapa del sitio.
+  - Dar de alta el sitio en Bing Webmaster Tools: Bing alimenta las búsquedas de ChatGPT, Copilot y DuckDuckGo.
+  - Si se compra un dominio propio, cambiarlo en site.json.
+- **H1 (no se tocaron, son textos visibles):** "Personalizá" y "No nació en una oficina" no dicen qué hace la marca.
+  Quedan propuestas para el dueño.

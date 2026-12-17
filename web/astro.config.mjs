@@ -47,11 +47,15 @@ export default defineConfig({
     removeUnusedOriginals(),
     devOnlyPages(),
     // Mapa del sitio para Google (sitemap-index.xml): todas las páginas, menos la imagen para compartir.
-    ...(siteUrl ? [sitemap({ filter: (page) => !page.endsWith('/og.png') })] : []),
+    ...(siteUrl ? [sitemap({ filter: (page) => !page.endsWith('/og.png'), lastmod: new Date() })] : []),
   ],
   // 127.0.0.1 fijo: en Windows "localhost" a veces queda solo en IPv6 (::1) y el navegador no lo encuentra.
   // Sigue siendo solo de esta compu (no se expone a la red).
   server: { port: 4321, host: '127.0.0.1' },
   // El CSS es chico: va dentro del HTML y no bloquea el primer pintado.
-  build: { inlineStylesheets: 'always' },
+  build: { inlineStylesheets: 'always', format: 'file' },
+  // Bitácora 61: una sola dirección por página, sin barra al final (/destacados), igual en los links, la dirección
+  // oficial (canonical), el mapa del sitio y llms.txt. Con format 'file' sale destacados.html y Netlify la sirve en
+  // /destacados sin redirigir.
+  trailingSlash: 'never',
 });

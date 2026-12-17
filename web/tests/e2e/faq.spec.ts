@@ -16,7 +16,9 @@ test('muestra las preguntas respondidas (las pendientes no salen publicadas) y l
   await expect(items(page)).toHaveCount(answered.length);
   for (const i of answered) await expect(page.getByText(i.question, { exact: true })).toBeVisible();
   await expect(page.getByText('Falta tu respuesta')).toHaveCount(0);
-  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
+  // Bitácora 61: además van las migas de pan; acá importa el bloque de las preguntas.
+  const bloques = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+  const ld = bloques.find((b) => b['@type'] === 'FAQPage');
   expect(ld['@type']).toBe('FAQPage');
   expect(ld.mainEntity).toHaveLength(answered.length);
 });

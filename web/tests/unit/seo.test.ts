@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { AI_CRAWLERS, absoluteUrl, llmsTxt, organizationJsonLd, robotsTxt } from '../../src/lib/seo';
+import { AI_CRAWLERS, absoluteUrl, breadcrumbJsonLd, llmsTxt, organizationJsonLd, robotsTxt, rutaLimpia } from '../../src/lib/seo';
 import { track } from '../../src/lib/analytics';
 import { siteSchema } from '../../src/lib/schema';
 
@@ -86,5 +86,30 @@ describe('datos para Google (JSON-LD)', () => {
     const out = jsonLdText({ text: 'Hola </script><script>alert(1)</script>' });
     expect(out).not.toContain('<');
     expect(JSON.parse(out)).toEqual({ text: 'Hola </script><script>alert(1)</script>' });
+  });
+});
+
+// Bitácora 61: una sola dirección por página (sin .html ni barra al final) y datos para que Google y las IA ubiquen
+// la marca: dónde está, qué hace y sus migas de pan.
+describe('direcciones y datos de la marca', () => {
+  it('la dirección de cada página queda limpia', () => {
+    expect(rutaLimpia('/index.html')).toBe('/');
+    expect(rutaLimpia('/')).toBe('/');
+    expect(rutaLimpia('/destacados.html')).toBe('/destacados');
+    expect(rutaLimpia('/destacados/')).toBe('/destacados');
+    expect(rutaLimpia('/preguntas-frecuentes')).toBe('/preguntas-frecuentes');
+  });
+
+  it('la marca dice dónde está, qué estampa y su Instagram', () => {
+    const org = organizationJsonLd({ ...site, instagram: 'unicum.merch' }, 'https://unicum.com.ar/og.png');
+    expect(org.address).toMatchObject({ addressLocality: 'Villa Crespo', addressCountry: 'AR' });
+    expect(org.sameAs).toEqual(['https://www.instagram.com/unicum.merch/']);
+    expect(org.makesOffer.map((o) => o.itemOffered.name)).toContain('Estampado de remeras a medida');
+    expect(organizationJsonLd(site, '').sameAs).toBeUndefined();
+  });
+
+  it('las migas de pan van de Trabajos a la página', () => {
+    const b = breadcrumbJsonLd(site, 'Destacados', '/destacados');
+    expect(b.itemListElement.map((i) => i.item)).toEqual(['https://unicum.com.ar/', 'https://unicum.com.ar/destacados']);
   });
 });

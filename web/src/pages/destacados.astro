@@ -15,7 +15,12 @@ import '../styles/story.css';
 const { page, destacados } = getTrabajos();
 const text = page.destacados;
 ---
-<BaseLayout title="Destacados" description="Trabajos destacados de UNICUM: pedidos para empresas, clubes, bandas y emprendimientos. ¿Querés algo así? Escribinos por WhatsApp." preloader={false}>
+<BaseLayout
+  title="Destacados"
+  headTitle="Trabajos destacados de ropa estampada a medida · UNICUM"
+  description="Trabajos de UNICUM contados uno por uno: almohadones para regalar, chombas para un negocio, una bandera scout y camperas para docentes. ¿Querés algo así?"
+  preloader={false}
+>
   <Cielo colors={personalizado.particles.colors} />
   <main class="dst">
     <header class="dst__head">
