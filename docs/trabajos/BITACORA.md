@@ -1909,3 +1909,15 @@ buenas prácticas / SEO.
   - "y el envío lo pagás vos" pasó a "También se puede: el envío es a cargo del cliente."
   - Lo mismo en el resumen para buscadores e IA (llms.txt): "a cargo del cliente".
 - **Pruebas:** unitarias 77/77, astro check sin errores, e2e 366/366.
+
+## 70. Publicado (17/12/2026)
+
+- El dueño dijo "publicá". Se subió feat/trabajos a main en GitHub (1679a6a) y Netlify lo puso en línea en menos de
+  un minuto: https://unicumar.netlify.app
+- Comprobado en el sitio en línea:
+  - Las 5 páginas, el mapa del sitio, robots.txt y llms.txt responden bien. Una dirección que no existe da la página
+    de error (404).
+  - Los títulos para Google son los nuevos. Las protecciones de seguridad (CSP y HSTS) están activas.
+  - En celular no hay errores, y Google Analytics no se carga sin "Aceptar".
+- Queda: dar de alta el sitio en Google Search Console y Bing Webmaster Tools, y mandar el mapa del sitio. Lo tiene que
+  hacer el dueño con su cuenta; se lo guía.
