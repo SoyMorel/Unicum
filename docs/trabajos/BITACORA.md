@@ -1713,3 +1713,28 @@ aprobó con "Sí, ponelos".
   - Unitarias 81/81 y astro check sin errores.
   - e2e 355 pasaron. Una de fluidez (Personalizá quieta con la compu frenada) pasó al segundo intento.
   - La prueba "sin placa de video, Trabajos va sin cielo" sigue pasando.
+
+## 63. Armador: fotos gigantes y memoria (17/12/2026)
+
+Medido en el navegador con la compu frenada ×4, subiendo un dibujo con fondo blanco.
+
+- **Sacar el fondo ya no traba la página.**
+  - Ahora se hace en segundo plano (`src/lib/armador/fondo.worker.ts`).
+  - Además se hizo más liviano: sin raíz cuadrada y sin armar listas por cada punto.
+  - Si el navegador no puede hacerlo en segundo plano, se hace en la página como antes.
+- **Achicar la foto también va en segundo plano** (`createImageBitmap`).
+  - Con una foto de 8000 px, la traba más larga del armador bajó de 0,85 s a 0,28 s.
+  - Con una de 4000 px, de 0,62 s a 0,17 s.
+- **Fotos gigantes:** se frenan las de más de 50 megapíxeles. Las cámaras de celular sacan de 12 a 50.
+  - Antes una de 12000 × 12000 se abría y podía dejar al celular sin memoria.
+  - Usa el aviso que ya existía ("Esa imagen es muy pesada…"). No hay texto nuevo.
+- **Memoria:** cada vez que se rearmaba la foto de la prenda (al cambiar color, zona o prenda), la anterior quedaba
+  guardada hasta cerrar la página. Ahora la anterior se borra al armar la nueva, y lo mismo pasa con el dibujo
+  anterior.
+- **El botón "Quiero mi diseño" ya no queda apagado.** Si la foto de la prenda no se puede armar, igual se manda el
+  pedido escrito, con el mensaje "Te paso mi dibujo o mi logo por acá."
+- **Pruebas:**
+  - Nuevas: 3 unitarias (tope de tamaño, procesar todo de una, rapidez) y 2 e2e (foto gigante con aviso; botón
+    activo si falla la foto).
+  - Las 2 e2e se probaron sin el arreglo y fallaron.
+  - Resultado: unitarias 84/84, astro check 0 errores, e2e 360/360.

@@ -54,7 +54,8 @@ export default function CustomBuilder({ options }: Props) {
   const [error, setError] = useState('');
   // La foto de la prenda armada, lista para guardar al tocar "Quiero mi diseño".
   const [foto, setFoto] = useState<string | null>(null);
-  const urls = useRef<string[]>([]);
+  // Si la foto no se pudo armar, igual se puede mandar el pedido escrito (el botón no queda apagado; bitácora 63).
+  const [fotoFallo, setFotoFallo] = useState(false);
   // Cartel que avisa que la foto quedó guardada, antes de abrir WhatsApp (bitácora 42).
   const [cartel, setCartel] = useState(false);
   const cartelRef = useRef<HTMLDialogElement>(null);
@@ -73,8 +74,10 @@ export default function CustomBuilder({ options }: Props) {
   // Arma la foto de la prenda con el dibujo (cada lado que lleva dibujo). Se rehace si cambia algo.
   useEffect(() => {
     setFoto(null);
+    setFotoFallo(false);
     if (!dibujoUrl || !garment || !design) return;
     let vale = true;
+    let hecha: string | null = null;
     const lados = (['front', 'back'] as Vista[])
       .map((vista) => ({ vista, zonas: design.zones.filter((z) => PRENDAS[garment.id]?.zonas[vista][z]) }))
       .filter((l) => l.zonas.length)
@@ -83,16 +86,23 @@ export default function CustomBuilder({ options }: Props) {
       .then(({ armarFoto }) => armarFoto(garment.id, lados, dibujoUrl, `${garment.label} · color ${colorOption.label.toLowerCase()}`))
       .then((blob) => {
         if (!vale) return;
-        const url = URL.createObjectURL(blob);
-        urls.current.push(url);
-        setFoto(url);
+        hecha = URL.createObjectURL(blob);
+        setFoto(hecha);
       })
-      .catch(() => { /* sin foto armada: igual se puede mandar el pedido escrito */ });
-    return () => { vale = false; };
+      .catch(() => { if (vale) setFotoFallo(true); });
+    // La foto anterior se borra de la memoria cuando se arma otra (o al irse de la página).
+    return () => {
+      vale = false;
+      if (hecha) URL.revokeObjectURL(hecha);
+    };
   }, [dibujoUrl, garment?.id, colorOption.id, design?.zones.join()]);
 
-  // Al irse de la página se liberan las imágenes guardadas en memoria.
-  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  // Lo mismo con el dibujo: al elegir otro (o al irse), el anterior se borra de la memoria.
+  useEffect(() => () => {
+    if (!dibujo) return;
+    URL.revokeObjectURL(dibujo.original);
+    if (dibujo.sinFondo) URL.revokeObjectURL(dibujo.sinFondo);
+  }, [dibujo]);
 
   if (!garment || !version) return null;
 
@@ -135,7 +145,6 @@ export default function CustomBuilder({ options }: Props) {
     try {
       const { prepararDibujo } = await import('../../lib/armador/imagen');
       const nuevo = await prepararDibujo(file);
-      urls.current.push(nuevo.original, ...(nuevo.sinFondo ? [nuevo.sinFondo] : []));
       setDibujo(nuevo);
       setSinFondo(true);
     } catch (err) {
@@ -306,7 +315,7 @@ export default function CustomBuilder({ options }: Props) {
         </label>
 
         <div className="builder__footer">
-          <button type="submit" className="glow-btn builder__send" disabled={!design || (!!dibujoUrl && !foto)} {...glowHandlers}>
+          <button type="submit" className="glow-btn builder__send" disabled={!design || (!!dibujoUrl && !foto && !fotoFallo)} {...glowHandlers}>
             <span>Quiero mi diseño</span>
           </button>
         </div>

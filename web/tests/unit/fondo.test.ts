@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cajaVisible, quitarFondo, type Pixeles } from '../../src/lib/armador/fondo';
+import { cajaVisible, muyGrande, procesarFondo, quitarFondo, type Pixeles } from '../../src/lib/armador/fondo';
 
 // Imagen de prueba: w x h, pintada con una función (x, y) => [r, g, b, a].
 function imagen(w: number, h: number, pintar: (x: number, y: number) => number[]): Pixeles {
@@ -59,5 +59,28 @@ describe('sacar el fondo del dibujo (simple, en el navegador)', () => {
     const a = alfa(img, 10, 14);
     expect(a).toBeGreaterThan(0);
     expect(a).toBeLessThan(255);
+  });
+});
+
+// Bitácora 63: el armador no se traba ni se queda sin memoria con fotos gigantes.
+describe('fotos gigantes', () => {
+  it('acepta fotos de celular (hasta 50 megapíxeles) y frena las más grandes', () => {
+    expect(muyGrande(4000, 3000)).toBe(false);
+    expect(muyGrande(8160, 6120)).toBe(false); // 50 MP
+    expect(muyGrande(12000, 12000)).toBe(true);
+  });
+
+  it('procesarFondo saca el fondo y dice qué recortar, todo de una (es lo que corre en segundo plano)', () => {
+    const img = imagen(40, 20, (x, y) => (x >= 10 && x < 30 && y >= 5 && y < 15 ? negro : blanco));
+    expect(procesarFondo(img)).toEqual({ resultado: { quitado: true }, caja: [10, 5, 20, 10] });
+    const foto = imagen(4, 4, (x, y) => [x * 60, y * 60, 128, 255]);
+    expect(procesarFondo(foto)).toEqual({ resultado: { quitado: false, motivo: 'foto' }, caja: null });
+  });
+
+  it('un dibujo de 1200 x 1200 con mucho fondo se procesa rápido', () => {
+    const img = imagen(1200, 1200, (x, y) => (x > 500 && x < 700 && y > 500 && y < 700 ? negro : blanco));
+    const t = performance.now();
+    procesarFondo(img);
+    expect(performance.now() - t).toBeLessThan(60);
   });
 });

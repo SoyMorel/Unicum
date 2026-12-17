@@ -237,6 +237,42 @@ test.describe('armador con tu dibujo', () => {
     await expect(b.locator('[data-dibujo]')).toHaveCount(0);
   });
 
+  // Bitácora 63: fotos gigantes y fallas al armar la foto.
+  test('una foto gigante (más de 50 megapíxeles) se frena con un aviso simple, sin trabar la página', async ({ page }) => {
+    const b = await openBuilder(page);
+    const b64 = await page.evaluate(async () => {
+      const c = new OffscreenCanvas(7200, 7200);
+      const x = c.getContext('2d')!;
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 7200, 7200);
+      const blob = await c.convertToBlob({ type: 'image/png' });
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    });
+    await subir(b).setInputFiles({ name: 'gigante.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
+    await expect(b.getByRole('alert')).toContainText('muy pesada');
+    await expect(b.locator('[data-dibujo]')).toHaveCount(0);
+  });
+
+  test('si la foto de la prenda no se puede armar, igual se puede mandar el pedido', async ({ page }) => {
+    // Falla solo el armado de la foto grande de la prenda (el dibujo chico se abre bien).
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (cb, ...rest) {
+        if (this.width >= 500) { cb(null); return; }
+        return original.call(this, cb, ...rest);
+      };
+    });
+    const b = await openBuilder(page);
+    await subir(b).setInputFiles(await logo(page));
+    await expect(b.locator('[data-dibujo]')).toHaveCount(1);
+    const enviar = b.getByRole('button', { name: 'Quiero mi diseño' });
+    await expect(enviar).toBeEnabled();
+    await enviar.click();
+    expect((await sentMessage(page)).split('\n').at(-1)).toBe('Te paso mi dibujo o mi logo por acá.');
+  });
+
   test('se puede sacar el dibujo y volver a empezar', async ({ page }) => {
     const b = await openBuilder(page);
     await subir(b).setInputFiles(await logo(page));

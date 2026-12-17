@@ -1,6 +1,6 @@
 // Lo que pasa con el dibujo que sube la persona, todo en su navegador (no se sube a ningún servidor):
 // se achica, se le saca el fondo si es liso, y al final se arma la foto de la prenda con el dibujo puesto.
-import { cajaVisible, quitarFondo, type Pixeles, type Resultado } from './fondo';
+import { muyGrande, procesarFondo, type Resultado } from './fondo';
 import { PRENDAS, type Caja, type Vista } from './prendas';
 
 export type Dibujo = { original: string; sinFondo: string | null; resultado: Resultado };
@@ -20,40 +20,75 @@ function cargar(src: string) {
   });
 }
 
+// La foto ya achicada, abierta y achicada en segundo plano por el navegador (bitácora 63): con una foto de celular
+// grande, hacerlo en la página la trababa casi un segundo en un celular lento. Si no se puede, se usa la de siempre.
+async function achicada(file: File, ancho: number, alto: number): Promise<ImageBitmap> {
+  if (typeof createImageBitmap !== 'function') throw new Error('sin');
+  return createImageBitmap(file, { resizeWidth: ancho, resizeHeight: alto, resizeQuality: 'high' });
+}
+
 export async function prepararDibujo(file: File): Promise<Dibujo> {
   if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') throw new Error('tipo');
   if (file.size > PESO_MAX) throw new Error('pesada');
   const url = URL.createObjectURL(file);
   let img: HTMLImageElement;
   try { img = await cargar(url); } finally { URL.revokeObjectURL(url); }
+  // Se mira el tamaño antes de dibujarla: una foto gigante ocupa mucha memoria recién al dibujarse.
+  if (muyGrande(img.naturalWidth, img.naturalHeight)) throw new Error('pesada');
   const k = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(img.naturalWidth * k));
   c.height = Math.max(1, Math.round(img.naturalHeight * k));
   const ctx = c.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('imagen');
-  ctx.drawImage(img, 0, 0, c.width, c.height);
+  ctx.drawImage(await achicada(file, c.width, c.height).catch(() => img), 0, 0, c.width, c.height);
   const pix = ctx.getImageData(0, 0, c.width, c.height);
-  const copia = new ImageData(new Uint8ClampedArray(pix.data), c.width, c.height);
-  const resultado = quitarFondo(pix);
-  // Ya sin fondo de fábrica: se recorta el aire transparente de alrededor.
+  const { data, resultado, caja } = await sinFondoEnSegundoPlano(pix);
+  // El lienzo sigue con la imagen original; data trae la versión sin fondo (o la misma, si no se tocó).
+  const recorte = () => (caja ? recortar(new ImageData(data, c.width, c.height), caja) : aBlob(c));
   if (!resultado.quitado) {
-    const original = URL.createObjectURL(await recortado(resultado.motivo === 'transparente' ? copia : null, c));
+    const original = URL.createObjectURL(await recorte());
     return { original, sinFondo: null, resultado };
   }
   const original = URL.createObjectURL(await aBlob(c));
-  return { original, sinFondo: URL.createObjectURL(await recortado(pix, c)), resultado };
+  return { original, sinFondo: URL.createObjectURL(await recorte()), resultado };
 }
 
-// La imagen recortada a lo que se ve (sin el aire transparente de alrededor). Sin píxeles, la imagen tal cual.
-async function recortado(pix: Pixeles | null, lienzo: HTMLCanvasElement): Promise<Blob> {
-  const caja = pix && cajaVisible(pix);
-  if (!pix || !caja) return aBlob(lienzo);
-  const [x, y, w, h] = caja;
+type Procesado = { data: Uint8ClampedArray<ArrayBuffer>; resultado: Resultado; caja: [number, number, number, number] | null };
+
+// Sacar el fondo en segundo plano (fondo.worker.ts). Si el navegador no puede, se hace acá mismo: tarda un poco más
+// en trabar la página, pero funciona igual.
+function sinFondoEnSegundoPlano(pix: ImageData): Promise<Procesado> {
+  const aca = (): Procesado => ({ data: pix.data as Uint8ClampedArray<ArrayBuffer>, ...procesarFondo(pix) });
+  if (typeof Worker === 'undefined') return Promise.resolve(aca());
+  return new Promise((ok) => {
+    let w: Worker;
+    try {
+      w = new Worker(new URL('./fondo.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      ok(aca());
+      return;
+    }
+    const copia = pix.data.slice(); // por si falla en segundo plano: el original sigue acá
+    w.onmessage = (e: MessageEvent<{ data: ArrayBuffer; resultado: Resultado; caja: Procesado['caja'] }>) => {
+      w.terminate();
+      ok({ data: new Uint8ClampedArray(e.data.data), resultado: e.data.resultado, caja: e.data.caja });
+    };
+    w.onerror = () => {
+      w.terminate();
+      // Los píxeles ya se mandaron (no quedan acá): se usa la copia.
+      ok({ data: copia as Uint8ClampedArray<ArrayBuffer>, ...procesarFondo({ data: copia, width: pix.width, height: pix.height }) });
+    };
+    w.postMessage({ data: pix.data.buffer, width: pix.width, height: pix.height }, [pix.data.buffer]);
+  });
+}
+
+// La imagen recortada al rectángulo donde hay algo que se ve (sin el aire transparente de alrededor).
+function recortar(pix: ImageData, [x, y, w, h]: [number, number, number, number]): Promise<Blob> {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  c.getContext('2d')!.putImageData(new ImageData(pix.data as Uint8ClampedArray<ArrayBuffer>, pix.width, pix.height), -x, -y);
+  c.getContext('2d')!.putImageData(pix, -x, -y);
   return aBlob(c);
 }
 
