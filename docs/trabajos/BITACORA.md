@@ -1566,3 +1566,40 @@ aprobó con "Sí, ponelos".
   reconoce de lejos". La etiqueta de la chomba pasó de "Con nombre propio" a "Un negocio" (el dueño: "Sí, cambiala").
 - El control de texto de máquina dio 42,9/100: está pensado para el inglés (busca contracciones y datos concretos) y
   subirlo pedía inventar datos.
+
+## 59. Revisión final con agentes: rendimiento, seguridad, escalabilidad y limpieza (17/12/2026)
+
+- El dueño pidió una revisión página por página con agentes. Los agentes de página solo informan; el de código
+  limpia sin cambiar nada de lo que se ve. Para celulares débiles se recomienda una "versión más liviana".
+- Agentes: uno por página (Trabajos, Destacados, Personalizá, Nosotros, Preguntas, 404 y partes comunes), uno de
+  seguridad y escalabilidad, y uno de limpieza. Cada dato de los informes se corroboró en el código o en capturas.
+  Uno resultó falso (que el código de Analytics estaba vacío) y se descartó.
+- Limpieza (3 commits: d69c00b, fb2bf73, 184da5d): 52 archivos, +188 / −222 líneas.
+  - Se borraron exportaciones y estilos sin uso y un script viejo de fotos de prueba.
+  - El código repetido quedó en ayudantes: AccentTitle, zodIssues, dosCifras, imagenBase, easeInOut y MOVIMIENTOS.
+  - El HTML construido es idéntico salvo un atributo interno de Astro.
+  - Pruebas: 78/78 unitarias, astro check 0 errores, e2e 354/354 sin inestables.
+  - Un primer intento de limpieza trabajó sobre la versión vieja de main (la tienda) y se descartó entero.
+- Lighthouse (3 corridas por página, se toma la del medio; Opera GX abierto en la compu, así que los números bailan):
+
+  | Página | Celular | Compu |
+  |---|---|---|
+  | Trabajos | 98 | 76 |
+  | Destacados | 97 | 85 |
+  | Personalizá | 97 | 89 |
+  | Nosotros | 99 | 75 |
+  | Preguntas | 97 | 86 |
+  | 404 | 100 | 88 |
+
+  - Accesibilidad, buenas prácticas y SEO dieron 100 en todo, salvo SEO 69 en la 404 (es a propósito: no se indexa).
+  - En compu baja el "tiempo trabado": en Nosotros, el armado de todas las animaciones corre en un solo bloque de
+    unos 0,8 s después del primer dibujo. Bloquear la pantalla de carga o Analytics no lo cambió.
+- Pendiente de decisión del dueño (nada aplicado):
+  - Antes de publicar: netlify.toml que falta en esta rama; Fotos/ y la carpeta de destacados fuera del respaldo;
+    archivo _headers con la protección de seguridad.
+  - Celular chico (320–360): rubros no entra en pantalla. En Destacados, "ALMOHADONES" se corta por la derecha.
+  - Armador: limitar fotos gigantes (más de 40 MP) y quitar el fondo sin congelar la página; liberar memoria.
+  - El aviso de cookies tapa casi media pantalla en celulares chicos.
+  - Versión más liviana: en celular se deja de medir la fluidez; Lenis y GSAP siguen andando aunque la página
+    esté quieta.
+  - Destacados: la foto horizontal de Montañas queda recortada y borrosa.
