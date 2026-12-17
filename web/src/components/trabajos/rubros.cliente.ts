@@ -3,7 +3,6 @@ import { gsap, ScrollTrigger, initSmoothScroll, prefersReducedMotion, startOnEng
 import type { PhotoParticles } from '../../lib/motion/photoParticles';
 
 export function iniciar() {
-
   const sec = document.querySelector<HTMLElement>('[data-rubros]');
 
   // "is-dots" lo puso el script en línea de arriba (movimiento + 3D disponibles).
@@ -103,7 +102,10 @@ export function iniciar() {
         d?.masks.forEach((m, i) => {
           const el = reals[i];
           if (!el) return;
-          const v = swipe ? `url(${m})` : `url(${m}), radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 45%, transparent 90%), linear-gradient(rgba(0,0,0,var(--rv, 0)), rgba(0,0,0,var(--rv, 0)))`;
+          const v = swipe
+            ? `url(${m})`
+            : `url(${m}), radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 45%, transparent 90%), `
+              + 'linear-gradient(rgba(0,0,0,var(--rv, 0)), rgba(0,0,0,var(--rv, 0)))';
           el.style.maskImage = v;
           el.style.setProperty('-webkit-mask-image', v);
         });

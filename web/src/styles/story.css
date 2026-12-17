@@ -8,15 +8,14 @@
 }
 .story__kicker { font-family: var(--font-display); letter-spacing: 0.3em; color: #c9a4ff; font-size: 1.1rem; }
 /* Número gigante con contorno, detrás del título. */
-  .story__num {
-    font-family: var(--font-display); font-size: clamp(7rem, 16vw, 15rem); line-height: 0.8; letter-spacing: 0.02em;
-    color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, 0.55);
-    /* Apenas detrás del título (más abajo tapaba las letras: se leía mal). */
-    margin-bottom: -0.14em; user-select: none; pointer-events: none;
-  }
-  /* Palabra destacada del título: el degradé de la marca. */
-  .story__accent {
-  /* Misma tipografía que el resto del título: solo cambia el color (degradé de la marca). */
+.story__num {
+  font-family: var(--font-display); font-size: clamp(7rem, 16vw, 15rem); line-height: 0.8; letter-spacing: 0.02em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, 0.55);
+  /* Apenas detrás del título (más abajo tapaba las letras: se leía mal). */
+  margin-bottom: -0.14em; user-select: none; pointer-events: none;
+}
+/* Palabra destacada del título: misma tipografía que el resto, solo cambia el color (degradé de la marca). */
+.story__accent {
   background: linear-gradient(90deg, #c9a4ff, #973bed 35%, #007cff 65%, #ff4fa3);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }

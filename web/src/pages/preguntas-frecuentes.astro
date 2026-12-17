@@ -1,7 +1,7 @@
 ---
-import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Accordion from '../components/faq/Accordion.astro';
+import AccentTitle from '../components/AccentTitle.astro';
 import faqData from '../content/faq.json';
 import content from '../data/pages/preguntas-frecuentes.json';
 import site from '../data/site.json';
@@ -84,9 +84,8 @@ const waHref = whatsappUrl(site.whatsapp, conSaludo(content.cta.message));
 
   /* ---------- Portada: un signo de pregunta gigante con el degradé de la marca, flotando detrás del título ---------- */
   .faq__head { position: relative; display: grid; justify-items: center; gap: 14px; text-align: center; padding: 6vh 0 9vh; }
-  /* Entra sola con CSS apenas se dibuja la página (solo opacidad y movimiento): es lo primero que se ve y no
-     conviene que espere al script de entrada ni que use desenfoque sobre el "?" gigante (bitácora 21). */
-  /* La entrada del título, la bajada y el buscador es la general de las páginas sin pantalla de carga ([data-entra]). */
+  /* La entrada del título, la bajada y el buscador es la general de las páginas sin pantalla de carga ([data-entra]):
+     solo CSS, sin esperar a ningún script ni usar desenfoque sobre el "?" gigante (bitácora 21). */
   .faq__head .story__kicker { margin-right: -0.3em; } /* descuenta el hueco del espaciado entre letras */
   .faq__mark {
     position: absolute; left: 50%; top: 50%; z-index: -1;

@@ -16,7 +16,13 @@ export function iniciar() {
         // Pareja (casi lineal, apenas suave en las puntas): las curvas las pone cada foto, así el viaje no se amontona.
         ease: (t) => 0.85 * t + 0.15 * (-(Math.cos(Math.PI * t) - 1) / 2) },
       // Si las partículas no arrancan (sin 3D), los rubros quedan como lista larga: scroll libre.
-      { el: q('[data-rubros]'), inside: () => (rubros?.parentElement?.classList.contains('pin-spacer') ? 'own' : rubros?.classList.contains('is-dots') && rubros.classList.contains('is-swipe') ? 'step' : 'free') },
+      {
+        el: q('[data-rubros]'),
+        inside: () => {
+          if (rubros?.parentElement?.classList.contains('pin-spacer')) return 'own';
+          return rubros?.classList.contains('is-dots') && rubros.classList.contains('is-swipe') ? 'step' : 'free';
+        },
+      },
       { el: q('[data-galeria]'), endEl: q('.trabajos__more'), inside: () => 'free' },
       { el: q('[data-cierre]'), endEl: q('footer'), inside: () => 'step' },
     ]);

@@ -2,7 +2,6 @@
 import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
 
 export function iniciar() {
-
   // Las fotos dejan de flotar cuando la apertura no está en pantalla (bitácora 46: no gastar en lo que no se ve).
   const apertura = document.querySelector<HTMLElement>('[data-apertura]');
   if (apertura) new IntersectionObserver(([e]) => apertura.classList.toggle('is-fuera', !e.isIntersecting)).observe(apertura);
@@ -39,7 +38,10 @@ export function iniciar() {
           .to(glow, { opacity: 0, scale: 1.6, ease: 'power1.out', duration: 0.14 }, at + travel + 0.01);
       }
     });
-    tl.fromTo('[data-ap-after]', { opacity: 0, scale: 0.92, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', ease: 'power2.out', duration: 0.2, immediateRender: false }, 0.8);
+    tl.fromTo('[data-ap-after]',
+      { opacity: 0, scale: 0.92, filter: 'blur(8px)' },
+      { opacity: 1, scale: 1, filter: 'blur(0px)', ease: 'power2.out', duration: 0.2, immediateRender: false },
+      0.8);
 
     // El gesto que la recorre (2,2 s, esparcidas ↔ juntas) lo maneja la página: src/lib/motion/sectionSteps.ts.
   }

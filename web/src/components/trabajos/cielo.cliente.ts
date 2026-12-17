@@ -3,7 +3,6 @@ import { startOnEngage } from '../../lib/motion/setup';
 import { esLiviano } from '../../lib/motion/carga';
 
 export function iniciar() {
-
   const host = document.querySelector<HTMLElement>('[data-cielo]');
   if (host) {
     let desarmar: (() => void) | null = null;

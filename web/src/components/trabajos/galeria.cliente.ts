@@ -2,7 +2,6 @@
 import { gsap, prefersReducedMotion, startOnEngage } from '../../lib/motion/setup';
 
 export function iniciar() {
-
   // Columnas a distinta velocidad (solo en compu: en celular la tercera columna se acomoda abajo y queda quieta).
   if (!prefersReducedMotion()) {
     startOnEngage(() => {

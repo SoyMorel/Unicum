@@ -2,8 +2,8 @@
 // 2. Qué hacemos: la foto de cada rubro está hecha de partículas. Un scroll = un rubro: la página viaja sola al
 // siguiente y los puntos arman la foto en un tiempo fijo; formada, aparece la foto real debajo y la "lupa" del mouse
 // aparta los puntos para mostrarla. Sin JS, sin 3D o con "reducir movimiento": una lista común con sus fotos.
-import AccentTitle from '../AccentTitle.astro';
 import { Image, getImage } from 'astro:assets';
+import AccentTitle from '../AccentTitle.astro';
 import type { Rubro, TrabajosPage } from '../../lib/trabajos/schema';
 import { mediaImage } from '../../lib/trabajos/images';
 import { consultaRubro } from '../../lib/trabajos/whatsapp';
@@ -104,7 +104,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   .is-dots .rb-item__media { display: none; }
   .is-dots .rb-item__num { font-size: clamp(4rem, 8vw, 7rem); margin: 0; }
   .is-dots .rb-item__name { font-size: clamp(2.2rem, 4vw, 3.6rem); }
-  .is-dots .rb__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; font-family: var(--font-display); letter-spacing: .22em; font-size: 1rem; color: rgba(255, 255, 255, .5); }
+  .is-dots .rb__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0;
+    font-family: var(--font-display); letter-spacing: .22em; font-size: 1rem; color: rgba(255, 255, 255, .5); }
   .rb__steps li { transition: color .3s ease; border-bottom: 2px solid transparent; padding-bottom: 2px; }
   .rb__steps li.is-on { color: #fff; border-color: #ff0066; }
   .rb__steps button { appearance: none; background: none; border: 0; padding: 4px 0; margin: 0; color: inherit; font: inherit; letter-spacing: inherit;

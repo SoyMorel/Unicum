@@ -3,11 +3,11 @@
 // Datos: src/content/trabajos/destacados/*.json (sumar un trabajo = sumar un archivo, sin tocar código).
 // Sin pantalla de carga, como Trabajos: tapaba la primera foto casi un segundo (Lighthouse celular 84 → ver bitácora 18).
 // Al bajar, las dos fotos de cada trabajo se separan apenas (la chica sube más rápido) y el texto entra con fundido.
-import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cielo from '../components/trabajos/Cielo.astro';
 import Destacado from '../components/trabajos/Destacado.astro';
 import DestacadosCierre from '../components/trabajos/DestacadosCierre.astro';
+import AccentTitle from '../components/AccentTitle.astro';
 import { getTrabajos } from '../lib/trabajos/load';
 import personalizado from '../data/pages/personalizado.json';
 import '../styles/story.css';
