@@ -1,7 +1,7 @@
 // La prenda (foto real si ya está, si no el dibujo de muestra) con el dibujo de la persona puesto en cada zona elegida.
 // Sin dibujo, cada zona se marca con una línea de puntos y su nombre.
-import { PRENDAS, esClaro, siluetaSvg, type Vista } from '../../lib/armador/prendas';
-import { fotoDe } from '../../lib/armador/fotos';
+import { PRENDAS, esClaro, type Vista } from '../../lib/armador/prendas';
+import { imagenBase } from '../../lib/armador/fotos';
 
 type Props = {
   prenda: string;
@@ -16,7 +16,7 @@ type Props = {
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
 export default function Lienzo({ prenda, prendaLabel, color, vista, zonas, zoneLabels, dibujo }: Props) {
-  const base = fotoDe(prenda, color.id, vista) ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(siluetaSvg(prenda, vista, color.hex))}`;
+  const base = imagenBase(prenda, color, vista);
   const visibles = Object.entries(PRENDAS[prenda]?.zonas[vista] ?? {}).filter(([id]) => zonas.includes(id));
   const donde = zonas.map((z) => zoneLabels[z]?.toLowerCase()).filter(Boolean).join(' y ');
   const label = `Vista previa: ${prendaLabel} ${color.label.toLowerCase()}, ${vista === 'front' ? 'de frente' : 'de espalda'}`

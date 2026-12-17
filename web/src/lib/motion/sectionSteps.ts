@@ -17,7 +17,8 @@ export type Part = {
   ease?: (t: number) => number;
 };
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Curva suave de ida y vuelta (arranca y frena despacio). La usan los gestos de Trabajos y los pasos de Personalizá.
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // Lo que ocupa en la página: si la sección quedó fija, GSAP la envuelve en un .pin-spacer con el alto del tramo fijo.
 function box(el: Element): [number, number] {

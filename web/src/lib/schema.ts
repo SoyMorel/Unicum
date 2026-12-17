@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y guiones');
+// Identificador de archivo o de opción: "remeras", "buzo-canguro".
+export const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y guiones');
 
 export const optionsSchema = z.object({
   garments: z.array(z.object({

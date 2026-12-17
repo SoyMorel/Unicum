@@ -2,8 +2,9 @@
 // La estampadora DTF, dibujada con SVG y animada con el scroll (GSAP): impresión sobre el film, polvo adhesivo,
 // plancha térmica y despegue del film. El dibujo arranca en el resultado final (así se ve sin JavaScript o con
 // "reducir movimiento"); el script lo lleva al principio y lo arma a medida que bajás.
+import AccentTitle from '../AccentTitle.astro';
+import { dosCifras } from '../../lib/ui/numero';
 import { TEE } from '../story/shapes';
-import { titleParts } from '../../lib/ui/accent';
 
 interface Props {
   kicker: string;
@@ -12,7 +13,6 @@ interface Props {
   steps: { id: string; title: string; text: string }[];
 }
 const { kicker, title, design, steps } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
 
 // Granitos de polvo: lugares fijos (pseudoazar) sobre el diseño del film.
 const powder = Array.from({ length: 42 }, (_, i) => ({
@@ -28,14 +28,14 @@ const star = 'M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z';
   <header class="press__head">
     <p class="story__kicker">{kicker}</p>
     <h2 id="press-title" class="press__title">
-      {titleParts(title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+      <AccentTitle title={title} />
     </h2>
   </header>
 
   <ol class="press__steps">
     {steps.map((s, i) => (
       <li class="press__step" data-press-caption={s.id}>
-        <span class="press__num" aria-hidden="true">{pad(i + 1)}</span>
+        <span class="press__num" aria-hidden="true">{dosCifras(i + 1)}</span>
         <div>
           <h3 class="press__step-title">{s.title}</h3>
           <p class="press__step-text">{s.text}</p>

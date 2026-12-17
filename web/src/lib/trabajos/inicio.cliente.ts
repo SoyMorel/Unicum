@@ -1,7 +1,6 @@
 // Lo que antes corría apenas se cargaba la página (bitácora 51: ahora corre después del primer dibujo).
-import { initSmoothScroll, prefersReducedMotion } from '../motion/setup';
+import { initSmoothScroll, prefersReducedMotion, ScrollTrigger } from '../motion/setup';
 import { sectionSteps } from '../motion/sectionSteps';
-import { ScrollTrigger } from '../motion/setup';
 import { trasPintar } from '../motion/carga';
 
 export function iniciar() {

@@ -1,0 +1,14 @@
+---
+// El texto de un título con su palabra destacada: "Traenos tu *idea*" → la palabra entre asteriscos va con el degradé
+// de la marca (.story__accent, en story.css). Se pone adentro de la etiqueta del título (h1, h2…).
+// conCortes: cada parte normal termina en un salto de línea (menos la última), como en la Apertura de Trabajos.
+import { titleParts } from '../lib/ui/accent';
+
+interface Props { title: string; conCortes?: boolean }
+const { title, conCortes = false } = Astro.props;
+---
+{titleParts(title).map((p, i, all) => (
+  p.accent
+    ? <span class="story__accent">{p.text}</span>
+    : <>{p.text}{conCortes && i < all.length - 1 && <br />}</>
+))}

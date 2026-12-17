@@ -2,10 +2,11 @@
 // Final de Destacados: sigue la numeración de los trabajos ("04") con un lugar vacío para el de quien lee.
 // Mismo armado que un destacado (foto de un lado, texto del otro), pero la foto es un marco punteado esperando.
 // Bitácora 45: el marco es un link al armador de Personalizá y se enciende al pasar el mouse.
+import AccentTitle from '../AccentTitle.astro';
 import type { TrabajosPage } from '../../lib/trabajos/schema';
 import { conSaludo } from '../../lib/trabajos/whatsapp';
 import { whatsappUrl } from '../../lib/order/whatsapp';
-import { titleParts } from '../../lib/ui/accent';
+import { dosCifras } from '../../lib/ui/numero';
 import site from '../../data/site.json';
 
 interface Props { text: TrabajosPage['destacadosCierre']; numero: number; flip: boolean }
@@ -18,9 +19,9 @@ const { text, numero, flip } = Astro.props;
     <span class="dc__go" aria-hidden="true">Armá tu prenda</span>
   </a>
   <div class="dc__copy" data-reveal>
-    <span class="dc__num" aria-hidden="true">{String(numero).padStart(2, '0')}</span>
+    <span class="dc__num" aria-hidden="true">{dosCifras(numero)}</span>
     <p class="story__kicker">{text.kicker}</p>
-    <h2 class="dc__title" id="dc-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+    <h2 class="dc__title" id="dc-title"><AccentTitle title={text.title} /></h2>
     <p class="dc__para"><span>Para</span> {text.para}</p>
     <p class="dc__text">{text.text}</p>
     <a class="dc__cta" href={whatsappUrl(site.whatsapp, conSaludo(text.mensaje))} target="_blank" rel="noopener noreferrer">{text.cta}</a>

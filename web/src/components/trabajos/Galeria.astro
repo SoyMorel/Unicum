@@ -1,9 +1,9 @@
 ---
 // 3. Galería: 3 columnas (2 en celular) de fotos que suben a distinta velocidad al bajar. Solo se mueve transform.
+import AccentTitle from '../AccentTitle.astro';
 import { Image } from 'astro:assets';
 import type { Media, TrabajosPage } from '../../lib/trabajos/schema';
 import { mediaImage } from '../../lib/trabajos/images';
-import { titleParts } from '../../lib/ui/accent';
 
 interface Props { text: TrabajosPage['galeria']; fotos: Media[] }
 const { text, fotos } = Astro.props;
@@ -12,7 +12,7 @@ const cols = [0, 1, 2].map((c) => fotos.filter((_, i) => i % 3 === c));
 <section class="gl" data-galeria aria-labelledby="gl-title">
   <header class="gl__head">
     <p class="story__kicker">{text.kicker}</p>
-    <h2 class="gl__h2" id="gl-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+    <h2 class="gl__h2" id="gl-title"><AccentTitle title={text.title} /></h2>
   </header>
   <div class="gl__cols">
     {cols.map((col, c) => (

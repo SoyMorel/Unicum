@@ -3,12 +3,12 @@
 // Datos: src/content/trabajos/destacados/*.json (sumar un trabajo = sumar un archivo, sin tocar código).
 // Sin pantalla de carga, como Trabajos: tapaba la primera foto casi un segundo (Lighthouse celular 84 → ver bitácora 18).
 // Al bajar, las dos fotos de cada trabajo se separan apenas (la chica sube más rápido) y el texto entra con fundido.
+import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cielo from '../components/trabajos/Cielo.astro';
 import Destacado from '../components/trabajos/Destacado.astro';
 import DestacadosCierre from '../components/trabajos/DestacadosCierre.astro';
 import { getTrabajos } from '../lib/trabajos/load';
-import { titleParts } from '../lib/ui/accent';
 import personalizado from '../data/pages/personalizado.json';
 import '../styles/story.css';
 
@@ -21,7 +21,7 @@ const text = page.destacados;
     <header class="dst__head">
       {/* Entrada suave en orden de lectura (bitácora 50). */}
       <p class="story__kicker" data-entra style="--i:0">{text.kicker}</p>
-      <h1 class="dst__title" data-entra style="--i:1">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h1>
+      <h1 class="dst__title" data-entra style="--i:1"><AccentTitle title={text.title} /></h1>
       {text.lead && <p class="dst__lead" data-entra style="--i:2">{text.lead}</p>}
       <span class="dst__hint" aria-hidden="true" data-entra style="--i:3"></span>
     </header>

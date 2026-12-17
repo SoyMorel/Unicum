@@ -1,4 +1,5 @@
 ---
+import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CityLights from '../components/about/CityLights.astro';
 import DtfPress from '../components/about/DtfPress.astro';
@@ -12,8 +13,6 @@ import site from '../data/site.json';
 import '../styles/story.css';
 import '../styles/glow-button.css';
 
-// Cada palabra va en su propio span: así se rellena de color (de abajo hacia arriba) a medida que bajás.
-const words = (title: string) => titleParts(title);
 ---
 <BaseLayout title="Nosotros" description="La historia de UNICUM: del barrio y las luces del Movistar Arena a ropa estampada con mucho cuidado.">
   <CityLights />
@@ -22,7 +21,7 @@ const words = (title: string) => titleParts(title);
     <header class="about__intro">
       <p class="story__kicker">{content.intro.kicker}</p>
       <h1 class="about__title">
-        {words(content.intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        <AccentTitle title={content.intro.title} />
       </h1>
       <p class="about__hint" aria-hidden="true"><span class="about__hint-line"></span>{content.intro.hint}</p>
     </header>
@@ -31,8 +30,9 @@ const words = (title: string) => titleParts(title);
     <div class="about__story" data-story-about>
       {content.chapters.map((c, i) => (
         <section class={`about__chapter about__chapter--${i % 2 ? 'right' : 'left'}`} data-chapter>
+          {/* Cada palabra va en su propio span: así se rellena de color (de abajo hacia arriba) a medida que bajás. */}
           <h2 class="about__big">
-            {words(c.big).map((p) => <span class={p.accent ? 'about__w about__w--accent' : 'about__w'}>{p.text}</span>)}
+            {titleParts(c.big).map((p) => <span class={p.accent ? 'about__w about__w--accent' : 'about__w'}>{p.text}</span>)}
           </h2>
           <p class="about__text">{c.text}</p>
         </section>
@@ -45,7 +45,7 @@ const words = (title: string) => titleParts(title);
 
     <section class="about__cta" data-about-cta aria-labelledby="about-cta-title">
       <h2 id="about-cta-title" class="about__cta-title">
-        {words(content.cta.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        <AccentTitle title={content.cta.title} />
       </h2>
       <p class="about__cta-text">{content.cta.text}</p>
       <div class="about__cta-actions">

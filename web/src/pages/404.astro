@@ -1,8 +1,8 @@
 ---
 // Página para direcciones que no existen (Netlify la muestra sola, con el código 404).
+import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../data/pages/no-encontrada.json';
-import { titleParts } from '../lib/ui/accent';
 import '../styles/story.css';
 import '../styles/glow-button.css';
 ---
@@ -13,7 +13,7 @@ import '../styles/glow-button.css';
     <div class="nf__copy">
       <p class="story__kicker" data-entra style="--i:0">{content.kicker}</p>
       <h1 class="nf__title" data-entra style="--i:1">
-        {titleParts(content.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        <AccentTitle title={content.title} />
       </h1>
       <p class="nf__text" data-entra style="--i:2">{content.text}</p>
       <div class="nf__actions" data-entra style="--i:3">

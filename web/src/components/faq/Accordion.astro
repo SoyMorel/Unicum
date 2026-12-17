@@ -2,18 +2,18 @@
 // Lista de preguntas: <details> nativos (se abren y cierran sin JavaScript). name="faq" hace que al abrir una
 // se cierre la anterior. La animación de apertura es solo CSS; el buscador y las categorías los suma la página.
 import type { FaqItem } from '../../lib/faq';
+import { dosCifras } from '../../lib/ui/numero';
 
 interface Props { items: FaqItem[]; categories: { id: string; label: string }[] }
 const { items, categories } = Astro.props;
 const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <ol class="faq-list" data-faq-list>
   {items.map((item, i) => (
     <li data-reveal data-faq-row data-category={item.category} style={`--d: ${Math.min(i, 8) * 60}ms`}>
       <details class="faq-item" id={item.id} name="faq" data-faq-item>
         <summary class="faq-item__summary">
-          <span class="faq-item__num" aria-hidden="true">{pad(i + 1)}</span>
+          <span class="faq-item__num" aria-hidden="true">{dosCifras(i + 1)}</span>
           <span class="faq-item__q">
             <span class="faq-item__cat">{labelOf(item.category)}</span>
             <span class="faq-item__text">{item.question}</span>

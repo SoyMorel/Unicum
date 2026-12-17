@@ -1,4 +1,5 @@
 ---
+import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Accordion from '../components/faq/Accordion.astro';
 import faqData from '../content/faq.json';
@@ -6,7 +7,7 @@ import content from '../data/pages/preguntas-frecuentes.json';
 import site from '../data/site.json';
 import { faqJsonLd, parseFaq, visibleItems } from '../lib/faq';
 import { whatsappUrl } from '../lib/order/whatsapp';
-import { titleParts } from '../lib/ui/accent';
+import { conSaludo } from '../lib/trabajos/whatsapp';
 import '../styles/story.css';
 import '../styles/glow-button.css';
 
@@ -17,8 +18,7 @@ const pendingCount = faq.items.filter((i) => i.pending).length;
 // Para Google, solo las respondidas.
 const jsonLd = faqJsonLd(visibleItems(faq, { includePending: false }));
 const usedCategories = faq.categories.filter((c) => items.some((i) => i.category === c.id));
-const waHref = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} ${content.cta.message}`);
-const accent = (title: string) => titleParts(title);
+const waHref = whatsappUrl(site.whatsapp, conSaludo(content.cta.message));
 ---
 <BaseLayout title="Preguntas frecuentes" description="Preguntas frecuentes de UNICUM: cómo hacer tu pedido, pagos, entregas, cambios, talles y diseños personalizados." jsonLd={jsonLd} preloader={false}>
   <main class="page faq">
@@ -26,7 +26,7 @@ const accent = (title: string) => titleParts(title);
       <span class="faq__mark" aria-hidden="true">?</span>
       <p class="story__kicker" data-entra style="--i:0">{content.intro.kicker}</p>
       <h1 class="faq__title" data-entra style="--i:1">
-        {accent(content.intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        <AccentTitle title={content.intro.title} />
       </h1>
       <p class="faq__lead" data-entra style="--i:2">{content.intro.lead}</p>
     </header>
@@ -64,7 +64,7 @@ const accent = (title: string) => titleParts(title);
 
       <section class="faq__cta" data-faq-cta data-reveal aria-labelledby="faq-cta-title">
         <h2 id="faq-cta-title" class="faq__cta-title">
-          {accent(content.cta.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+          <AccentTitle title={content.cta.title} />
         </h2>
         <p class="faq__cta-text">{content.cta.text}</p>
         <a class="glow-btn faq__btn" href={waHref} target="_blank" rel="noopener noreferrer"><span>{content.cta.button}</span></a>

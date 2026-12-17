@@ -10,8 +10,8 @@ import { trackWhatsapp } from '../../lib/analytics';
 import { resolveVersions, versionSizes } from '../../lib/versions';
 import type { Options } from '../../lib/schema';
 import { glowHandlers } from '../../lib/ui/glow';
-import { PRENDAS, siluetaSvg, type Vista } from '../../lib/armador/prendas';
-import { fotoDe } from '../../lib/armador/fotos';
+import { PRENDAS, type Vista } from '../../lib/armador/prendas';
+import { imagenBase } from '../../lib/armador/fotos';
 import type { Dibujo } from '../../lib/armador/imagen';
 import Lienzo from './Lienzo';
 import '../../styles/glow-button.css';
@@ -78,7 +78,7 @@ export default function CustomBuilder({ options }: Props) {
     const lados = (['front', 'back'] as Vista[])
       .map((vista) => ({ vista, zonas: design.zones.filter((z) => PRENDAS[garment.id]?.zonas[vista][z]) }))
       .filter((l) => l.zonas.length)
-      .map((l) => ({ ...l, base: fotoDe(garment.id, colorOption.id, l.vista) ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(siluetaSvg(garment.id, l.vista, colorOption.hex))}` }));
+      .map((l) => ({ ...l, base: imagenBase(garment.id, colorOption, l.vista) }));
     import('../../lib/armador/imagen')
       .then(({ armarFoto }) => armarFoto(garment.id, lados, dibujoUrl, `${garment.label} · color ${colorOption.label.toLowerCase()}`))
       .then((blob) => {

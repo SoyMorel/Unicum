@@ -2,7 +2,7 @@
 // El final del show: los reflectores salen de las esquinas de abajo, se cruzan en el centro y aparece el
 // agradecimiento. La base de cada haz queda justo en el borde de la sección: al pasar a la siguiente no se ve cortado.
 // Se anima con el scroll (GSAP); sin JavaScript o con "reducir movimiento" se ve directo cruzado y encendido.
-import { titleParts } from '../../lib/ui/accent';
+import AccentTitle from '../AccentTitle.astro';
 
 interface Props { title: string; text: string }
 const { title, text } = Astro.props;
@@ -25,7 +25,7 @@ const beams = [
   </div>
   <div class="show__copy">
     <h2 id="show-title" class="show__title">
-      {titleParts(title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+      <AccentTitle title={title} />
     </h2>
     <p class="show__text">{text}</p>
   </div>

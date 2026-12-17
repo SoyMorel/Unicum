@@ -2,12 +2,13 @@
 // 2. Qué hacemos: la foto de cada rubro está hecha de partículas. Un scroll = un rubro: la página viaja sola al
 // siguiente y los puntos arman la foto en un tiempo fijo; formada, aparece la foto real debajo y la "lupa" del mouse
 // aparta los puntos para mostrarla. Sin JS, sin 3D o con "reducir movimiento": una lista común con sus fotos.
+import AccentTitle from '../AccentTitle.astro';
 import { Image, getImage } from 'astro:assets';
 import type { Rubro, TrabajosPage } from '../../lib/trabajos/schema';
 import { mediaImage } from '../../lib/trabajos/images';
 import { consultaRubro } from '../../lib/trabajos/whatsapp';
 import { whatsappUrl } from '../../lib/order/whatsapp';
-import { titleParts } from '../../lib/ui/accent';
+import { dosCifras } from '../../lib/ui/numero';
 import site from '../../data/site.json';
 
 interface Props { text: TrabajosPage['rubros']; rubros: Rubro[]; colors: string[] }
@@ -32,7 +33,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   <div class="rb__copy">
     <header class="rb__head">
       <p class="story__kicker">{text.kicker}</p>
-      <h2 class="rb__h2" id="rb-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+      <h2 class="rb__h2" id="rb-title"><AccentTitle title={text.title} /></h2>
     </header>
     <div class="rb__list">
       {rubros.map((r, i) => (
@@ -42,7 +43,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
               ? <Image src={fotos[i]} alt={r.media.alt} widths={[360, 720]} sizes="(max-width: 700px) 80vw, 360px" />
               : <span class="rb-item__word" data-sin-foto aria-hidden="true">{r.nombre}</span>}
           </div>
-          <span class="rb-item__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="rb-item__num" aria-hidden="true">{dosCifras(i + 1)}</span>
           <h3 class="rb-item__name">{r.nombre}</h3>
           <p class="rb-item__text">{r.texto}</p>
           <a class="rb-item__cta" href={whatsappUrl(site.whatsapp, consultaRubro(r.nombre, r.mensaje))} target="_blank" rel="noopener noreferrer">Consultá por {r.nombre.toLocaleLowerCase('es-AR')}</a>

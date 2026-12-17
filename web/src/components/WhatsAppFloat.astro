@@ -3,8 +3,9 @@ import { Image } from 'astro:assets';
 import icon from '../assets/brand/Contacto.png';
 import site from '../data/site.json';
 import { whatsappUrl } from '../lib/order/whatsapp';
+import { conSaludo } from '../lib/trabajos/whatsapp';
 
-const href = whatsappUrl(site.whatsapp, `${site.whatsappGreeting} Quiero consultar sobre sus prendas.`);
+const href = whatsappUrl(site.whatsapp, conSaludo('Quiero consultar sobre sus prendas.'));
 ---
 <a class="wa" href={href} target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp" data-wa-seccion="boton-flotante">
   <Image src={icon} alt="" width={36} height={36} densities={[1, 2, 3]} />

@@ -2,7 +2,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { trasLaCarga, yaSeMovio } from './carga';
+import { MOVIMIENTOS, trasLaCarga, yaSeMovio } from './carga';
 
 gsap.registerPlugin(ScrollTrigger);
 // Marca cuándo se cargó el motor de animaciones (lo leen las pruebas de fluidez: tiene que ser después del primer
@@ -31,12 +31,11 @@ export { gsap, ScrollTrigger };
 const pending: (() => void)[] = [];
 let engaged = false;
 let armed = false;
-const ENGAGE_EVENTS = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown', 'pointermove'] as const;
 
 function engage() {
   if (engaged) return;
   engaged = true;
-  ENGAGE_EVENTS.forEach((e) => window.removeEventListener(e, engage, { capture: true }));
+  MOVIMIENTOS.forEach((e) => window.removeEventListener(e, engage, { capture: true }));
   // Con la pantalla de carga a la vista, se espera a que se vaya (bitácora 46): mover el mouse sobre ella armaba las
   // partículas debajo y la animación del logo se trababa.
   trasLaCarga(() => {
@@ -54,5 +53,5 @@ export function startOnEngage(fn: () => void) {
   armed = true;
   // Si la página ya abrió más abajo (por ejemplo al volver atrás) o la persona ya se movió, se arma enseguida.
   if (window.scrollY > 0 || yaSeMovio()) { queueMicrotask(engage); return; }
-  ENGAGE_EVENTS.forEach((e) => window.addEventListener(e, engage, { capture: true, passive: true, once: true }));
+  MOVIMIENTOS.forEach((e) => window.addEventListener(e, engage, { capture: true, passive: true, once: true }));
 }

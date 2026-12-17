@@ -1,15 +1,15 @@
 ---
+import AccentTitle from '../components/AccentTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollStory from '../components/story/ScrollStory.astro';
 import CustomBuilder from '../components/custom/CustomBuilder';
 import content from '../data/pages/personalizado.json';
 import { getCatalog } from '../lib/catalog';
-import { plainTitle, titleParts } from '../lib/ui/accent';
+import { plainTitle } from '../lib/ui/accent';
 import '../styles/story.css';
 
 const catalog = getCatalog();
 
-const builderTitle = titleParts(content.builder.title);
 const builderLabel = plainTitle(content.builder.title);
 ---
 <BaseLayout title="Personalizá" description="Personalizá tu ropa con UNICUM: contanos tu idea, armá tu prenda y te mostramos gratis cómo queda. En 7 días o menos la tenés.">
@@ -26,7 +26,7 @@ const builderLabel = plainTitle(content.builder.title);
         {/* Sin número: el armador no es un paso más después del final, es donde se hace el paso 2 ("Armala acá"). */}
         <p class="story__kicker">{content.builder.kicker}</p>
         <h2 id="armador-title" class="custom__title">
-          {builderTitle.map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+          <AccentTitle title={content.builder.title} />
         </h2>
         <p class="custom__lead">{content.builder.lead}</p>
       </header>
@@ -78,6 +78,7 @@ const builderLabel = plainTitle(content.builder.title);
   // En celular no hay pantalla de carga y se arma recién cuando la persona se mueve: armarlo al abrir costaba
   // ~0,45 s de trabajo y bajaba la velocidad a 86 (bitácora 21). Se puede armar tarde: lee el paso actual de la historia.
   import { startOnEngage } from '../lib/motion/setup';
+  import { trasLaCarga } from '../lib/motion/carga';
 
   const host = document.querySelector<HTMLElement>('[data-page-particles]');
   if (host) {
@@ -89,15 +90,7 @@ const builderLabel = plainTitle(content.builder.title);
     });
     // Con la pantalla de carga a la vista, el cielo se arma cuando se va (bitácora 44: armarlo debajo trababa la
     // animación del logo); igual aparece con su fundido.
-    // (Se mira la página y no una marca del script de la carga: los dos scripts pueden correr en cualquier orden.)
-    const conCarga = () => {
-      const pl = document.getElementById('preloader');
-      return !!pl && !document.documentElement.classList.contains('seen') && !pl.classList.contains('is-hidden') && getComputedStyle(pl).display !== 'none';
-    };
-    if (window.matchMedia('(min-width: 901px)').matches) {
-      if (conCarga()) window.addEventListener('preloader:fin', () => mount(), { once: true });
-      else mount();
-    }
+    if (window.matchMedia('(min-width: 901px)').matches) trasLaCarga(mount);
     else startOnEngage(mount);
   }
 </script>

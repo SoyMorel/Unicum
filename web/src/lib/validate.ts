@@ -1,5 +1,5 @@
-import type { z } from 'zod';
 import { optionsSchema, siteSchema, type Catalog } from './schema';
+import { collectingParse } from './zodIssues';
 
 export type RawCatalog = {
   options: unknown;
@@ -8,14 +8,7 @@ export type RawCatalog = {
 
 export function validateCatalog(raw: RawCatalog): Catalog {
   const issues: string[] = [];
-
-  function parse<S extends z.ZodType>(schema: S, value: unknown, label: string): z.output<S> | undefined {
-    const result = schema.safeParse(value);
-    if (result.success) return result.data;
-    const detail = result.error.issues.map((i) => `${i.path.join('.') || '(raíz)'}: ${i.message}`).join('; ');
-    issues.push(`${label}: ${detail}`);
-    return undefined;
-  }
+  const parse = collectingParse(issues);
 
   const options = parse(optionsSchema, raw.options, 'options.json');
   const site = parse(siteSchema, raw.site, 'site.json');

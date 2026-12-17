@@ -2,9 +2,11 @@
 // Historia en pasos: cada gesto (ruedita, deslizar, flechas) pasa al paso siguiente o anterior, y cada paso
 // tiene su lugar en la pantalla (position). Avisa el paso actual (data-step y el evento "story:step"), que usan
 // las partículas del fondo para dibujar sus figuras. Reutilizable para otras páginas (por ejemplo Nosotros).
+import AccentTitle from '../AccentTitle.astro';
 import '../../styles/story.css';
 import '../../styles/glow-button.css';
-import { plainTitle, titleParts } from '../../lib/ui/accent';
+import { plainTitle } from '../../lib/ui/accent';
+import { dosCifras } from '../../lib/ui/numero';
 
 // position: dónde va el texto de ese paso en compu (en celular, todos van abajo). En el título, *palabra* se
 // destaca con el degradé de la marca.
@@ -24,7 +26,6 @@ const { intro, chapters, next } = Astro.props;
 const defaultPos: Position[] = ['top-left', 'right', 'bottom-left', 'left', 'top-right', 'bottom-right'];
 const posOf = (c: Chapter, i: number): Position => asPos(c.position, defaultPos[i % defaultPos.length]);
 const introPos = asPos(intro.position, 'center');
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section class="story" data-story data-step="0" data-next={next?.id}>
   <div class="story__stage">
@@ -50,7 +51,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <header class={`story__chapter story__chapter--intro story__chapter--${introPos}`} data-chapter data-pos={introPos}>
       {intro.kicker && <p class="story__kicker">{intro.kicker}</p>}
       <h1 class="story__title story__title--intro">
-        {titleParts(intro.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+        <AccentTitle title={intro.title} />
       </h1>
       <p class="story__text">{intro.text}</p>
       {/* Pista para deslizar: una pasada de rasqueta (como al estampar) imprime el texto, igual que en Trabajos. */}
@@ -60,9 +61,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     {chapters.map((c, i) => (
       <article class={`story__chapter story__chapter--${posOf(c, i)}`} data-chapter data-pos={posOf(c, i)}>
         {/* El número grande ya dice qué paso es (con "PASO 1" encima se leía como tachado). */}
-        <span class="story__num" aria-hidden="true">{pad(i + 1)}</span>
+        <span class="story__num" aria-hidden="true">{dosCifras(i + 1)}</span>
         <h2 class="story__title">
-          {titleParts(c.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+          <AccentTitle title={c.title} />
         </h2>
         <p class="story__text">{c.text}</p>
         {next && i === chapters.length - 1 && (
@@ -198,6 +199,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import { gsap, initSmoothScroll, prefersReducedMotion } from '../../lib/motion/setup';
+  import { easeInOut } from '../../lib/motion/sectionSteps';
 
   const lenis = initSmoothScroll();
 
@@ -205,15 +207,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     // Con "reducir movimiento" (o sin Lenis) la página se scrollea normal, con todo a la vista.
     if (prefersReducedMotion() || !lenis) {
       const chaptersStatic = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
+      const nextStatic = story.dataset.next ? document.getElementById(story.dataset.next) : null;
       story.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((dot) => dot.addEventListener('click', () => {
-        const nextEl = story.dataset.next ? document.getElementById(story.dataset.next) : null;
-        (chaptersStatic[Number(dot.dataset.go)] ?? nextEl)?.scrollIntoView();
+        (chaptersStatic[Number(dot.dataset.go)] ?? nextStatic)?.scrollIntoView();
         story.querySelectorAll('[data-go]').forEach((d) => d.toggleAttribute('aria-current', d === dot));
         dot.setAttribute('aria-current', 'step');
       }));
       // Igual se avisa qué paso está en el medio de la pantalla: las partículas dibujan su figura quieta (si no, cada
       // paso dejaba en celular una pantalla negra vacía donde iba la figura).
-      const nextStatic = story.dataset.next ? document.getElementById(story.dataset.next) : null;
       const stopsStatic: HTMLElement[] = nextStatic ? [...chaptersStatic, nextStatic] : chaptersStatic;
       const io = new IntersectionObserver((entries) => {
         for (const en of entries) {
@@ -259,7 +260,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const stops: HTMLElement[] = nextEl ? [...chapters, nextEl] : chapters;
     const final = stops.length - 1;
     const tops = () => stops.map((c) => Math.round(c.getBoundingClientRect().top + window.scrollY));
-    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let busy = false;
     let lastWheel = 0;
 
@@ -288,7 +288,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     function go(i: number) {
       busy = true;
       mark(i);
-      smooth.scrollTo(tops()[i], { duration: 1.1, easing: ease, lock: true, force: true, onComplete: () => { busy = false; } });
+      smooth.scrollTo(tops()[i], { duration: 1.1, easing: easeInOut, lock: true, force: true, onComplete: () => { busy = false; } });
     }
 
     // Paso al que llevaría el gesto, o null si sale de la historia (ahí manda el scroll normal).
@@ -364,16 +364,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     dots.forEach((dot) => dot.addEventListener('click', () => { if (!busy) go(Number(dot.dataset.go)); }));
     // Botón del último paso: lleva a la sección siguiente con la misma transición.
     // El atajo de la portada ("Ir directo a armarla") hace lo mismo.
-    story.querySelector<HTMLAnchorElement>('[data-story-skip]')?.addEventListener('click', (e) => {
+    const atajos = story.querySelectorAll<HTMLAnchorElement>('[data-story-skip], [data-story-next]');
+    atajos.forEach((link) => link.addEventListener('click', (e) => {
       if (!nextEl) return;
       e.preventDefault();
       if (!busy) go(final);
-    });
-    story.querySelector<HTMLAnchorElement>('[data-story-next]')?.addEventListener('click', (e) => {
-      if (!nextEl) return;
-      e.preventDefault();
-      if (!busy) go(final);
-    });
+    }));
   }
 </script>
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
+import { slug } from '../schema';
 
-const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y guiones');
 const text = z.string().min(1);
 
 // Una foto (ruta dentro de src/assets/trabajos/, Astro la optimiza) o un video (ruta dentro de public/media/, ya

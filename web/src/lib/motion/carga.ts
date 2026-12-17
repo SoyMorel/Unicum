@@ -99,7 +99,7 @@ let cadena: Promise<unknown> = Promise.resolve();
 // El primer movimiento de la persona (scroll, toque, tecla o mouse) se anota desde que abre la página: las partes que
 // "se arman al moverse" ahora se registran después del primer dibujo, y si la persona se movió antes no se pierde.
 let movido = false;
-const MOVIMIENTOS = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown', 'pointermove'] as const;
+export const MOVIMIENTOS = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown', 'pointermove'] as const;
 const anotar = () => {
   movido = true;
   MOVIMIENTOS.forEach((e) => window.removeEventListener(e, anotar, { capture: true }));

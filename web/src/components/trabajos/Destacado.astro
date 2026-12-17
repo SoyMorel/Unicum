@@ -6,6 +6,7 @@ import type { Destacado } from '../../lib/trabajos/schema';
 import { mediaImage } from '../../lib/trabajos/images';
 import { consultaDestacado } from '../../lib/trabajos/whatsapp';
 import { whatsappUrl } from '../../lib/order/whatsapp';
+import { dosCifras } from '../../lib/ui/numero';
 import site from '../../data/site.json';
 
 interface Props { d: Destacado; index: number }
@@ -32,7 +33,7 @@ const posters = await Promise.all([main, extra].map(async (m) =>
     ))}
   </div>
   <div class="ds__copy" data-reveal>
-    <span class="ds__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <span class="ds__num" aria-hidden="true">{dosCifras(index + 1)}</span>
     <h2 class="ds__name" id={id}>{d.nombre}</h2>
     {d.cliente && <p class="ds__client"><span>Para</span> {d.cliente}</p>}
     <p class="ds__text">{d.queHicimos}</p>

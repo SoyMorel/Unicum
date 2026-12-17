@@ -3,11 +3,11 @@
 // llegar se "estampan" (golpe de plancha y franja de calor). En compu la sección queda fija y se arma una grilla
 // de 2×2; en celular van una debajo de otra y cada una entra al llegar a la pantalla.
 // Sin JavaScript o con "reducir movimiento" se ven todas, quietas.
-import { titleParts } from '../../lib/ui/accent';
+import AccentTitle from '../AccentTitle.astro';
+import { dosCifras } from '../../lib/ui/numero';
 
 interface Props { kicker: string; title: string; items: { title: string; text: string }[] }
 const { kicker, title, items } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
 // De dónde viene cada tarjeta: izquierda, derecha, abajo a la izquierda, abajo a la derecha (y vuelve a empezar).
 const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
 ---
@@ -15,13 +15,13 @@ const FROM = ['left', 'right', 'bottom-left', 'bottom-right'];
   <header class="distinct__head">
     <p class="story__kicker">{kicker}</p>
     <h2 id="distinct-title" class="distinct__title">
-      {titleParts(title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}
+      <AccentTitle title={title} />
     </h2>
   </header>
   <ol class="distinct__grid">
     {items.map((item, i) => (
       <li class="distinct__card" data-distinct-card data-from={FROM[i % FROM.length]}>
-        <span class="distinct__num" aria-hidden="true">{pad(i + 1)}</span>
+        <span class="distinct__num" aria-hidden="true">{dosCifras(i + 1)}</span>
         <div class="distinct__body">
           <h3 class="distinct__card-title">{item.title}</h3>
           <p class="distinct__card-text">{item.text}</p>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { issueLines } from './zodIssues';
 
 // Preguntas frecuentes (src/content/faq.json). pending: todavía falta la respuesta del dueño; esas se ven solo
 // en modo local (con un aviso) y nunca en el sitio publicado.
@@ -22,9 +23,7 @@ export type FaqItem = Faq['items'][number];
 export function parseFaq(raw: unknown): Faq {
   const issues: string[] = [];
   const result = faqSchema.safeParse(raw);
-  if (!result.success) {
-    issues.push(...result.error.issues.map((i) => `${i.path.join('.') || '(raíz)'}: ${i.message}`));
-  }
+  if (!result.success) issues.push(...issueLines(result.error));
   // Las reglas entre preguntas se revisan aunque haya errores de forma (así salen todos juntos).
   const r = raw as { categories?: { id?: unknown }[]; items?: { id?: unknown; category?: unknown }[] };
   const categories = new Set((r.categories ?? []).map((c) => c.id));

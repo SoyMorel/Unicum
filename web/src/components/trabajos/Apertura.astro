@@ -3,10 +3,10 @@
 // dedo o tecla; la sección queda fija) las fotos se juntan en una grilla en el medio y aparece "NUESTROS TRABAJOS"; un
 // gesto hacia arriba las vuelve a esparcir (bitácora 29, igual que los pasos de Personalizado). Sin JS o con "reducir movimiento": la grilla
 // ordenada y el título, quietos.
+import AccentTitle from '../AccentTitle.astro';
 import { Image } from 'astro:assets';
 import type { Media, TrabajosPage } from '../../lib/trabajos/schema';
 import { mediaImage } from '../../lib/trabajos/images';
-import { titleParts } from '../../lib/ui/accent';
 
 interface Props { text: TrabajosPage['apertura']; fotos: Media[] }
 const { text, fotos } = Astro.props;
@@ -19,7 +19,7 @@ const { text, fotos } = Astro.props;
   <div class="ap__copy" data-ap-copy>
     <p class="story__kicker">{text.kicker}</p>
     <h1 class="ap__title" id="ap-title">
-      {titleParts(text.title).map((p, i, all) => (p.accent ? <span class="story__accent">{p.text}</span> : <>{p.text}{i < all.length - 1 && <br />}</>))}
+      <AccentTitle title={text.title} conCortes />
     </h1>
     <p class="ap__lead">{text.lead}</p>
   </div>

@@ -1,9 +1,9 @@
 ---
 // 4. Cierre: dos caminos a WhatsApp, como persona o como empresa, cada uno con su mensaje ya escrito.
+import AccentTitle from '../AccentTitle.astro';
 import type { TrabajosPage } from '../../lib/trabajos/schema';
 import { consultaCierre } from '../../lib/trabajos/whatsapp';
 import { whatsappUrl } from '../../lib/order/whatsapp';
-import { titleParts } from '../../lib/ui/accent';
 import site from '../../data/site.json';
 
 interface Props { text: TrabajosPage['cierre'] }
@@ -12,7 +12,7 @@ const wa = (tipo: 'persona' | 'empresa') => whatsappUrl(site.whatsapp, consultaC
 ---
 <section class="ci" data-cierre aria-labelledby="ci-title">
   <p class="story__kicker">{text.kicker}</p>
-  <h2 class="ci__title" id="ci-title">{titleParts(text.title).map((p) => (p.accent ? <span class="story__accent">{p.text}</span> : p.text))}</h2>
+  <h2 class="ci__title" id="ci-title"><AccentTitle title={text.title} /></h2>
   <div class="ci__ctas">
     <a class="ci__btn" href={wa('persona')} target="_blank" rel="noopener noreferrer">{text.persona.title}</a>
     <a class="ci__btn ci__btn--ghost" href={wa('empresa')} target="_blank" rel="noopener noreferrer">{text.empresa.title}</a>
