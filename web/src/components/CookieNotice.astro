@@ -27,7 +27,15 @@
   .ck__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) { .ck__btn:not(.ck__btn--si):hover { background: rgba(255, 255, 255, .1); } }
   /* Celular: deja libre el botón de WhatsApp (abajo a la derecha). */
-  @media (max-width: 700px) { .ck { width: auto; right: 92px; } }
+  /* Bitácora 65: en un celular chico tapaba casi la mitad de la pantalla (los botones iban uno abajo del otro).
+     Ahora es más compacto y los dos botones van lado a lado, siempre de 44 px de alto para el dedo. */
+  @media (max-width: 700px) {
+    .ck { width: auto; right: 84px; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); gap: 10px;
+      padding: 12px 14px; border-radius: 16px; }
+    .ck__text { font-size: .82rem; line-height: 1.38; }
+    .ck__actions { flex-wrap: nowrap; gap: 8px; }
+    .ck__btn { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
+  }
   @keyframes ck-in { from { opacity: 0; transform: translateY(12px); } }
   @media (prefers-reduced-motion: reduce) { .ck { animation: none; } }
 </style>

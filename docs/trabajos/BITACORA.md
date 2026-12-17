@@ -1765,3 +1765,27 @@ Medido en el navegador con la compu frenada ×4, subiendo un dibujo con fondo bl
     se recuerda" y "un celular común no pasa a liviano".
   - Las dos primeras fallaban antes del cambio.
   - Resultado: unitarias 84/84, astro check 0 errores, e2e 363/363 sin reintentos.
+
+## 65. Aviso de cookies más chico en celular (17/12/2026)
+
+- **Antes:** en un celular chico (320 × 568) el aviso tapaba el 48 % del alto de la pantalla. Era angosto para no
+  pisar el botón de WhatsApp, y por eso el texto ocupaba 6 renglones y los botones iban uno abajo del otro.
+- **Ahora:**
+  - Más compacto: menos relleno y letra apenas más chica (0,82 rem).
+  - Los dos botones van lado a lado y siguen midiendo 44 px de alto, cómodos para el dedo.
+  - El texto no cambió. En compu queda igual.
+- **Medido** (alto tapado, antes y ahora):
+
+  | Pantalla | Antes | Ahora |
+  |---|---|---|
+  | 320 × 568 | 48 % | 27 % |
+  | 360 × 740 | 34 % | 21 % |
+  | 390 × 844 | 21 % | 16 % |
+
+  En ningún tamaño pisa el botón de WhatsApp.
+- **Prueba nueva** en `tests/e2e/cookies.spec.ts`: en 320 × 568 tapa el 30 % o menos, no pisa WhatsApp y los botones
+  miden 44 px.
+  - La primera versión fallaba de vez en cuando por redondeo: el botón medía 43,99997 px durante la animación de
+    entrada. Ahora se redondea la medida.
+  - Las pruebas de cookies corrieron 8 veces seguidas: 80/80.
+  - Resultado: e2e completo 364 pasaron.

@@ -25,6 +25,20 @@ test.describe('aviso de cookies', () => {
     expect(await consent(page)).toEqual([['default', 'denied']]);
   });
 
+  // Bitácora 65: en un celular chico (320 × 568) tapaba casi la mitad de la pantalla.
+  test('en un celular chico tapa poco, no pisa el botón de WhatsApp y los botones son cómodos para el dedo', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/preguntas-frecuentes');
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    const aviso = page.getByRole('region', { name: 'Aviso de cookies' });
+    await expect(aviso).toBeVisible({ timeout: 4000 });
+    const ck = (await aviso.boundingBox())!;
+    expect(ck.height / 568).toBeLessThanOrEqual(0.3);
+    const wa = (await page.locator('.wa').boundingBox())!;
+    expect(ck.x + ck.width).toBeLessThanOrEqual(wa.x);
+    for (const b of await aviso.getByRole('button').all()) expect(Math.round((await b.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+  });
+
   test('"No, gracias" lo cierra, se recuerda y Analytics sigue sin cookies', async ({ page }) => {
     await page.goto('/');
     await page.mouse.move(40, 40);
