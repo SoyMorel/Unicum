@@ -55,12 +55,17 @@ const posters = await Promise.all([main, extra].map(async (m) =>
   .ds--flip .ds__photo--extra { right: auto; left: -60px; }
   .ds__photo :global(img), .ds__photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  .ds__copy { display: grid; gap: 14px; justify-items: start; }
+  /* minmax(0, 1fr): la columna nunca se estira más que la pantalla por una palabra larga (bitácora 60). */
+  .ds__copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
   .ds__num { font-family: var(--font-display); font-size: clamp(4rem, 8vw, 7rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px rgba(201, 164, 255, .75); }
   .ds__name { font-size: clamp(2.2rem, 4.2vw, 3.8rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
   .ds__client { font-family: var(--font-display); letter-spacing: .22em; text-transform: uppercase; color: #fff; }
   .ds__client span { color: #ff4d94; margin-right: .4em; }
   .ds__text { font-family: var(--font-serif); font-size: clamp(1rem, 1.4vw, 1.15rem); color: rgba(255, 255, 255, .85); max-width: 38ch; }
+  /* Celular chico: "ALMOHADONES" entra entero; si algún día llega una palabra todavía más larga, se corta en
+     renglones en vez de salirse de la pantalla. */
+  .ds__name { overflow-wrap: anywhere; }
+  @media (max-width: 380px) { .ds__name { font-size: 1.85rem; letter-spacing: .05em; } }
   .ds__cta { margin-top: 8px; background: #25d366; color: #04150a; font-weight: 700; text-decoration: none; padding: 14px 26px; border-radius: 999px; transition: transform .2s ease; }
   @media (hover: hover) and (pointer: fine) { .ds__cta:hover { transform: translateY(-2px); } }
   .ds__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

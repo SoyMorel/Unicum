@@ -63,9 +63,11 @@ const { text, numero, flip } = Astro.props;
   .dc__frame:focus-visible .dc__go { opacity: 1; transform: none; }
   @media (hover: none) { .dc__go { opacity: 1; transform: none; } }
 
-  .dc__copy { display: grid; gap: 12px; justify-items: start; }
+  .dc__copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; }
   .dc__num { font-family: var(--font-display); font-size: clamp(4rem, 8vw, 7rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 77, 148, .8); }
   .dc__title { font-size: clamp(2.2rem, 4.2vw, 3.8rem); line-height: .95; letter-spacing: .08em; text-transform: uppercase; }
+  .dc__title { overflow-wrap: anywhere; }
+  @media (max-width: 380px) { .dc__title { font-size: 1.85rem; letter-spacing: .05em; } }
   .dc__para { font-family: var(--font-display); letter-spacing: .22em; text-transform: uppercase; }
   .dc__para span { color: #ff4d94; margin-right: .4em; }
   .dc__text { font-family: var(--font-serif); font-size: clamp(1rem, 1.4vw, 1.15rem); color: rgba(255, 255, 255, .85); max-width: 38ch; }

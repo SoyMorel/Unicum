@@ -1603,3 +1603,27 @@ aprobó con "Sí, ponelos".
   - Versión más liviana: en celular se deja de medir la fluidez; Lenis y GSAP siguen andando aunque la página
     esté quieta.
   - Destacados: la foto horizontal de Montañas queda recortada y borrosa.
+
+## 60. Lo urgente de la revisión final (17/12/2026)
+
+- El dueño: "Todo lo urgente primero; en la segunda tarea haremos todo en orden".
+- **netlify.toml** en la raíz, igual al de main (e46fa29). Sin él, Netlify publicaba la carpeta equivocada y
+  mostraba "página no encontrada".
+- **.gitignore:** Fotos/, "Destacados para revisar/" y .claude/worktrees/ quedan fuera del respaldo (Fotos pesa
+  253 MB y son originales del dueño).
+- **web/public/_headers:** protección de seguridad para Netlify y guardado largo para /_astro/*.
+  - Incluye CSP, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY, COOP y HSTS.
+  - Se probó con un script que sirve cada página con esa misma CSP, en compu y celular, recorriendo la página
+    entera y subiendo un dibujo al armador: 0 bloqueos, y las imágenes blob/data del armador se dibujan.
+- **Rubros en celular chico:** antes, en 320x568 la tira de rubros quedaba fuera de pantalla y la foto empezaba
+  debajo del menú; en 360 a 414 la tira quedaba debajo del botón de WhatsApp.
+  - Ahora la foto ocupa el lugar que sobra (como mucho 42svh) y arranca debajo del menú (64 px + 1vh).
+  - La tira termina a 74 px del borde, antes del botón.
+  - Medido en 320x568, 360x740, 390x844 y 414x896: todo entra, nada se pisa. En 320 la foto queda más chica.
+- **Destacados en celular chico:** "ALMOHADONES" se salía 21 px por la derecha en 320.
+  - La columna ya no se estira por una palabra larga (minmax(0, 1fr)).
+  - Hasta 380 px el título va a 1.85rem con menos espacio entre letras.
+  - Si llega una palabra todavía más larga, se corta en renglones. Lo mismo vale para el título del cierre.
+- Pruebas: 78/78 unitarias, astro check 0 errores, e2e 353 + 1 inestable (subir dibujo; pasó al repetir).
+- Para el dueño: el destacado de los almohadones se lee "PARA PARA REGALAR", porque la etiqueta "Para" se suma al
+  texto "Para regalar". No se tocó: es un texto.

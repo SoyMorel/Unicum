@@ -143,8 +143,11 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
   /* Celular: la foto de puntos arriba y el texto abajo */
   @media (max-width: 900px) {
     .rb { padding: 12vh var(--gutter); }
-    .rb.is-dots { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 2vh; padding: 9vh var(--gutter) 3vh; }
-    .is-dots .rb__frame { grid-row: 1; justify-self: center; height: 42vh; height: 42svh; }
+    /* Bitácora 60: la foto se achica para que todo entre en la pantalla, también en celulares chicos (320x568).
+       Arriba arranca debajo del menú fijo (61 px), y el texto va abajo con su alto natural. */
+    .rb.is-dots { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: start; gap: 2vh;
+      padding: calc(64px + 1vh) var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .is-dots .rb__frame { grid-row: 1; justify-self: center; align-self: center; height: 100%; max-height: 42vh; max-height: 42svh; }
     .is-dots .rb__copy { grid-row: 2; gap: 2vh; }
     /* El título no entra en pantalla, pero sigue para los lectores de pantalla (y el orden de títulos queda bien). */
     .is-dots .rb__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -202,6 +205,8 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
      entraban en la pantalla). */
   .is-dots.is-swipe .rb__steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
     margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  /* Celular: la tira termina antes del botón de WhatsApp (58 px + 16 de margen), así no queda debajo (bitácora 60). */
+  @media (max-width: 900px) { .is-dots.is-swipe .rb__steps { margin-right: calc(74px - var(--gutter)); } }
   .is-swipe .rb__steps::-webkit-scrollbar { display: none; }
   .is-swipe .rb__steps li { cursor: pointer; flex: none; }
   /* Cómodos para el dedo (bitácora 41). */

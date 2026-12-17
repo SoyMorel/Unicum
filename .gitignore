@@ -21,3 +21,8 @@ Thumbs.db
 # Capturas de Playwright y trabajo interno
 .playwright-mcp/
 .superpowers/
+
+# Fotos originales del dueño y trabajo interno: nunca al respaldo
+/Fotos/
+/Destacados para revisar/
+.claude/worktrees/

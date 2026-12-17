@@ -1,0 +1,15 @@
+# Protección de seguridad que Netlify manda con cada página (bitácora 60). Netlify lee este archivo solo.
+# 'unsafe-inline' en scripts: el sitio tiene scripts cortos propios dentro del HTML y nada de lo que escribe el
+# visitante entra al HTML. data: y blob: en imágenes: el armador y los rubros arman imágenes en el navegador.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+# Los archivos de /_astro llevan un código en el nombre que cambia en cada versión: se pueden guardar un año.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
