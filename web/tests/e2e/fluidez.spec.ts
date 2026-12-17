@@ -153,6 +153,40 @@ test.describe('celular', () => {
     viewport: { width: 412, height: 839 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
   };
+  // Bitácora 64: los celulares débiles también van en versión liviana (antes, en celular nunca se activaba).
+  test('un celular con poca memoria arranca en versión liviana: rubros con fotos y sin cielo de partículas', async ({ browser }) => {
+    const ctx = await browser.newContext(pixel7);
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 }));
+    const page = await abrir(ctx, '/');
+    await expect(page.locator('html')).toHaveClass(/modo-liviano/);
+    await expect(page.locator('.rb').first()).not.toHaveClass(/is-dots/);
+    await page.touchscreen.tap(200, 700);
+    await page.waitForTimeout(1500);
+    expect(await page.locator('[data-cielo] canvas').count()).toBe(0);
+    await ctx.close();
+  });
+
+  test('un celular lento pasa solo a la versión liviana (y se recuerda en la visita)', async ({ browser }) => {
+    const ctx = await browser.newContext(pixel7);
+    const page = await ctx.newPage();
+    await ctx.addInitScript(() => { try { localStorage.setItem('unicum:cookies', 'no'); sessionStorage.setItem('unicum:sin-carga', '1'); } catch { /* */ } });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
+    await page.goto('/preguntas-frecuentes');
+    await expect(page.locator('html')).toHaveClass(/modo-liviano/, { timeout: 15000 });
+    expect(await page.evaluate(() => sessionStorage.getItem('unicum:liviano'))).toBe('si');
+    await ctx.close();
+  });
+
+  test('un celular común (con memoria y fluido) no pasa a la versión liviana', async ({ browser }) => {
+    const ctx = await browser.newContext(pixel7);
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }));
+    const page = await abrir(ctx, '/preguntas-frecuentes');
+    await page.waitForTimeout(4000);
+    await expect(page.locator('html')).not.toHaveClass(/modo-liviano/);
+    await ctx.close();
+  });
+
   for (const url of ['/', '/destacados', '/personalizado', '/nosotros', '/preguntas-frecuentes']) {
     test(`${url}: bajando con el dedo va fluida`, async ({ browser }) => {
       const ctx = await browser.newContext(pixel7);

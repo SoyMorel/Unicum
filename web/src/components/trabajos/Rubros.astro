@@ -27,7 +27,7 @@ const reales = await Promise.all(fotos.map(async (s) => (s ? (await getImage({ s
        Con un solo rubro no hay a dónde viajar: queda la lista común.
        Pantalla táctil (is-swipe): la página no se fija; los rubros se pasan deslizando de costado. -->
   <script is:inline>
-    (function (s) { if (+s.dataset.count > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGLRenderingContext' in window) { s.classList.add('is-dots'); if (matchMedia('(pointer: coarse)').matches) s.classList.add('is-swipe'); } })(document.currentScript.parentElement);
+    (function (s) { if (+s.dataset.count > 1 && !document.documentElement.classList.contains('modo-liviano') && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGLRenderingContext' in window) { s.classList.add('is-dots'); if (matchMedia('(pointer: coarse)').matches) s.classList.add('is-swipe'); } })(document.currentScript.parentElement);
   </script>
   <div class="rb__canvas" data-dots-canvas aria-hidden="true"></div>
   <div class="rb__copy">

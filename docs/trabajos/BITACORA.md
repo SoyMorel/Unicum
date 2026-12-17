@@ -1738,3 +1738,30 @@ Medido en el navegador con la compu frenada ×4, subiendo un dibujo con fondo bl
     activo si falla la foto).
   - Las 2 e2e se probaron sin el arreglo y fallaron.
   - Resultado: unitarias 84/84, astro check 0 errores, e2e 360/360.
+
+## 64. Versión liviana también para celulares débiles (17/12/2026)
+
+- **Antes:** la versión liviana solo se activaba en compu. En celular la medición se salteaba, así que un celular
+  débil nunca se aliviaba.
+- **Ahora, dos formas de darse cuenta:**
+  1. **Al abrir la página:** si el equipo tiene 2 GB de memoria o menos, o 2 núcleos, arranca ya liviano.
+     - Lo dice el navegador (deviceMemory, hardwareConcurrency).
+     - Vale para compu y celular.
+     - Se recuerda en la visita.
+  2. **En celular, después de la pantalla de carga:** se cronometra una cuenta corta y fija, tres veces, y se toma la
+     más rápida.
+     - Si tarda más de 28 ms, es un celular débil: unas 8 veces más lento que esta compu. Un gama media tarda 8 a 18 ms.
+     - Medir cuadros no sirve en celular: con la página quieta, hasta uno lento dibuja rápido.
+     - En celular no se pregunta por la placa de video, porque todos tienen.
+- **Qué cambia en la versión liviana:**
+  - Los rubros de Trabajos se ven con sus fotos, sin la animación de puntos. La animación de puntos es 3D y pesa en un
+    celular débil.
+  - Trabajos va sin el cielo de partículas.
+  - Lo demás ya estaba: partículas a 30 cuadros por segundo y pantalla de carga sin manchas.
+  - Si la versión liviana se activa a mitad de la visita, los rubros ya armados siguen como están y la próxima página
+    ya arranca liviana.
+- **Pruebas** (proyecto fluidez, celular):
+  - Nuevas: "con poca memoria arranca liviano: rubros con fotos y sin cielo", "un celular lento pasa solo a liviano y
+    se recuerda" y "un celular común no pasa a liviano".
+  - Las dos primeras fallaban antes del cambio.
+  - Resultado: unitarias 84/84, astro check 0 errores, e2e 363/363 sin reintentos.

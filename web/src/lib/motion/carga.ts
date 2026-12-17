@@ -54,11 +54,34 @@ function preguntarPlaca(): Promise<boolean> {
 
 // Sin placa de video: modo liviano directo. Si no, mide unos 45 cuadros con la página quieta (después de la pantalla
 // de carga): si el cuadro del medio tarda más de 30 ms (menos de ~33 por segundo), pasa a modo liviano.
-// En celular no hace falta: ya va liviano de por sí.
+// Celular (bitácora 64): con la página quieta, un celular lento igual dibuja cuadros rápido, así que medir cuadros no
+// alcanza. Se cronometra una cuenta corta y fija (tres veces, se toma la más rápida): si tarda más de 28 ms (unas 8
+// veces más que una compu común; un celular de gama media tarda 8 a 18 ms), es un celular débil y va liviano.
+// Ahí no se pregunta por la placa de video (todos los celulares tienen).
+const CUENTA_LENTA = 28;
+function cuenta(): number {
+  const t = performance.now();
+  let x = 0;
+  for (let i = 0; i < 100_000; i++) x += Math.sqrt(i) * Math.sin(i);
+  (globalThis as { __cuenta?: number }).__cuenta = x; // que el navegador no se saltee la cuenta
+  return performance.now() - t;
+}
+function medirCelular() {
+  const tiempos: number[] = [];
+  const otra = () => {
+    tiempos.push(cuenta());
+    if (tiempos.length < 3) { setTimeout(otra, 150); return; }
+    if (Math.min(...tiempos) > CUENTA_LENTA) activarLiviano();
+    else try { sessionStorage.setItem(CLAVE, 'no'); } catch { /* */ }
+  };
+  otra();
+}
+
 export function vigilarFluidez() {
   let guardado: string | null = null;
   try { guardado = sessionStorage.getItem(CLAVE); } catch { /* */ }
-  if (guardado || matchMedia('(max-width: 900px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (guardado || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(max-width: 900px)').matches) { trasLaCarga(() => setTimeout(medirCelular, 1200)); return; }
   const medir = () => {
     if (esLiviano()) return;
     if (document.hidden) { document.addEventListener('visibilitychange', medir, { once: true }); return; }
