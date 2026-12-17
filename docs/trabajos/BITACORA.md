@@ -1858,3 +1858,29 @@ buenas prácticas / SEO.
 - celulares débiles;
 - aviso de cookies;
 - detalles menores.
+
+## 68. Decisiones del dueño: Analytics, limpieza y Montañas (17/12/2026)
+
+- **Google Analytics solo después de "Aceptar"** (decisión del dueño).
+  - Antes se bajaba igual, sin cookies, y contaba visitas.
+  - Ahora el script de Google no se baja hasta que la persona toca "Aceptar" en el aviso. Antes de eso no sale nada
+    hacia Google.
+  - Si ya había aceptado en otra visita, se baja cuando la página terminó de cargar.
+  - Archivos: BaseLayout (`window.__cargarGa`) y CookieNotice.
+  - Pruebas actualizadas (cookies y SEO): sin aceptar no hay script; al aceptar, se baja. Las 3 fallaban antes del
+    cambio.
+  - Ojo: Analytics va a mostrar menos visitas que antes, porque solo cuenta a quienes aceptan.
+- **Se borró todo lo que no se usa** (decisión del dueño: "todo lo que no se use se borra"):
+  - Los cuadros de la secuencia "El proceso" (`public/media/seq/`, 6 MB) y su primera foto.
+  - `frameSequence.ts`, su prueba y `scripts/make-frames.mjs`.
+  - Dos íconos de marca sin uso: Historia.png e Inicio.png.
+  - En CREDITOS.md, la parte de esos videos.
+  - Se revisaron las fotos y los paquetes: todo lo demás se usa. Las fotos del armador se buscan por nombre, y los
+    paquetes de tipos y herramientas los usa la compilación.
+  - La carpeta Fotos/ del dueño no se toca (no está en el respaldo).
+- **Montañas (aprobado por el dueño):**
+  - La foto grande ahora es la vertical (conjunto-montanas-2), que muestra la palabra "MONTAÑAS" y el conjunto entero.
+  - La horizontal pasa a ser la foto chica de detalle.
+  - La conjunto-montanas-3 es casi igual a la 2 y sigue en la galería.
+- **Títulos para Google:** el dueño aprobó los de la bitácora 61.
+- **Pruebas:** unitarias 77/77 (se fueron las 8 de la secuencia borrada), astro check 0 errores, e2e 365/365.

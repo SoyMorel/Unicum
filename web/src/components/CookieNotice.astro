@@ -1,7 +1,6 @@
 ---
-// Aviso de cookies (bitácora 34). Google Analytics arranca sin cookies (consentimiento "denegado", ver BaseLayout):
-// cuenta visitas sin guardar nada en el navegador. Si la persona acepta, se activan las cookies de Analytics (nunca
-// las de publicidad). La elección se guarda en este navegador y se puede cambiar con "Cookies" en el footer.
+// Aviso de cookies (bitácora 34). Bitácora 68: Google Analytics no se carga hasta que la persona toca "Aceptar"
+// (antes de eso no sale nada hacia Google). Si acepta, se baja y se activan sus cookies (nunca las de publicidad). La elección se guarda en este navegador y se puede cambiar con "Cookies" en el footer.
 ---
 <section class="ck" data-cookies aria-label="Aviso de cookies" hidden>
   <p class="ck__text">Usamos cookies (datos chiquitos que se guardan en tu navegador) para saber qué trabajos se miran más. Nada de publicidad.</p>
@@ -74,6 +73,7 @@
       try { localStorage.setItem(KEY, si ? 'si' : 'no'); } catch { /* sin guardar: vuelve a preguntar la próxima vez */ }
       // Solo se avisa a Analytics si cambia algo respecto de lo que ya sabía (arranca en "denegado").
       if (si || antes === 'si') gtag('consent', 'update', { analytics_storage: si ? 'granted' : 'denied' });
+      if (si) (window as unknown as { __cargarGa?: () => void }).__cargarGa?.();
       // Si antes había aceptado y ahora no, se borran las cookies que ya había dejado Analytics.
       if (!si && antes === 'si') borrarCookiesGa();
       box.hidden = true;

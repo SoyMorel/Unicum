@@ -80,7 +80,9 @@ test.describe('buscadores, IA y redes', () => {
     expect(res.status()).toBe(404);
   });
 
-  test('Analytics: se carga solo si hay código en site.json, y después de que la página terminó de abrir', async ({ page }) => {
+  // Bitácora 68: el script de Google se baja solo si la persona aceptó las cookies (antes de eso, nada va a Google).
+  test('Analytics: se carga solo si hay código en site.json y la persona aceptó, después de que la página abrió', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('unicum:cookies', 'si'); } catch { /* */ } });
     await prepare(page);
     await page.goto('/');
     const tag = page.locator('script[src*="googletagmanager"]');

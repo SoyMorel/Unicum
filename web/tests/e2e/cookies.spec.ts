@@ -4,6 +4,10 @@ import { prepare } from './helpers';
 // Aviso de cookies (bitácora 34): Google Analytics arranca sin cookies (modo de consentimiento "denegado") hasta que
 // la persona acepta. La elección se guarda y se puede cambiar desde el footer ("Cookies"). El aviso aparece recién
 // cuando la persona empieza a usar la página (así no compite con la carga: Lighthouse bajaba 2 puntos).
+// Bitácora 68 (pedido del dueño): el script de Google Analytics se baja recién cuando la persona toca "Aceptar".
+// Antes de eso no se manda nada a Google (ni siquiera las visitas sin cookies).
+const gaCargado = (page: Page) => page.locator('script[src*="googletagmanager"]').count();
+
 const consent = (page: Page) => page.evaluate(() =>
   ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? [])
     .map((a) => Array.from(a))
@@ -23,6 +27,7 @@ test.describe('aviso de cookies', () => {
     await expect(aviso.getByRole('button', { name: 'Aceptar' })).toBeVisible();
     await expect(aviso.getByRole('button', { name: 'No, gracias' })).toBeVisible();
     expect(await consent(page)).toEqual([['default', 'denied']]);
+    expect(await gaCargado(page)).toBe(0);
   });
 
   // Bitácora 65: en un celular chico (320 × 568) tapaba casi la mitad de la pantalla.
@@ -46,22 +51,26 @@ test.describe('aviso de cookies', () => {
     await aviso.getByRole('button', { name: 'No, gracias' }).click();
     await expect(aviso).toBeHidden();
     await page.reload();
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(2500);
     await expect(aviso).toBeHidden();
     expect(await consent(page)).toEqual([['default', 'denied']]);
+    expect(await gaCargado(page)).toBe(0);
   });
 
   test('"Aceptar" activa las cookies de Analytics y se recuerda', async ({ page }) => {
     await page.goto('/');
     await page.mouse.move(40, 40);
     const aviso = page.getByRole('region', { name: 'Aviso de cookies' });
+    expect(await gaCargado(page)).toBe(0);
     await aviso.getByRole('button', { name: 'Aceptar' }).click();
     await expect(aviso).toBeHidden();
     expect(await consent(page)).toEqual([['default', 'denied'], ['update', 'granted']]);
+    await expect.poll(() => gaCargado(page)).toBe(1);
     await page.reload();
     await page.waitForTimeout(800);
     await expect(aviso).toBeHidden();
     expect(await consent(page)).toEqual([['default', 'granted']]);
+    await expect.poll(() => gaCargado(page), { timeout: 6000 }).toBe(1);
   });
 
   test('desde el footer se puede volver a elegir', async ({ page }) => {

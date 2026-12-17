@@ -77,8 +77,10 @@ const ld = [...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []), ...(
     {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
     {ld.map((data) => <script is:inline type="application/ld+json" set:html={jsonLdText(data)} />)}
     {site.analyticsId && import.meta.env.PROD && (
-      // Google Analytics, solo en el sitio publicado (en modo local no cuenta tus propias visitas). Los eventos se
-      // anotan desde el principio, pero el script de Google se baja cuando la página terminó de cargar.
+      // Google Analytics, solo en el sitio publicado (en modo local no cuenta tus propias visitas). Bitácora 68 (pedido
+      // del dueño): el script de Google se baja SOLO si la persona aceptó las cookies; antes de eso no sale nada hacia
+      // Google. Si ya había aceptado, se baja cuando la página terminó de cargar; si acepta ahora, CookieNotice llama a
+      // window.__cargarGa().
       <script is:inline define:vars={{ id: site.analyticsId }}>
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
@@ -88,15 +90,21 @@ const ld = [...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []), ...(
         window.gtag('consent', 'default', { analytics_storage: elegido === 'si' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
         window.gtag('js', new Date());
         window.gtag('config', id);
+        var cargado = false;
         var loadGa = function () {
+          if (cargado) return;
+          cargado = true;
           var s = document.createElement('script');
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
           document.head.appendChild(s);
         };
+        window.__cargarGa = loadGa;
         var idle = window.requestIdleCallback || function (cb) { setTimeout(cb, 1500); };
-        if (document.readyState === 'complete') idle(loadGa);
-        else window.addEventListener('load', function () { idle(loadGa); });
+        if (elegido === 'si') {
+          if (document.readyState === 'complete') idle(loadGa);
+          else window.addEventListener('load', function () { idle(loadGa); });
+        }
       </script>
     )}
     <slot name="head" />
