@@ -42,7 +42,7 @@ export function visibleItems(faq: Faq, { includePending }: { includePending: boo
   return faq.items.filter((i) => includePending || !i.pending);
 }
 
-export { matchesQuery, normalize } from './faq-search';
+export { matchesQuery } from './faq-search';
 
 // Datos estructurados para que Google pueda mostrar las preguntas en los resultados.
 export function faqJsonLd(items: FaqItem[]) {

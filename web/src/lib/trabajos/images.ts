@@ -5,7 +5,7 @@ import type { Media } from './schema';
 // ("real/remera-bohemios.jpg"). Esto las convierte en imágenes que Astro optimiza.
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/trabajos/**/*.{jpg,jpeg,png,webp}', { eager: true });
 
-export function trabajoImage(src: string): ImageMetadata {
+function trabajoImage(src: string): ImageMetadata {
   const found = images[`/src/assets/trabajos/${src}`];
   if (!found) throw new Error(`No existe la foto "${src}" en src/assets/trabajos/`);
   return found.default;

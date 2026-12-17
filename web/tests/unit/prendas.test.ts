@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import options from '../../src/data/options.json';
-import { PRENDAS, siluetaSvg, zonasDe } from '../../src/lib/armador/prendas';
-import { customizableGarments } from '../../src/lib/custom';
+import { PRENDAS, siluetaSvg } from '../../src/lib/armador/prendas';
+import { customizableGarments, zonasDe } from '../../src/lib/custom';
 import type { Options } from '../../src/lib/schema';
 
 const opts = options as unknown as Options;

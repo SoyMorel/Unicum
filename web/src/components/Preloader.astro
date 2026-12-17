@@ -194,8 +194,6 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
   const el = document.getElementById('preloader');
   // Solo si se ve (no se vio en esta visita).
   if (el && !document.documentElement.classList.contains('seen') && getComputedStyle(el).display !== 'none') {
-    const w = window as unknown as { __plActivo?: boolean };
-    w.__plActivo = true;
     el.classList.add('is-script');
     // Mientras está a la vista, la página de atrás no anima nada (las fotos de la apertura, por ejemplo).
     document.documentElement.classList.add('pl-activo');
@@ -207,7 +205,6 @@ const mascaraU = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http
       if (!vivo) return;
       vivo = false;
       el.classList.add('is-hidden');
-      w.__plActivo = false;
       document.documentElement.classList.remove('pl-activo');
       try { sessionStorage.setItem('unicum:seen', '1'); } catch { /* modo privado */ }
       // Lo pesado de la página que esperó (por ejemplo, el cielo de partículas de Personalizá) arranca ahora.

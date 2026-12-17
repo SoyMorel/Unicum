@@ -6,7 +6,7 @@
 // Modo liviano: si la compu no llega a una fluidez mínima, la página se aliviana sola (sin cielo de partículas en
 // Trabajos, partículas a 30 cuadros por segundo, pantalla de carga sin manchas). Se recuerda en la visita.
 
-export const cargaActiva = () => {
+const cargaActiva = () => {
   const pl = document.getElementById('preloader');
   return !!pl && !document.documentElement.classList.contains('seen') && !pl.classList.contains('is-hidden')
     && getComputedStyle(pl).display !== 'none';

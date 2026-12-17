@@ -2,7 +2,6 @@
 // Todo en el mismo cuadro de 200 x 220. Es el dibujo de muestra hasta que lleguen las fotos de las prendas: cuando
 // haya foto (ver fotos.ts) se usa la foto, y las zonas se acomodan acá mismo a la foto. Bitácora 52: las zonas de
 // frente de todas y de espalda de remera, chomba, musculosa y buzo ya están medidas sobre las fotos del dueño.
-export { zonasDe } from '../custom';
 
 export type Vista = 'front' | 'back';
 // x, y, ancho, alto dentro del cuadro de 200 x 220.

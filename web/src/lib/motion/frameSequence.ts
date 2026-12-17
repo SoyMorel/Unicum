@@ -1,4 +1,5 @@
-// Secuencia de cuadros en un <canvas> que avanza con el scroll (técnica Apple). Se usa solo en Apertura y Proceso.
+// Secuencia de cuadros en un <canvas> que avanza con el scroll (técnica Apple). Hoy no la usa ninguna página: queda
+// guardada, con los cuadros de public/media/seq/proceso/, por si vuelve "El proceso" (bitácora 22).
 // Estructura de archivos: public/media/seq/{nombre}/{mobile|desktop}/0000.avif … + manifest.json { count, width, height }.
 
 export type SequenceSet = 'mobile' | 'desktop';

@@ -45,7 +45,6 @@ export const siteSchema = z.object({
 });
 
 export type Options = z.output<typeof optionsSchema>;
-export type ColorOption = Options['colors'][number];
 export type GarmentOption = Options['garments'][number];
 export type Site = z.output<typeof siteSchema>;
 

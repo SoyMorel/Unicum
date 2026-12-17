@@ -5,12 +5,9 @@
   --violet: #3d0066;
   --blue: #0022ff;
   --magenta: #ff0066;
-  --grad-brand: linear-gradient(90deg, #973bed, #007cff, #ffc800, #ff00ff, #00e0ed, #00da72, #973bed);
-  --grad-preloader: linear-gradient(135deg, #12001f, #29004d, #001e8f);
   --glass: rgba(255, 255, 255, 0.08);
   --glass-hover: rgba(255, 255, 255, 0.14);
   --border: rgba(255, 255, 255, 0.15);
-  --panel: linear-gradient(180deg, rgba(8, 8, 14, 0.86), rgba(18, 8, 33, 0.97));
   --accent-glow: 0 18px 30px rgba(0, 34, 255, 0.18);
 
   --font-display: "Bebas Neue", sans-serif;
@@ -23,7 +20,6 @@
   --radius-lg: 25px;
   --radius-pill: 999px;
   --shadow-card: 0 20px 40px rgba(0, 0, 0, 0.28);
-  --shadow-card-hover: 0 30px 50px rgba(0, 0, 0, 0.38);
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --nav-w: 100px;

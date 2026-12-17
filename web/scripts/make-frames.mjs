@@ -1,4 +1,4 @@
-// Convierte un video en la secuencia de cuadros que usan Apertura y Proceso (avanzan con el scroll).
+// Convierte un video en una secuencia de cuadros para frameSequence.ts (avanza con el scroll; hoy guardada, sin uso).
 // Uso (desde la carpeta web):  node scripts/make-frames.mjs <video> <nombre> [segundoInicio] [segundoFin]
 // Genera public/media/seq/<nombre>/mobile/ (60 cuadros, 720 px de alto) y desktop/ (120 cuadros, 1280 px de ancho),
 // en AVIF, más manifest.json { count, width, height } en cada carpeta, y el primer cuadro en

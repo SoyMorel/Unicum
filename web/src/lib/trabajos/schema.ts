@@ -7,7 +7,7 @@ const text = z.string().min(1);
 // comprimido) con su póster (foto de src/assets/trabajos/ que se ve mientras carga o con "reducir movimiento").
 // Todo con .strict(): un campo mal escrito ("texo", "medai") frena el build en vez de ignorarse sin aviso.
 const imageSchema = z.object({ type: z.literal('image'), src: text, alt: text }).strict();
-export const mediaSchema = z.discriminatedUnion('type', [
+const mediaSchema = z.discriminatedUnion('type', [
   imageSchema,
   z.object({ type: z.literal('video'), src: text, poster: text, alt: text }).strict(),
 ]);
@@ -57,6 +57,5 @@ export const trabajosPageSchema = z.object({
 export type Media = z.output<typeof mediaSchema>;
 export type Rubro = z.output<typeof rubroSchema>;
 export type Destacado = z.output<typeof destacadoSchema>;
-export type GaleriaItem = Media;
 export type TrabajosPage = z.output<typeof trabajosPageSchema>;
-export type Trabajos = { page: TrabajosPage; rubros: Rubro[]; destacados: Destacado[]; galeria: GaleriaItem[] };
+export type Trabajos = { page: TrabajosPage; rubros: Rubro[]; destacados: Destacado[]; galeria: Media[] };

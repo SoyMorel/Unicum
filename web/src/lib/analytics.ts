@@ -10,7 +10,7 @@ export function track(name: string, params?: Record<string, unknown>): void {
 // Clics a WhatsApp (el objetivo de todo el sitio): página, texto del botón y sección donde está, para saber desde
 // dónde escribe la gente. Nunca se manda el link ni el mensaje (puede llevar lo que la persona escribió).
 // "beacon": el aviso sale aunque el navegador cambie de pestaña o de app enseguida.
-export const pagePath = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+const pagePath = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 export function trackWhatsapp(params: { boton: string; seccion: string } & Record<string, string>): void {
   track('whatsapp_click', { pagina: pagePath(location.pathname), ...params, transport_type: 'beacon' });

@@ -6,7 +6,7 @@ import { PRENDAS, type Caja, type Vista } from './prendas';
 export type Dibujo = { original: string; sinFondo: string | null; resultado: Resultado };
 
 const LADO_MAX = 1200; // px: más grande no se nota en la vista previa y tarda más
-export const PESO_MAX = 20 * 1024 * 1024;
+const PESO_MAX = 20 * 1024 * 1024;
 
 const aBlob = (c: HTMLCanvasElement) => new Promise<Blob>((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error('blob'))), 'image/png'));
 
@@ -58,7 +58,7 @@ async function recortado(pix: Pixeles | null, lienzo: HTMLCanvasElement): Promis
 }
 
 // El dibujo entra entero en la zona, centrado (sin deformarse).
-export function encajar(caja: Caja, ancho: number, alto: number): Caja {
+function encajar(caja: Caja, ancho: number, alto: number): Caja {
   const [x, y, w, h] = caja;
   const k = Math.min(w / ancho, h / alto);
   return [x + (w - ancho * k) / 2, y + (h - alto * k) / 2, ancho * k, alto * k];
