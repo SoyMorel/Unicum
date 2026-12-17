@@ -1884,3 +1884,28 @@ buenas prácticas / SEO.
   - La conjunto-montanas-3 es casi igual a la 2 y sigue en la galería.
 - **Títulos para Google:** el dueño aprobó los de la bitácora 61.
 - **Pruebas:** unitarias 77/77 (se fueron las 8 de la secuencia borrada), astro check 0 errores, e2e 365/365.
+
+## 69. Pedidos del dueño: foto de chombas, figuras de Personalizá en celular y texto del envío (17/12/2026)
+
+- **Foto del rubro Chombas (pedido del dueño):**
+  - Ahora muestra la chomba negra con el logo de UNICUM (chomba-logo-unicum.jpg). Esa foto ya estaba en la galería y el
+    sitio no repite fotos (hay una prueba que lo controla), así que en la galería pasó a ocupar su lugar la de Honda.
+  - No se pierde ninguna foto.
+- **Personalizá en celular: "Armala acá", "Te mostramos cómo queda" y los demás pasos** (fotos del dueño):
+  - Antes:
+    - El texto quedaba a mitad de pantalla y sobraba lugar abajo.
+    - La figura de partículas quedaba chica, pegada arriba y tapada por el menú.
+    - Además se corría hacia la izquierda: en el celular, cada toque también cuenta como "mouse", y la figura se
+      alejaba del dedo. Al tocar los puntitos de la derecha, quedaba contra el borde izquierdo.
+  - Ahora:
+    - El texto de cada paso se apoya abajo, por encima del botón de WhatsApp. Se mide con la barra del navegador a la
+      vista, así no queda escondido.
+    - La figura ocupa el lugar libre real entre el menú y el texto de ese paso (particlesSky.ts lo mide), centrada y
+      sin tocar los bordes.
+    - Las partículas siguen solo al mouse de verdad, no a los toques.
+  - Probado en 360 × 640, 369 × 710 y 412 × 860. Hay una prueba nueva: el texto va abajo, no pisa WhatsApp y deja
+    arriba al menos el 40 % de la pantalla. Fallaba con la versión anterior.
+- **Envío (pedido del dueño, "más considerados y humanos"):**
+  - "y el envío lo pagás vos" pasó a "También se puede: el envío es a cargo del cliente."
+  - Lo mismo en el resumen para buscadores e IA (llms.txt): "a cargo del cliente".
+- **Pruebas:** unitarias 77/77, astro check sin errores, e2e 366/366.

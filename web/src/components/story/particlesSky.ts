@@ -213,6 +213,24 @@ function init(container: HTMLElement, colors: string[], onRestored: () => void):
   // travel: si las partículas ya forman otra figura, viajan desde ahí (si no, la nueva aparece en su lugar).
   let figureName = '';
   let blend = 1;
+  // Celular: lugar libre (en unidades de la escena) entre el borde de abajo del menú y lo primero que se ve del texto
+  // del paso actual. El texto se mide dentro de su paso (no depende del scroll); cuando el paso está en pantalla, su
+  // borde de arriba coincide con el de la pantalla, igual que el del fondo de partículas.
+  const zonaCelular = () => {
+    const halfH = 20 * Math.tan((7.5 * Math.PI) / 180);
+    const altoPx = container.clientHeight || window.innerHeight;
+    const porPx = (2 * halfH) / altoPx;
+    const menu = document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 60;
+    const paso = document.querySelectorAll<HTMLElement>('[data-story] [data-chapter]')[step];
+    let texto = altoPx * 0.55;
+    if (paso) {
+      const visible = [...paso.children].find((el) => getComputedStyle(el).display !== 'none');
+      if (visible) texto = visible.getBoundingClientRect().top - paso.getBoundingClientRect().top;
+    }
+    const arriba = menu + 16;
+    const abajo = Math.max(arriba + 120, texto - 20);
+    return { alto: (abajo - arriba) * porPx, centro: halfH - ((arriba + abajo) / 2) * porPx };
+  };
   const placeFigure = (figure: Figure | undefined, travel: boolean) => {
     figureName = figure?.name ?? '';
     if (!figure) return;
@@ -220,11 +238,13 @@ function init(container: HTMLElement, colors: string[], onRestored: () => void):
     const halfW = halfH * (gl.canvas.width / gl.canvas.height);
     const mobile = window.matchMedia('(max-width: 900px)').matches;
     // Lo más grande que entra en su zona: alto y ancho máximos.
-    // Celular: un poco más chica y más abajo, para que el menú de arriba no la tape en pantallas cortas.
-    const maxH = mobile ? halfH * 0.8 : halfH * 1.3;
-    const maxW = mobile ? halfW * 1.7 : halfW * (figure.maxW ?? 0.78);
-    const cx = mobile ? 0 : (figure.side === 'left' ? -1 : 1) * halfW * (figure.dx ?? 0.4);
-    const cy = mobile ? halfH * 0.36 : halfH * (figure.dy ?? -0.02);
+    // Celular (bitácora 69): la zona es el lugar libre real entre el menú de arriba y el texto del paso.
+    const zona = mobile ? zonaCelular() : null;
+    const maxH = zona ? zona.alto : halfH * 1.3;
+    // Celular: hasta el 70 % del ancho y apenas corrida a la izquierda, para no tocar los puntitos de pasos.
+    const maxW = mobile ? halfW * 1.4 : halfW * (figure.maxW ?? 0.78);
+    const cx = mobile ? -halfW * 0.06 : (figure.side === 'left' ? -1 : 1) * halfW * (figure.dx ?? 0.4);
+    const cy = zona ? zona.centro : halfH * (figure.dy ?? -0.02);
     const { width: w, height: h } = figure.shape;
     const scale = Math.min(maxH / h, maxW / w);
     // Dónde está cada partícula ahora (a mitad de camino si venía viajando) → punto de partida del viaje.
@@ -295,14 +315,17 @@ function init(container: HTMLElement, colors: string[], onRestored: () => void):
   window.addEventListener('resize', resize);
   resize();
 
-  // Sigue al mouse (el fondo está detrás del texto, así que se escucha en toda la ventana).
+  // Sigue al mouse (el fondo está detrás del texto, así que se escucha en toda la ventana). Solo al mouse de verdad
+  // (bitácora 69): en el celular cada toque también avisa "mouse" y la figura se corría lejos del dedo y se quedaba
+  // ahí (tocar los puntitos de la derecha la tiraba contra el borde izquierdo).
   const mouse = { x: 0, y: 0 };
   const pointer = { x: 0, y: 0 };
-  const onMove = (e: MouseEvent) => {
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -((e.clientY / window.innerHeight) * 2 - 1);
   };
-  window.addEventListener('mousemove', onMove);
+  window.addEventListener('pointermove', onMove);
 
   let raf = 0;
   let last = performance.now();
@@ -375,7 +398,7 @@ function init(container: HTMLElement, colors: string[], onRestored: () => void):
     window.removeEventListener('resize', resize);
     window.removeEventListener('story:step', onStep);
     window.removeEventListener('story:step', onStepStatic);
-    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('pointermove', onMove);
     document.removeEventListener('visibilitychange', onVisibility);
     if (container.contains(gl.canvas)) container.removeChild(gl.canvas);
   };

@@ -683,6 +683,27 @@ test.describe('El proceso, revisado', () => {
     for (const s of sizes) expect(s).toBeGreaterThanOrEqual(44);
   });
 
+  // Bitácora 69 (pedido del dueño): el texto de los pasos quedaba a mitad de pantalla, sobraba lugar abajo y la figura
+  // de partículas quedaba chica y tapada por el menú. Ahora el texto se apoya abajo (sin pisar el botón de WhatsApp)
+  // y deja arriba el lugar para la figura.
+  test('en celular el texto de cada paso va abajo y deja arriba lugar para la figura', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'solo celular');
+    await prepare(page);
+    await page.goto('/personalizado');
+    const vh = await page.evaluate(() => innerHeight);
+    const pasos = await page.locator('[data-chapter]').evaluateAll((chs) => chs.slice(1).map((ch) => {
+      const r0 = ch.getBoundingClientRect();
+      const vis = [...ch.children].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getBoundingClientRect());
+      return { arriba: vis[0].top - r0.top, abajo: vis[vis.length - 1].bottom - r0.top };
+    }));
+    const wa = await page.locator('.wa').boundingBox();
+    for (const p of pasos) {
+      expect(p.abajo).toBeLessThanOrEqual(wa!.y + 8);
+      expect(p.abajo).toBeGreaterThan(vh - 150);
+      expect(p.arriba).toBeGreaterThan(vh * 0.4);
+    }
+  });
+
   test('con "reducir movimiento", las figuras aparecen igual (quietas) al llegar a cada paso', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'el hueco vacío se veía en celular');
     await page.emulateMedia({ reducedMotion: 'reduce' });

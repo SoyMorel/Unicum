@@ -171,12 +171,14 @@ const introPos = asPos(intro.position, 'center');
     .story__veil {
       background: linear-gradient(180deg, rgba(5, 5, 5, 0.2) 0%, rgba(5, 5, 5, 0) 25%, rgba(5, 5, 5, 0) 52%, var(--story-veil-bottom) 78%, var(--story-veil-bottom) 100%);
     }
-    /* Todos los pasos van abajo (alternando la alineación) y dejan lugar al indicador de pasos a la derecha. */
+    /* Todos los pasos van abajo y dejan lugar al indicador de pasos a la derecha. Bitácora 69: el texto se apoya
+       abajo (por encima del botón de WhatsApp) y la figura de partículas usa todo el lugar que queda arriba, entre el
+       menú y el texto (particlesSky.ts lo mide). Antes el texto quedaba en la mitad y la figura, chica y tapada por
+       el menú. El pie se mide sobre la pantalla con la barra del navegador a la vista (svh): la etapa mide lvh. */
     .story__chapter {
-      place-content: start;
-      /* Lugar justo para la figura de arriba (con más, el último paso no entraba con su botón). */
-      padding: calc(48px + min(100vw * 0.95, 48vh)) calc(var(--gutter) + 22px) 40px var(--gutter);
-      padding-top: calc(48px + min(100vw * 0.95, 48svh));
+      place-content: end start;
+      padding: 72px calc(var(--gutter) + 22px) 96px var(--gutter);
+      padding-bottom: calc(var(--story-h) - 100svh + 96px);
     }
     .story__chapter > :not(.story__num) { max-width: 100%; }
     /* En celular todos los pasos van a la izquierda: se leen mejor (alineado a la derecha costaba). */

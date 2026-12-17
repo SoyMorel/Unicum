@@ -41,7 +41,7 @@ export function llmsTxt({ site, summary, pages, faq }: LlmsInput): string {
     `No hay venta online: cada pedido se consulta por WhatsApp (https://wa.me/${site.whatsapp}).`,
     '',
     '## Datos clave',
-    '- Dónde: Villa Crespo, Ciudad Autónoma de Buenos Aires (Argentina), a unas cuadras del Movistar Arena. Se retira ahí; también hay envíos (los paga el cliente).',
+    '- Dónde: Villa Crespo, Ciudad Autónoma de Buenos Aires (Argentina), a unas cuadras del Movistar Arena. Se retira ahí; también hay envíos (a cargo del cliente).',
     '- Cómo se pide: por WhatsApp, o armando la prenda en la página Personalizá. Antes de hacerla, UNICUM manda gratis una imagen de cómo queda.',
     '- Tiempo: 7 días como máximo desde la seña.',
     '- Pago: una parte para arrancar y el resto al retirar. Transferencia, Mercado Pago o efectivo.',
